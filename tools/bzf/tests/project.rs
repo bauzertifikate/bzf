@@ -37,7 +37,7 @@ fn has(notes: &[String], path: &str, what: &str) -> bool {
 #[test]
 fn the_example_projects_are_valid() {
     let schemas = Schemas::new();
-    for name in ["haus-am-hang", "werkstatt-am-bach"] {
+    for name in ["haus-am-hang", "werkstatt-am-bach", "anbau-mit-gaube"] {
         let report = check(&read_folder(&examples().join(name)).unwrap(), &schemas);
         assert!(report.errors.is_empty(), "{name}: {:?}", report.errors);
         assert!(report.checked > 1, "{name}");
@@ -149,6 +149,67 @@ fn a_document_that_contradicts_itself_is_an_error() {
     doc["periods"][2]["hotWaterUnit"] = json!("MWh");
     put(&mut tree, &consumption, &doc);
     assert!(check(&tree, &schemas).errors.is_empty());
+
+    // Building contradictions: unpaired `between`, same-part `between`, missing host plate, inverted dormer top.
+    let anbau_path = "Daten/buildings/019a5e02-0000-7000-8000-000000000002.json";
+    let anbau = |change: &dyn Fn(&mut Value)| -> Tree {
+        let mut tree = read_folder(&examples().join("anbau-mit-gaube")).unwrap();
+        let mut doc = json_of(&tree, anbau_path);
+        change(&mut doc);
+        put(&mut tree, anbau_path, &doc);
+        tree
+    };
+    assert!(check(&anbau(&|_| {}), &schemas).errors.is_empty());
+    let errors = check(
+        &anbau(&|b| {
+            b["parts"][1]["storeys"][0]["walls"][3].as_object_mut().unwrap().remove("between");
+        }),
+        &schemas,
+    )
+    .errors;
+    assert!(errors.iter().any(|e| e.contains("does not name it back")), "{errors:?}");
+    let errors = check(
+        &anbau(&|b| {
+            let same = b["parts"][0]["storeys"][0]["walls"][0]["id"].clone();
+            b["parts"][0]["storeys"][0]["walls"][1]["between"] = same;
+        }),
+        &schemas,
+    )
+    .errors;
+    assert!(errors.iter().any(|e| e.contains("in the same part")), "{errors:?}");
+    let errors = check(
+        &anbau(&|b| {
+            b["parts"][0]["roofOpenings"][0]["host"] = json!("019a5e02-0000-7000-8000-000000000099");
+        }),
+        &schemas,
+    )
+    .errors;
+    assert!(errors.iter().any(|e| e.contains("no roof plate of its part")), "{errors:?}");
+    let errors = check(
+        &anbau(&|b| {
+            b["parts"][0]["dormers"][0]["top"] = json!(5500);
+        }),
+        &schemas,
+    )
+    .errors;
+    assert!(errors.iter().any(|e| e.contains("against eaves")), "{errors:?}");
+    // A half that says exterior; the door recorded in both halves; a dormer outline that is no rectangle.
+    let errors = check(&anbau(&|b| b["parts"][1]["storeys"][0]["walls"][3]["exterior"] = json!(true)), &schemas).errors;
+    assert!(errors.iter().any(|e| e.contains("says exterior")), "{errors:?}");
+    let errors = check(
+        &anbau(&|b| {
+            let mut door = b["parts"][0]["storeys"][0]["openings"][0].clone();
+            door["id"] = json!("019a5e02-0000-7000-8000-000000000098");
+            door["host"] = b["parts"][1]["storeys"][0]["walls"][3]["id"].clone();
+            door["offset"] = json!(4000);
+            b["parts"][1]["storeys"][0]["openings"] = json!([door]);
+        }),
+        &schemas,
+    )
+    .errors;
+    assert!(errors.iter().any(|e| e.contains("recorded once")), "{errors:?}");
+    let errors = check(&anbau(&|b| b["parts"][0]["dormers"][0]["outline"][2] = json!([6000, 3000])), &schemas).errors;
+    assert!(errors.iter().any(|e| e.contains("no rectangle")), "{errors:?}");
 }
 
 #[test]
@@ -340,7 +401,8 @@ fn the_program_gives_a_buildings_solids() {
         let output = Command::new(env!("CARGO_BIN_EXE_bzf")).current_dir(&root).args(args).output().unwrap();
         (output.status.code(), String::from_utf8_lossy(&output.stdout).into_owned())
     };
-    for (name, id) in [("haus-am-hang", "019a5e00"), ("werkstatt-am-bach", "019a5e01")] {
+    for (name, id) in [("haus-am-hang", "019a5e00"), ("werkstatt-am-bach", "019a5e01"), ("anbau-mit-gaube", "019a5e02")]
+    {
         let document = format!("examples/{name}/Daten/buildings/{id}-0000-7000-8000-000000000002.json");
         let (code, text) = run(&["solids", &document]);
         assert_eq!(code, Some(0), "{text}");

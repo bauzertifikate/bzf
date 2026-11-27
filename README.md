@@ -26,7 +26,7 @@ maps the building data to EPBD and iSFP information requirements. The EPBD datas
 | [`result.json`](schema/bzf/1/result.json) | A result record `Ergebnisse/<app>/<title>/ergebnis.json`: the figures a method worked out, the documents they were made from, the program and kernel version, its settings and what the method assumed | draft |
 | [`project.json`](schema/bzf/1/project.json) | The root document: the frame (north, origin, CRS, NHN datum), buildings, plan states | stable |
 | [`common.json`](schema/bzf/1/common.json) | Ids, hashes, times, dates, versions, points, open values, sources, constructions, products, identifiers, addresses, carriers, services, money, document classes, conflicts | stable |
-| [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls, spaces, slabs, openings (with Uw, g, glazing), roofs, elements, neighbours; its technical building systems | draft |
+| [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls (also the wall between two parts), spaces, slabs, openings (with Uw, g, glazing), roofs, roof openings, dormers, elements, neighbours; its technical building systems | draft |
 | [`plan-state.json`](schema/bzf/1/plan-state.json) | A plan state `plans/<id>.json`: its files by hash with their transforms | draft |
 | [`plan-import.json`](schema/bzf/1/plan-import.json) | An import's result `imports/<id>.json`, with its lineage and the solids its elements came as | draft |
 | [`roadmap.json`](schema/bzf/1/roadmap.json) | A renovation roadmap `roadmaps/<id>.json` (renovation passport, iSFP): steps, measures and their changes to the building, targets, assumptions | draft |
@@ -296,7 +296,10 @@ an issued certificate, renovation steps, costs and consent records, two result r
 program's settings document and signed by a made-up Energieberater. `examples/Haus am Hang.bzf` is that project as
 `bzf pack --share` writes it: the building, without the people, the costs and the issues.
 [`examples/werkstatt-am-bach/`](examples/werkstatt-am-bach/) is a fictional workshop of 1995, a building document
-only, drawn for the solids' rules: inner walls, a separation line, a monopitch roof plate with an overhang. People,
+only, drawn for the solids' rules: inner walls, a separation line, a monopitch roof plate with an overhang.
+[`examples/anbau-mit-gaube/`](examples/anbau-mit-gaube/) is a fictional house of 1975 with an Anbau of 1998, a
+building document only: the wall between the two parts with a door through it, a roof window, a light dome on the
+Anbau's flat roof and a shed dormer. People,
 projects and records in the examples are fictional. Referenced photographs, plans, invoices and issued PDFs are not
 included.
 

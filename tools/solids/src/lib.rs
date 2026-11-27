@@ -5,8 +5,9 @@
 //! every solid of it: a wall between its faces from its bottom to its top, cut at its ends as its footprint is
 //! ([`footprint`]), ending under the roof and open where its openings are, and each of its layers likewise; a slab its
 //! outline down from its top; a roof plate its outline against its plane's normal; an element its plate; an opening what
-//! it takes out of its wall. [`without`] names every item the rules leave without a solid, with the rule, and [`file`]
-//! writes both in the format of the expected solids (`examples/solids/`).
+//! it takes out of its wall, and out of the wall its wall stands against where that is a wall between two parts.
+//! [`without`] names every item the rules leave without a solid, with the rule, and [`file`] writes both in the format
+//! of the expected solids (`examples/solids/`).
 //!
 //! Every solid is closed: each of its edges lies in exactly two of its faces, once each way, and its faces' outer rings
 //! run counter-clockwise seen from outside ([`closed`], [`volume`]). A plate without thickness is a surface (`sheet`).
@@ -23,13 +24,16 @@
 
 mod column;
 pub mod document;
+mod dormer;
 mod file;
 pub mod footprint;
 mod mesh;
 mod over;
 mod roof;
 
-pub use document::{Building, Id, Part, Plate, Point, Roof, Storey, Wall};
+pub use document::{
+    Building, Dormer, DormerKind, DormerOpening, DormerSide, Id, Part, Plate, Point, Roof, RoofOpening, Storey, Wall,
+};
 pub use file::{Rule, Without, file, without};
 pub use footprint::{Footprint, footprint};
 pub use mesh::{closed, newell, volume};
@@ -80,7 +84,8 @@ pub struct Solid {
     pub layer: Option<usize>,
     /// A layer's material, an element's label.
     pub material: Option<String>,
-    /// The part, by its index in the building.
+    /// The part, by its index in the building. What an opening in a wall between two parts takes out of the partner
+    /// wall stands in the partner's part and storey.
     pub part: usize,
     /// The storey it stands in, by its index in the part; none for a roof, which is the part's.
     pub storey: Option<usize>,
@@ -126,13 +131,14 @@ pub enum Why {
 }
 
 /// Every solid of `b`, and the walls and slabs that have none. Part by part and storey by storey: each built wall
-/// whole, then its layers, then what its openings take out of it; the storey's slabs; then the part's roof plates and
-/// its elements' plates. A separation line has no solid; an item made of elements with plates is those plates.
+/// whole, then its layers, then what its openings take out of it and, for a wall between two parts, what its partner's
+/// openings take out of it; the storey's slabs; then the part's roof plates and its elements' plates. A separation line
+/// has no solid; an item made of elements with plates is those plates.
 pub fn solids(b: &Building) -> (Vec<Solid>, Vec<Left>) {
     let mut out = Vec::new();
     let mut left = Vec::new();
     for (pi, part) in b.parts.iter().enumerate() {
-        let over = Surface::of(part);
+        let over = dormer::surface_with_dormers(b, part);
         let plates: BTreeSet<&Id> =
             part.storeys.iter().flat_map(|s| &s.elements).filter(|e| e.plate.is_some()).map(|e| &e.id).collect();
         let plated = |ids: &[Id]| ids.iter().any(|id| plates.contains(id));
@@ -151,13 +157,17 @@ pub fn solids(b: &Building) -> (Vec<Solid>, Vec<Left>) {
                 out.push(here.solid(Kind::Slab, &slab.id, faces));
             }
         }
+        let cutouts = dormer::plate_cutouts(part, &plated);
         for roof in part.roofs.iter().filter(|r| !plated(&r.elements)) {
-            if let Some((faces, sheet)) = plate(&roof.plate) {
+            let cuts = cutouts.get(&roof.id).map_or(&[][..], Vec::as_slice);
+            if let Some((faces, sheet)) = dormer::plate_with_cutouts(&roof.plate, cuts) {
                 let mut solid = Place { part: pi, storey: None }.solid(Kind::Roof, &roof.id, faces);
                 solid.sheet = sheet;
                 out.push(solid);
             }
         }
+        dormer::roof_openings(part, pi, &plated, &mut out);
+        dormer::dormers(b, part, pi, &plated, &mut out);
         // Every element's plate, once.
         let mut used: BTreeSet<&Id> = BTreeSet::new();
         for (k, st) in part.storeys.iter().enumerate() {
@@ -199,7 +209,8 @@ impl Place {
     }
 }
 
-/// Storey `k`'s walls with a build-up: each whole, its layers, and what its openings take out of it.
+/// Storey `k`'s walls with a build-up: each whole, its layers, and what its openings (and its partner's, for a wall
+/// between two parts) take out of it.
 #[allow(clippy::too_many_arguments)]
 fn walls(
     b: &Building,
@@ -224,7 +235,7 @@ fn walls(
                 ring: fp.corners.iter().map(|c| [c[0] as f64, c[1] as f64]).collect(),
                 line: w.line.map(|p| [p[0] as f64, p[1] as f64]),
                 thickness: fp.faces.1 - fp.faces.0,
-                exterior: w.exterior,
+                exterior: outer(w),
             })
         })
         .collect();
@@ -240,16 +251,22 @@ fn walls(
             let base = [wall.line[0][0] as f64, wall.line[0][1] as f64];
             let band =
                 Band { base, along: fp.along, across: fp.across, faces: fp.faces, ends: ends(wall, fp, &others) };
-            let along = Height { a: fp.along[0], b: fp.along[1], c: -(fp.along[0] * base[0] + fp.along[1] * base[1]) };
-            let openings: Vec<&Opening> =
-                st.openings.iter().filter(|o| o.host == wall.id && o.width > 0 && o.height > 0).collect();
-            let voids: Vec<Void> = openings
+            // Its own openings, then those of the wall it stands against: an opening in a wall between two parts goes
+            // through both (SOLIDS.md, "An opening in a wall between parts").
+            let mut cuts: Vec<(&Opening, Void)> = st
+                .openings
                 .iter()
-                .map(|o| {
-                    let z0 = (st.level + o.sill) as f64;
-                    Void { along, from: o.offset as f64, to: (o.offset + o.width) as f64, z0, z1: z0 + o.height as f64 }
-                })
+                .filter(|o| o.host == wall.id && o.width > 0 && o.height > 0)
+                .filter_map(|o| Some((o, void(st, wall, o)?)))
                 .collect();
+            if let Some((pst, pw)) = partner(b, here.part, wall) {
+                cuts.extend(
+                    (pst.openings.iter())
+                        .filter(|o| o.host == pw.id && o.width > 0 && o.height > 0)
+                        .filter_map(|o| Some((o, void(pst, pw, o)?))),
+                );
+            }
+            let (openings, voids): (Vec<&Opening>, Vec<Void>) = cuts.into_iter().unzip();
             let column = |ring: Vec<P2>| Column { ring, bottom, top, over, foot: bottom, voids: &voids }.faces();
             let whole = band.quad(fp.faces.0, fp.faces.1).map(column).unwrap_or_default();
             if !whole.is_empty() {
@@ -274,7 +291,7 @@ fn walls(
                 }
                 for (o, v) in openings.iter().zip(&voids) {
                     let Some(ring) = band.quad(fp.faces.0, fp.faces.1) else { continue };
-                    let Some(ring) = column::between(&ring, &along, v.from, v.to) else { continue };
+                    let Some(ring) = column::between(&ring, &v.along, v.from, v.to) else { continue };
                     let (z0, z1) = (v.z0.max(bottom), v.z1.min(top));
                     let faces = Column { ring, bottom: z0, top: z1, over, foot: bottom, voids: &[] }.faces();
                     if !faces.is_empty() {
@@ -287,6 +304,30 @@ fn walls(
             left.push(Left { part: here.part, storey: k, id: wall.id.clone(), why: Why::NoBody });
         }
     }
+}
+
+/// The box opening `o` of storey `st` takes out of its host `host`: from its offset along the host's line, from the
+/// storey's level plus its sill up by its height. None for a host of no length.
+fn void(st: &Storey, host: &Wall, o: &Opening) -> Option<Void> {
+    let (a, b) = (host.line[0], host.line[1]);
+    let len = libm::hypot((b[0] - a[0]) as f64, (b[1] - a[1]) as f64);
+    if len < 1.0 {
+        return None;
+    }
+    let u = [(b[0] - a[0]) as f64 / len, (b[1] - a[1]) as f64 / len];
+    let along = Height { a: u[0], b: u[1], c: -(u[0] * a[0] as f64 + u[1] * a[1] as f64) };
+    let z0 = (st.level + o.sill) as f64;
+    Some(Void { along, from: o.offset as f64, to: (o.offset + o.width) as f64, z0, z1: z0 + o.height as f64 })
+}
+
+/// The wall `wall` of part `part` stands against, with its storey: the wall of another part its `between` names, where
+/// that wall names it back.
+fn partner<'a>(b: &'a Building, part: usize, wall: &Wall) -> Option<(&'a Storey, &'a Wall)> {
+    let id = wall.between.as_ref()?;
+    (b.parts.iter().enumerate())
+        .filter(|&(q, _)| q != part)
+        .flat_map(|(_, p)| &p.storeys)
+        .find_map(|st| st.walls.iter().find(|w| w.id == *id && w.between.as_ref() == Some(&wall.id)).map(|w| (st, w)))
 }
 
 /// How high storey `k` of `part` is, mm: its own height, else up to the next storey, else 2,50 m.
@@ -306,6 +347,12 @@ pub fn thickness(b: &Building, construction: Option<&Id>) -> f64 {
     construction
         .and_then(|c| b.constructions.iter().find(|k| k.id == *c))
         .map_or(0.0, |c| c.layers.iter().map(|l| l.thickness).sum::<f64>() * 1000.0)
+}
+
+/// Whether a wall's ends are cut as an exterior wall's: one facing outdoors, or one half of a wall between two parts
+/// (`between`), which lies on its part's outline though it says `exterior: false`.
+fn outer(w: &Wall) -> bool {
+    w.exterior || w.between.is_some()
 }
 
 /// Whether a wall is built: not a separation line, which only bounds rooms.
@@ -372,7 +419,7 @@ fn ends(wall: &Wall, fp: &Footprint, others: &[Other]) -> [f64; 4] {
         let tip = [tip[0] as f64, tip[1] as f64];
         let mut cut: Option<f64> = None;
         for o in others.iter().filter(|o| o.id != &wall.id) {
-            let runs_into = if wall.exterior { o.exterior && o.passes(tip) } else { o.exterior || o.passes(tip) };
+            let runs_into = if outer(wall) { o.exterior && o.passes(tip) } else { o.exterior || o.passes(tip) };
             if !runs_into {
                 continue;
             }

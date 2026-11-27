@@ -147,7 +147,11 @@ impl Surface {
             .map(|(_, (h, _))| h.at(p))
             .filter(|h| *h > foot + OVER)
             .reduce(f64::min);
-        let shape = (self.faces.iter().filter(|(_, region)| region.is_none()).map(|(h, _)| h.at(p)))
+        let shape = (self.faces.iter().enumerate())
+            .filter(|(k, (_, region))| {
+                region.is_none() && !self.holes.get(*k).is_some_and(|holes| holes.iter().any(|h| inside(p, h)))
+            })
+            .map(|(_, (h, _))| h.at(p))
             .reduce(f64::min)
             .filter(|h| *h > foot + OVER);
         [own, shape].into_iter().flatten().reduce(f64::min)
@@ -212,15 +216,38 @@ impl Surface {
             })
             .collect()
     }
+    /// The plane of a drawn roof over plan point `p`; none where no face covers it.
+    pub(crate) fn drawn_plane_at(roof: &Roof, p: P2) -> Option<Height> {
+        let s = Surface::drawn(roof)?;
+        if let Some([lo, hi]) = s.rect
+            && (p[0] < lo[0] - 0.5 || p[0] > hi[0] + 0.5 || p[1] < lo[1] - 0.5 || p[1] > hi[1] + 0.5)
+        {
+            return None;
+        }
+        let mut best: Option<(f64, Height)> = None;
+        for (h, region) in &s.faces {
+            if let Some(r) = region
+                && !inside(p, r)
+                && !on_edge(p, r)
+            {
+                continue;
+            }
+            let z = h.at(p);
+            if best.is_none_or(|(bz, _)| z < bz) {
+                best = Some((z, *h));
+            }
+        }
+        best.map(|(_, h)| h)
+    }
 }
 
-fn on_edge(p: P2, ring: &[P2]) -> bool {
+pub(crate) fn on_edge(p: P2, ring: &[P2]) -> bool {
     (0..ring.len()).any(|i| segment_distance(p, ring[i], ring[(i + 1) % ring.len()]) < 0.5)
 }
 
 /// A plate's lower face as a height over its outline in plan, and its holes in plan; none for a vertical plate.
 #[allow(clippy::type_complexity)]
-fn lower(plate: &Plate) -> Option<((Height, Option<Vec<P2>>), Vec<Vec<P2>>)> {
+pub(crate) fn lower(plate: &Plate) -> Option<((Height, Option<Vec<P2>>), Vec<Vec<P2>>)> {
     let f = plate.frame()?;
     let down = f.normal.map(|c| -c * plate.thickness as f64);
     let corner = |s: f64, t: f64| [0, 1, 2].map(|k| f.origin[k] + f.u[k] * s + f.v[k] * t + down[k]);

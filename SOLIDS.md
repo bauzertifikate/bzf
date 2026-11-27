@@ -1,7 +1,8 @@
 # The solids of a building
 
 A draft part of the spec (CC BY 4.0). A building document stores walls as lines with a build-up, slabs as outlines
-with a top, roof plates as outlines in a plane, and openings as a place in a wall. This text says which solid each of
+with a top, roof plates as outlines in a plane, openings as a place in a wall or a roof, and dormers by their outline
+and roof shape. This text says which solid each of
 them is, so that every program that draws, exports or measures a building from the same document works on the same
 bodies. It belongs to [`building.json`](schema/bzf/1/building.json) and is a draft as that schema is.
 
@@ -41,6 +42,15 @@ outline first, then its holes. The first point of a ring is not repeated at its 
 A wall with `kind` `separation` is a boundary between rooms and has no solid. Every other wall is built. A built
 wall's solid comes from its line, its placement and its construction; the storey gives its bottom and top.
 
+**A wall between two parts.** A wall with `between` is one half of the wall between two abutting parts. Its partner
+is the wall of the other part that its `between` names, where that wall names it back. A writer places each half on
+its own part's side, its face on the shared line, by its placement (`offset` and `sense`); these rules take the
+placement as it is and move no half. Each half holds its own part of the wall between the parts: half of one inner wall
+each, or each its own where they differ, as a new wall built against an old one. Seen from either part, the wall
+between them is that part's half from its room to the shared line, then its partner's from the shared line to the other
+part's room. A half says `exterior: false`: it faces the other part, not outdoor air. A stretch of a half that its
+partner does not cover faces outdoors. For its ends (below) a half counts as an exterior wall.
+
 **Faces.** The thickness is the sum of the construction's layers (stored in metres, taken in millimetres). The first
 face lies `offset` mm from the line, to the left seen from the line's start where positive. The second lies the
 thickness further, to the `sense` side. Where the middle between the two faces lies within 1 mm of the line, the wall
@@ -67,6 +77,8 @@ square end is therefore cut back to the point where the wall enters the other wa
   that wall's line lie farther from this end than its thickness plus 5 mm);
 - an exterior wall, where it runs into an exterior wall that runs on past the end.
 
+Here, as an exterior wall, counts a wall with `exterior` or with `between`.
+
 A wall that is cut back to nothing, because it lies within a wall running past it, has no solid.
 
 **Bottom and top.** The bottom is the wall's `bottom`, else its storey's `level`. The top is the wall's `top`, else
@@ -81,6 +93,12 @@ footprint, the roof stands at the lowest of:
   A point within 0.5 mm of the outline's edge is over it.
 - the part's roof as drawn (`roof`): for a shape, the lowest of its planes over the point; for faces, each over its
   region.
+- over a dormer's outline in plan, the dormer roof's lower face (see "Dormers"). The part's plates and its roof as
+  drawn do not count there, whichever plate the dormer names as its `host`. This holds for each dormer that has a roof
+  by the rules under "Dormers".
+
+A roof opening's cutout is no hole of its plate here: a wall under a roof window is cut by the plate as if the plate
+were whole.
 
 A roof face counts only where it stands more than 1 mm above the wall's bottom. A wall that stands on a plate (a
 parapet on a flat roof) or rises through one is not cut by that plate. The cut is exact across the wall's thickness:
@@ -95,10 +113,19 @@ thickness, from `offset` to `offset + width` along the line from its start, and 
 up by `height`. The opening's own solid is the part of the wall's solid the box takes out. Where the roof cuts the
 wall lower than the opening's top, the opening's solid ends under the roof too.
 
+**An opening in a wall between parts.** A door or window between two parts goes through the whole wall between them,
+and is recorded once, in one of the two halves. An opening whose host has a partner (`between`) takes the same box
+out of the partner as well: the same stretch in plan, from `offset` to `offset + width` along its host's line, and the
+same heights, from its host's storey's level plus `sill` up by `height`, across the partner's whole thickness and
+within the partner's bottom, top and roof. Its own solids are what the box takes out of each of the two walls: one in
+its host, standing in the host's part and storey, and one in the partner, standing in the partner's part and storey. A
+partner the box misses keeps no solid of the opening. Two openings over the same stretch, one in each half, would each
+cut both halves: four solids where one door stands. `bzf check` reports them.
+
 **Layers.** Each layer of the construction has a solid of its own, made as the whole wall is: the layers follow one
 another from the first face to the `sense` side in the construction's order, each with the wall's ends, bottom, top,
-roof cut and openings. A layer thinner than 0.5 mm, or with a face shorter than 1 mm after the ends are cut, has no
-solid. A layer's material is its material's name, else the construction's name.
+roof cut and openings (a partner's openings included). A layer thinner than 0.5 mm, or with a face shorter than 1 mm
+after the ends are cut, has no solid. A layer's material is its material's name, else the construction's name.
 
 ## Slabs
 
@@ -109,7 +136,72 @@ construction, with a thickness of zero or with an outline of fewer than three co
 
 A roof plate's solid is its plate: the outline and holes in the plane's own coordinates, reaching `thickness` mm
 against the plane's normal. The side faces stand at right angles to the plane. The plate's own `thickness` counts,
-not its construction's. A plate with a thickness of zero is a surface (`sheet`).
+not its construction's. A plate with a thickness of zero is a surface (`sheet`). A roof opening or dormer that names
+the plate as its `host` cuts its rectangle or outline out of the plate (where the plate is not made of elements).
+
+## Roof openings
+
+A roof opening (`roofOpenings` on a part) with a width and a height above zero is a rectangle in a roof plane, centred
+on the point of that plane directly above `at`. `width` runs along the plane's horizontal direction (along the eaves),
+and `height` up the slope in the plane. Only on a plane that is exactly horizontal does `width` run at `angle` degrees
+counter-clockwise from the x-axis, with `height` at right angles to it. On any other plane `angle` is ignored, also on
+a flat roof laid to a fall.
+
+- Where `host` names a roof plate of the part (not made of elements), the rectangle lies in that plate's plane. The
+  opening is the plate's thickness deep, its sides at right angles to the plane, and its rectangle is cut out of the
+  plate's solid. An opening not wholly within the plate's outline (to 0.5 mm), or reaching into one of its holes, has
+  no solid (`noBody`) and cuts nothing: no notch is made. Where the host plate has no solid of its own, the rule is
+  `host`.
+- Where `host` is absent, the opening lies on the part's roof as drawn (`roof`), on the lowest of its planes over
+  `at`, as a surface (`sheet`). Where the part has no roof as drawn, or `at` lies beyond it, the opening has no solid
+  (`noBody`), also where the part has plates.
+
+## Dormers
+
+A dormer (`dormers` on a part) sits over its `outline` in plan, four corners counter-clockwise: edge 0 to 1 is the
+front wall's outer face, 1 to 2 the right cheek, 2 to 3 the back where it meets the roof, and 3 to 0 the left cheek.
+The outline is a rectangle to within 1 mm: the right cheek at right angles to the front, and the last corner where the
+first corner and the right cheek put it. Other outlines have no rule yet. A dormer whose outline is no rectangle has
+no solid (`noBody`), and `bzf check` reports it. Its roof's upper surface follows from `kind`, `eaves` and `top`, each
+plane over its region of the outline:
+
+- `flat`: horizontal at `eaves`, over the whole outline.
+- `shed`: one plane over the whole outline, rising from `eaves` along the front edge to `top` along the back edge.
+- `gable`: two planes rising from `eaves` along the two cheeks to a ridge at `top` from the front's midpoint to the
+  back's, each over its half of the outline.
+- `hip`: a front plane rising from `eaves` along the front edge to an apex at `top`, `hipRun` (by default half the
+  front width) back from the front's midpoint, over the triangle of the front edge and the apex; and two planes rising
+  from `eaves` along the cheeks to the apex and the back's midpoint, each over its side of the line between them.
+
+A dormer whose heights contradict its kind has no solid (`noBody`): a `flat` one whose `top` is not its `eaves`; a
+`shed`, `gable` or `hip` one without `top`, a `shed` one with `top` under `eaves`, a `gable` or `hip` one whose `top`
+is not above `eaves`; a `hip` one whose `hipRun` is not above zero or reaches past the back.
+
+Its solids:
+
+- **Dormer roof** (`kind` `roof`, on the dormer's id): over the outline in plan, with vertical sides. Over each region
+  it reaches from the region's upper plane, z = a·x + b·y + c, down to that plane lowered by t·√(1 + a² + b²), where t
+  is its `roofConstruction`'s thickness. That is the thickness taken along the plane's normal. All its regions make one
+  solid. Where it has no roof build-up it is a surface (`sheet`) of its upper planes.
+- **Dormer walls** (`kind` `wall`, on the dormer's id): one solid of the front wall and both cheeks, with no solid for
+  their layers. The front is as thick as `frontConstruction`, inside edge 0 to 1. Each cheek is as thick as
+  `cheekConstruction`, inside its edge, and runs back to the line of the back edge (2 to 3). Where the front and a cheek
+  are both built, they meet along the line through the crossing of their inner faces: a mitre at each front corner. A
+  side whose build-up has no thickness is not built, and the other side then runs to the outline's corner.
+  - They rise from one plane: `bottom` (level) where given; else the lower face of the `host` plate (its plane moved
+    its thickness against its normal); else, for a dormer without `host`, the lowest lower face of the part's plates
+    over the outline's centroid in plan; else the lowest plane of the roof as drawn over that centroid. Where none of
+    these exists, the dormer has no walls.
+  - They end under the dormer roof's lower face over each point, and lack what the dormer's openings take out.
+- **Dormer openings** (`kind` `opening`, each on its own id): each opening with width and height above zero cuts a box
+  through its wall (`front`, `right` or `left`). The box runs from `offset` to `offset + width` along the outer edge
+  from that side's first corner (front from corner 0, right from corner 1, left from corner 3), and from `bottom` up by
+  `height`. Its own solid is what that box takes out of the dormer's walls.
+
+Over a dormer's outline in plan, the part's roof is cut away: every plate and the roof as drawn, whichever plate `host`
+names. The dormer's roof stands over the walls of the part's storeys underneath instead (see "The roof over a wall").
+Where `host` names a roof plate (not made of elements), the outline, its corners put vertically onto the plate's plane,
+is cut out of that plate's solid. Where the outline reaches over the plate's edge, the cut is a notch.
 
 ## Items made of elements
 
@@ -122,9 +214,9 @@ its material. Such a wall has no solid of its own and its openings have none: th
 | Rule | Which item | Why |
 |---|---|---|
 | `separation` | A wall with `kind` `separation` | It bounds rooms and is no building element |
-| `noBody` | A built wall without a construction, thickness, length or height, or cut back to nothing; a roof plate without a plane; an opening without a width or height, or outside its wall's solid | The rules leave nothing of it |
+| `noBody` | A built wall without a construction, thickness, length or height, or cut back to nothing; a roof plate without a plane; an opening, roof opening or dormer without a body or outside its host | The rules leave nothing of it |
 | `noBuildUp` | A slab without a construction or with fewer than three corners | There is no thickness to give it |
-| `host` | An opening whose wall has no solid of its own | Its wall is made of elements, or has none |
+| `host` | An opening, roof opening or dormer whose host wall, roof plate or dormer wall has no solid of its own | Its host is made of elements, or has none |
 
 ## The expected solids
 
@@ -145,14 +237,17 @@ its material. Such a wall has no solid of its own and its openings have none: th
 - `building`: the building document, by its path in this repository.
 - `tolerance`: how close an implementation has to come. `point` is a distance in millimetres, `volume` a share of
   the volume.
-- `solids`: every solid, in the building's order: each wall whole, then its layers, then its openings; the storey's
-  slabs; then the part's roof plates.
-  - `item`, `kind` (`wall`, `slab`, `roof`, `opening`), `part` and, except for a roof plate, `storey`: the item by id
-    and where it stands.
+- `solids`: every solid, in the building's order: each wall whole, then its layers, then its openings, then those of
+  its partner where it is a wall between parts; the storey's slabs; then the part's roof plates, roof openings and
+  dormers (each dormer's walls, roof and openings).
+  - `item`, `kind` (`wall`, `slab`, `roof`, `opening`), `part` and, except for part-level items (roof plates, roof
+    openings, dormers and dormer openings), `storey`: the item by id and where it stands. An opening in a wall between
+    parts has a solid in each wall of the pair, the second with the partner's part and storey.
   - `layer` and `material` on a layer's solid; `element` on an element's plate.
   - `volume` in mm³, or `sheet` as `true` for a surface.
   - `faces`: the faces as lists of rings of `[x, y, z]`, in millimetres to the thousandth.
-- `without`: every wall, slab, roof plate and opening that has no solid, with the `rule` from the table above.
+- `without`: every wall, slab, roof plate and opening that has no solid, with the `rule` from the table above. A
+  roof opening is listed with `kind` `opening`, and a dormer that has no solid at all once, with `kind` `roof`.
 
 **Tolerance.** An implementation reproduces a file when it makes the same solids for the same items and leaves the
 same items without one, each solid's volume is within 0.1 % of the stated one, and every corner it makes lies within
@@ -166,11 +261,15 @@ millimetre, which is well inside the tolerance.
 |---|---|
 | [Haus am Hang](examples/haus-am-hang/) | Exterior walls mitred at four corners, on two storeys; layers; windows and a door; a slab; two roof plates and a drawn gable roof cutting the upper storey's walls across their thickness |
 | [Werkstatt am Bach](examples/werkstatt-am-bach/) | A wall placed with `sense` `right`; an inner wall centred on its line and cut back at two exterior walls; an inner wall with a top of its own, cut back at an inner wall running past and at an exterior wall; a separation line; a door in an inner wall; a slab with a hole; a slab without a construction; a monopitch roof plate with an overhang and a hole, cutting every wall it covers |
+| [Anbau mit Gaube](examples/anbau-mit-gaube/) | Two abutting parts joined on the ground floor by a wall between them of two unlike halves, the house's 1975 exterior wall and the Anbau's own 1998 wall against it, both `exterior: false`, while the upper floor above stays an exterior wall; a door between the two parts cutting both halves; a sloping roof window (DFF) and a flat-roof light dome cutting their host roof plates; a shed dormer (Schleppgaube) with its walls on the sloping roof, its shed roof, its front window and its cutout in the host roof plate |
 
 Not covered by an example yet: an exterior wall running into an exterior wall that passes, a wall standing on a
 plate or rising through one, a square end at a very sharp corner, a window cut by the roof, items made of elements,
-surfaces, and the rules `noBody` and `host`. The rules above are the specification for them; expected solids will
-follow with examples that hold such items.
+surfaces, the rules `noBody` and `host`, a roof opening without a host (a surface on the roof as drawn), and `gable`,
+`hip` and `flat` dormers. The rules above are the specification for them; expected solids will follow with examples
+that hold such items. The reference implementation's own tests (`tools/solids/tests/rules.rs`) cover some of them: a
+roof opening without a host, dormers of all four kinds, and an opening in a wall between parts whose storeys stand at
+different levels.
 
 ## A reference implementation
 

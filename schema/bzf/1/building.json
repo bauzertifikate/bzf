@@ -95,6 +95,16 @@
           "description": "The roof as drawn: a shape, free planes or faces each over its region; its plates follow from it.",
           "$ref": "#/$defs/roof"
         },
+        "roofOpenings": {
+          "description": "Openings in the part's roof: roof windows (Dachflächenfenster), skylights and light domes. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/roofOpening" }
+        },
+        "dormers": {
+          "description": "Dormers (Gauben) on the part's roof. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/dormer" }
+        },
         "terrain": {
           "description": "The ground along stretches of its facades where it lies at another level than `ground`.",
           "type": "array",
@@ -198,7 +208,11 @@
           "anyOf": [{ "enum": ["wall", "separation"] }, { "$ref": "common.json#/$defs/newerValue" }],
           "default": "wall"
         },
-        "exterior": { "description": "One side faces outdoors.", "type": "boolean", "default": false },
+        "exterior": { "description": "One side faces outdoors. A half of a wall between two parts (`between`) says false: it faces the abutting part.", "type": "boolean", "default": false },
+        "between": {
+          "description": "The wall of an abutting building part this half-wall stands against: both walls name each other, and each holds its part of the wall between the parts on its own part's side of the shared line (half of one inner wall each, or each its own). Each half says `exterior: false`, so that a reader that does not know `between` takes it for an inner wall; a stretch of a half its partner does not cover faces outdoors. An opening between the parts is recorded once, in one half, and goes through both (SOLIDS.md). Since 0.4.",
+          "$ref": "common.json#/$defs/id"
+        },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "source": { "$ref": "common.json#/$defs/source" }
@@ -344,7 +358,7 @@
       "properties": {
         "id": { "$ref": "common.json#/$defs/id" },
         "label": { "$ref": "common.json#/$defs/label" },
-        "host": { "description": "The wall it is in.", "$ref": "common.json#/$defs/id" },
+        "host": { "description": "The wall it is in. In a wall with `between` it goes through the partner wall too.", "$ref": "common.json#/$defs/id" },
         "offset": { "description": "From the wall's reference line's start to the opening's near side, mm.", "type": "integer" },
         "sill": { "description": "Its bottom above the storey's level, mm.", "type": "integer", "default": 0 },
         "width": { "description": "mm.", "type": "integer" },
@@ -376,6 +390,140 @@
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "host", "offset", "width", "height"],
+      "additionalProperties": true
+    },
+    "roofOpening": {
+      "description": "An opening in a part's roof: a roof window (Dachflächenfenster), a flat-roof skylight (Oberlicht) or a light dome (Lichtkuppel). Placed by its centre in plan and its size in the roof's plane, so it applies to both roof plates and a roof as drawn; where the part has roof plates, `host` names the plate it cuts. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "host": { "description": "The roof plate it is in, where the part has roof plates.", "$ref": "common.json#/$defs/id" },
+        "at": { "description": "Its centre in plan, mm.", "$ref": "common.json#/$defs/point" },
+        "width": { "description": "Width, mm: along the roof plane's horizontal direction (the eaves), or along `angle` on an exactly horizontal plane.", "type": "integer" },
+        "height": { "description": "Height in the roof's plane, mm: up the slope on a sloping roof (as roof-window sizes are given), or at right angles to `width` on a flat one.", "type": "integer" },
+        "angle": { "description": "Orientation on an exactly horizontal roof plane, degrees counter-clockwise from the x-axis; ignored on any other plane (also a flat roof laid to a fall), where `width` runs along the eaves.", "type": "number", "default": 0 },
+        "kind": {
+          "description": "A roof window in a sloping roof (Dachflächenfenster), a flat-roof skylight (Oberlicht), a light dome (Lichtkuppel), or anything else.",
+          "anyOf": [{ "enum": ["roofWindow", "skylight", "lightDome", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "roofWindow"
+        },
+        "uValue": { "description": "Its thermal transmittance as a whole, frame included (Uw), W/(m²·K), as installed or from the product.", "type": "number", "exclusiveMinimum": 0 },
+        "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "lightTransmittance": { "description": "The glazing's light transmittance τv (τD65), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "glazing": {
+          "anyOf": [{ "enum": ["single", "double", "triple", "insulatingDouble", "boxWindow"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "frame": {
+          "anyOf": [{ "enum": ["wood", "plastic", "aluminium", "woodAluminium", "steel"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "shading": {
+          "description": "Its fixed or movable sun shading.",
+          "anyOf": [
+            { "enum": ["none", "rollerShutter", "externalBlinds", "internalBlinds", "awning", "overhang"] },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "at", "width", "height"],
+      "additionalProperties": true
+    },
+    "dormer": {
+      "description": "A dormer (Gaube) on a part's roof: its outline in plan (four corners counter-clockwise, the first edge the front wall's outer face), its roof shape and heights, its walls' and roof's build-ups and its windows. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "kind": {
+          "description": "The dormer's roof shape: `shed` (Schleppgaube, rising from `eaves` at the front to `top` at the back), `gable` (Satteldachgaube, eaves along the cheeks and ridge at `top` from front to back), `hip` (Walmgaube, gable with a front hip plane reaching `top` at `hipRun` from the front), `flat` (Flachdachgaube, horizontal at `eaves`), or a newer kind.",
+          "anyOf": [{ "enum": ["shed", "gable", "hip", "flat"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "outline": {
+          "description": "The dormer's footprint in plan, mm, a rectangle of four corners counter-clockwise: corner 0 to corner 1 is the front wall's outer face, 1 to 2 the right cheek, 2 to 3 the back where it meets the roof, 3 to 0 the left cheek. Other outlines have no solids' rule yet (SOLIDS.md).",
+          "$ref": "common.json#/$defs/ring"
+        },
+        "bottom": {
+          "description": "Its walls' own bottom, mm relative to ±0,00, where they do not start on the host roof (a dormer flush with an exterior wall or standing on a slab).",
+          "type": "integer"
+        },
+        "eaves": {
+          "description": "The dormer roof's eaves height, mm relative to ±0,00 (the roof height for `flat`, the front eaves for `shed`, the cheek eaves for `gable`, all three for `hip`).",
+          "type": "integer"
+        },
+        "top": {
+          "description": "The dormer roof's highest point, mm relative to ±0,00 (the back edge for `shed`, the ridge for `gable` and `hip`; left out or equal to `eaves` for `flat`).",
+          "type": "integer"
+        },
+        "hipRun": {
+          "description": "For `hip`, how far back from the front edge the hip plane reaches `top`, mm (by default half the front width, as steep as the sides).",
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "host": {
+          "description": "The roof plate it sits on, where the part has roof plates.",
+          "$ref": "common.json#/$defs/id"
+        },
+        "frontConstruction": { "description": "The front wall's build-up.", "$ref": "common.json#/$defs/id" },
+        "cheekConstruction": { "description": "The cheek walls' build-up (Gaubenwangen).", "$ref": "common.json#/$defs/id" },
+        "roofConstruction": { "description": "The dormer roof's build-up.", "$ref": "common.json#/$defs/id" },
+        "openings": {
+          "description": "Windows in the dormer's walls.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/dormerOpening" }
+        },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "kind", "outline", "eaves"],
+      "additionalProperties": true
+    },
+    "dormerOpening": {
+      "description": "A window or opening in a dormer's wall. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "side": {
+          "description": "Which wall of the dormer it is in: `front` (edge 0 to 1), `right` (cheek 1 to 2) or `left` (cheek 3 to 0).",
+          "anyOf": [{ "enum": ["front", "right", "left"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "front"
+        },
+        "offset": { "description": "From that wall's start corner to the opening's near side, mm.", "type": "integer" },
+        "bottom": { "description": "Its sill height, mm relative to ±0,00.", "type": "integer" },
+        "width": { "description": "mm.", "type": "integer" },
+        "height": { "description": "mm.", "type": "integer" },
+        "kind": {
+          "description": "A window, a door, or neither.",
+          "anyOf": [{ "enum": ["window", "door", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "window"
+        },
+        "uValue": { "description": "Its thermal transmittance as a whole, frame included (Uw, Ud), W/(m²·K), from the product or as assessed.", "type": "number", "exclusiveMinimum": 0 },
+        "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "lightTransmittance": { "description": "The glazing's light transmittance τv (τD65), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "glazing": {
+          "anyOf": [{ "enum": ["single", "double", "triple", "insulatingDouble", "boxWindow"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "frame": {
+          "anyOf": [{ "enum": ["wood", "plastic", "aluminium", "woodAluminium", "steel"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "shading": {
+          "description": "Its fixed or movable sun shading.",
+          "anyOf": [
+            { "enum": ["none", "rollerShutter", "externalBlinds", "internalBlinds", "awning", "overhang"] },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "offset", "bottom", "width", "height"],
       "additionalProperties": true
     },
     "roofPlate": {

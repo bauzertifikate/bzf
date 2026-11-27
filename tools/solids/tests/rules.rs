@@ -2,7 +2,7 @@
 //! The rules of SOLIDS.md on small buildings: every solid closed, with the volumes the rules give, at walls' ends,
 //! under roofs and around openings.
 
-use bzf_solids::{Building, Kind, Solid, Why, solids};
+use bzf_solids::{Building, Kind, Rule, Solid, Why, solids, without};
 use serde_json::{Value, json};
 
 /// A building of one part with these storeys and roof plates; the build-ups `w365` (two layers, 300 and 65 mm), `w115`
@@ -319,4 +319,320 @@ fn slabs_elements_and_what_has_no_solid() {
         (Kind::Wall, "plated", Some(0), Some("BSP 100"))
     );
     assert!(close(plate.volume(), 4000.0 * 2800.0 * 100.0));
+}
+
+#[test]
+fn between_walls_of_abutting_parts_meet_without_overlap() {
+    let b: Building = serde_json::from_value(json!({
+        "schema": "1.2",
+        "id": "b",
+        "parts": [
+            {
+                "id": "p1",
+                "storeys": [{
+                    "id": "s1", "level": 0, "height": 2800,
+                    "walls": [
+                        { "id": "w1", "line": [[5000, 0], [5000, 4000]], "construction": "half", "exterior": true, "between": "w2" }
+                    ]
+                }]
+            },
+            {
+                "id": "p2",
+                "storeys": [{
+                    "id": "s2", "level": 0, "height": 2800,
+                    "walls": [
+                        { "id": "w2", "line": [[5000, 4000], [5000, 0]], "construction": "half", "exterior": true, "between": "w1" }
+                    ]
+                }]
+            }
+        ],
+        "constructions": [
+            { "id": "half", "name": "Trennwand halb", "layers": [{ "material": { "name": "KS" }, "thickness": 0.12 }] }
+        ]
+    }))
+    .unwrap();
+    assert_eq!(b.parts[0].storeys[0].walls[0].between.as_ref().map(|id| id.0.as_str()), Some("w2"));
+    let out = all(&b);
+    let xs = |id: &str| {
+        let s = whole(&out, id);
+        let x = || s.faces.iter().flat_map(|f| &f.rings).flatten().map(|p| p[0]);
+        (x().fold(f64::MAX, f64::min), x().fold(f64::MIN, f64::max))
+    };
+    // Part 1's half-wall sits to the left of (5000,0)->(5000,4000), Part 2's to the left of (5000,4000)->(5000,0).
+    assert_eq!(xs("w1"), (4880.0, 5000.0));
+    assert_eq!(xs("w2"), (5000.0, 5120.0));
+    assert!(close(whole(&out, "w1").volume() + whole(&out, "w2").volume(), 4000.0 * 240.0 * 2800.0));
+}
+
+#[test]
+fn an_opening_in_a_wall_between_parts_goes_through_both_halves() {
+    // Two halves of 120 mm on x = 5000, the second part's storey 300 mm higher. A door in the first half and a window
+    // in the second: each takes its box out of both halves, at its own storey's heights and along its own wall's line.
+    let b: Building = serde_json::from_value(json!({
+        "schema": "1.2",
+        "id": "b",
+        "parts": [
+            {
+                "id": "p1",
+                "storeys": [{
+                    "id": "s1", "level": 0, "height": 2800,
+                    "walls": [
+                        { "id": "w1", "line": [[5000, 0], [5000, 4000]], "construction": "half", "exterior": true, "between": "w2" }
+                    ],
+                    "openings": [
+                        { "id": "door", "host": "w1", "kind": "door", "offset": 500, "sill": 0, "width": 1000, "height": 2100 }
+                    ]
+                }]
+            },
+            {
+                "id": "p2",
+                "storeys": [{
+                    "id": "s2", "level": 300, "height": 2800,
+                    "walls": [
+                        { "id": "w2", "line": [[5000, 4000], [5000, 0]], "construction": "two", "exterior": true, "between": "w1" }
+                    ],
+                    "openings": [
+                        { "id": "window", "host": "w2", "offset": 500, "sill": 900, "width": 800, "height": 1000 }
+                    ]
+                }]
+            }
+        ],
+        "constructions": [
+            { "id": "half", "name": "Trennwand halb", "layers": [{ "material": { "name": "KS" }, "thickness": 0.12 }] },
+            { "id": "two", "name": "Trennwand halb", "layers": [
+                { "material": { "name": "KS" }, "thickness": 0.1 },
+                { "material": { "name": "Putz" }, "thickness": 0.02 }
+            ] }
+        ]
+    }))
+    .unwrap();
+    let out = all(&b);
+    let (door, window) = (1000.0 * 2100.0 * 120.0, 800.0 * 1000.0 * 120.0);
+    // Each half loses both boxes: the door (y 500 to 1500, z 0 to 2100, in the second half from its floor at 300) and
+    // the window (y 2700 to 3500 by the second wall's line, z 1200 to 2200).
+    assert!(
+        close(whole(&out, "w1").volume(), 4000.0 * 120.0 * 2800.0 - door - window),
+        "{}",
+        whole(&out, "w1").volume()
+    );
+    let door_in_w2 = 1000.0 * (2100.0 - 300.0) * 120.0;
+    assert!(close(whole(&out, "w2").volume(), 4000.0 * 120.0 * 2800.0 - door_in_w2 - window));
+    let layers: f64 = out.iter().filter(|s| s.id.0 == "w2" && s.layer.is_some()).map(|s| s.volume()).sum();
+    assert!(close(layers, whole(&out, "w2").volume()), "the layers have the same openings");
+    // Each opening has a solid in each half: the host's first (its own part and storey), then the partner's.
+    let pieces = |id: &str| -> Vec<(usize, Option<usize>, f64)> {
+        (out.iter())
+            .filter(|s| s.kind == Kind::Opening && s.id.0 == id)
+            .map(|s| (s.part, s.storey, s.volume()))
+            .collect()
+    };
+    let d = pieces("door");
+    assert_eq!(d.iter().map(|p| (p.0, p.1)).collect::<Vec<_>>(), [(0, Some(0)), (1, Some(0))]);
+    assert!(close(d[0].2, door) && close(d[1].2, door_in_w2), "{d:?}");
+    let w = pieces("window");
+    assert_eq!(w.iter().map(|p| (p.0, p.1)).collect::<Vec<_>>(), [(0, Some(0)), (1, Some(0))]);
+    assert!(close(w[0].2, window) && close(w[1].2, window), "{w:?}");
+    let xs = |s: &Solid| {
+        let x = || s.faces.iter().flat_map(|f| &f.rings).flatten().map(|p| p[0]);
+        (x().fold(f64::MAX, f64::min), x().fold(f64::MIN, f64::max))
+    };
+    let window_pieces: Vec<&Solid> = out.iter().filter(|s| s.kind == Kind::Opening && s.id.0 == "window").collect();
+    assert_eq!(xs(window_pieces[0]), (4880.0, 5000.0));
+    assert_eq!(xs(window_pieces[1]), (5000.0, 5120.0));
+    assert_eq!(heights(window_pieces[0]), (1200.0, 2200.0));
+    // Nothing is left without a solid; a wall that names a partner who does not name it back cuts nothing of it.
+    assert!(without(&b, &out).is_empty());
+    let mut one_way = b.clone();
+    one_way.parts[1].storeys[0].walls[0].between = None;
+    let out = all(&one_way);
+    assert!(close(whole(&out, "w1").volume(), 4000.0 * 120.0 * 2800.0 - door));
+    assert_eq!(out.iter().filter(|s| s.kind == Kind::Opening && s.id.0 == "door").count(), 1);
+}
+
+#[test]
+fn roof_openings_cut_their_host_plate_and_work_on_drawn_roofs() {
+    // 3:4 gable roof plate (slope length 5000, cos = 0.8, thickness 200) + a flat plate + a drawn gable.
+    let roof_s = json!({ "id": "rs", "plate": {
+        "plane": { "points": [[0, 0, 3000], [10000, 0, 3000], [0, 4000, 6000]] },
+        "outline": [[0, 0], [10000, 0], [10000, 5000], [0, 5000]],
+        "thickness": 200
+    } });
+    let flat_p = level("flat", 3000, 0, 6000, json!([]));
+    let b = building(
+        json!([]),
+        json!({
+            "roof": { "kind": "gable", "rect": { "x": [0, 10000], "y": [0, 8000] }, "ridge": "x", "eaves": 3000, "top": 6000 },
+            "roofs": [roof_s, flat_p],
+            "roofOpenings": [
+                { "id": "dff", "host": "rs", "at": [5000, 2000], "width": 780, "height": 1400 },
+                { "id": "dome", "host": "flat", "at": [3000, 4000], "width": 1000, "height": 800, "angle": 45.0 },
+                { "id": "drawn_dff", "at": [5000, 6000], "width": 780, "height": 1400 },
+                { "id": "outside", "host": "rs", "at": [15000, 2000], "width": 780, "height": 1400 },
+                { "id": "bad_host", "host": "missing", "at": [5000, 2000], "width": 780, "height": 1400 }
+            ]
+        }),
+    );
+    let out = all(&b);
+    let rs = out.iter().find(|s| s.kind == Kind::Roof && s.id.0 == "rs").unwrap();
+    let dff = out.iter().find(|s| s.kind == Kind::Opening && s.id.0 == "dff").unwrap();
+    assert!(close(dff.volume(), 780.0 * 1400.0 * 200.0), "{}", dff.volume());
+    assert!(close(rs.volume() + dff.volume(), 10000.0 * 5000.0 * 200.0));
+
+    let flat = out.iter().find(|s| s.kind == Kind::Roof && s.id.0 == "flat").unwrap();
+    let dome = out.iter().find(|s| s.kind == Kind::Opening && s.id.0 == "dome").unwrap();
+    assert!(close(dome.volume(), 1000.0 * 800.0 * 200.0), "{}", dome.volume());
+    assert!(close(flat.volume() + dome.volume(), 6000.0 * 8000.0 * 200.0));
+
+    // Unhosted DFF on the drawn roof is a sheet with area 780 × 1400.
+    let drawn_dff = out.iter().find(|s| s.kind == Kind::Opening && s.id.0 == "drawn_dff").unwrap();
+    assert!(drawn_dff.sheet);
+    let n = bzf_solids::newell(&drawn_dff.faces[0].rings[0]);
+    let area = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt() / 2.0;
+    assert!(close(area, 780.0 * 1400.0), "{area}");
+
+    let missing = without(&b, &out);
+    assert!(missing.iter().any(|w| w.id.0 == "outside" && w.rule == Rule::NoBody));
+    assert!(missing.iter().any(|w| w.id.0 == "bad_host" && w.rule == Rule::Host));
+}
+
+#[test]
+fn dormers_of_every_kind_produce_closed_walls_roof_and_openings() {
+    // 3:4 gable roof (eaves 3000, top 6000) with roof plate (thickness 200, lower face 2750 + 0.75*y).
+    let roof_s = json!({ "id": "rs", "plate": {
+        "plane": { "points": [[0, 0, 3000], [16000, 0, 3000], [0, 4000, 6000]] },
+        "outline": [[0, 0], [16000, 0], [16000, 5000], [0, 5000]],
+        "thickness": 200
+    } });
+    let b = building(
+        // An attic interior wall running under the flat dormer (x = 1500, y = 800..2400) rises to its roof (5000),
+        // well above the main roof's underside (3350..4550).
+        json!([{
+            "id": "dg", "level": 2800, "height": 3200,
+            "walls": [wall("attic", [[1500, 800], [1500, 2400]], "w115", false)]
+        }]),
+        json!({
+            "roofs": [roof_s],
+            "dormers": [
+                {
+                    "id": "flat_d", "kind": "flat",
+                    "outline": [[500, 800], [2500, 800], [2500, 2400], [500, 2400]],
+                    "eaves": 5200, "host": "rs",
+                    "frontConstruction": "slab200", "cheekConstruction": "slab200", "roofConstruction": "slab200",
+                    "openings": [
+                        { "id": "w_front", "side": "front", "offset": 400, "bottom": 3800, "width": 1200, "height": 1000 },
+                        { "id": "w_left", "side": "left", "offset": 900, "bottom": 4200, "width": 400, "height": 600 }
+                    ]
+                },
+                {
+                    "id": "gable_d", "kind": "gable",
+                    "outline": [[4000, 800], [6000, 800], [6000, 2800], [4000, 2800]],
+                    "eaves": 5000, "top": 5800, "host": "rs",
+                    "frontConstruction": "slab200", "cheekConstruction": "slab200", "roofConstruction": "slab200"
+                },
+                {
+                    "id": "hip_d", "kind": "hip",
+                    "outline": [[8000, 800], [10000, 800], [10000, 2800], [8000, 2800]],
+                    "eaves": 5000, "top": 5800, "hipRun": 800, "host": "rs",
+                    "frontConstruction": "slab200", "cheekConstruction": "slab200", "roofConstruction": "slab200"
+                },
+                {
+                    "id": "flush_d", "kind": "shed",
+                    "outline": [[12000, 0], [14000, 0], [14000, 2400], [12000, 2400]],
+                    "bottom": 2800, "eaves": 5000, "top": 5400, "host": "rs",
+                    "frontConstruction": "slab200", "cheekConstruction": "slab200", "roofConstruction": "slab200"
+                },
+                {
+                    "id": "bad_d", "kind": "flat",
+                    "outline": [[0, 0], [1000, 0], [1000, 1000], [0, 1000]],
+                    "eaves": 5000, "host": "missing"
+                }
+            ]
+        }),
+    );
+    let out = all(&b);
+    for id in ["flat_d", "gable_d", "hip_d", "flush_d"] {
+        assert!(out.iter().any(|s| s.kind == Kind::Wall && s.id.0 == id), "{id} walls");
+        assert!(out.iter().any(|s| s.kind == Kind::Roof && s.id.0 == id), "{id} roof");
+    }
+    // Flat dormer roof: 2000 × 1600 × 200 exact.
+    let flat_roof = out.iter().find(|s| s.kind == Kind::Roof && s.id.0 == "flat_d").unwrap();
+    assert!(close(flat_roof.volume(), 2000.0 * 1600.0 * 200.0), "{}", flat_roof.volume());
+    // Front window of flat dormer: 1200 × 1000 × 200 exact.
+    let wf = out.iter().find(|s| s.kind == Kind::Opening && s.id.0 == "w_front").unwrap();
+    assert!(close(wf.volume(), 1200.0 * 1000.0 * 200.0), "{}", wf.volume());
+    assert!(out.iter().any(|s| s.kind == Kind::Opening && s.id.0 == "w_left"));
+    // Attic wall under the flat dormer reaches 5000 (flat dormer roof underside), above the main roof at y = 800 (3350).
+    let attic = whole(&out, "attic");
+    assert_eq!(heights(attic), (2800.0, 5000.0));
+    // Host roof plate has all 4 dormer cutouts (including flush_d notched cleanly at v = 0!).
+    let rs = out.iter().find(|s| s.kind == Kind::Roof && s.id.0 == "rs").unwrap();
+    let cut_plan = 2000.0 * 1600.0 + 2000.0 * 2000.0 + 2000.0 * 2000.0 + 2000.0 * 2400.0;
+    assert!(close(rs.volume(), (16000.0 * 5000.0 - cut_plan / 0.8) * 200.0), "{}", rs.volume());
+
+    let missing = without(&b, &out);
+    assert!(missing.iter().any(|w| w.id.0 == "bad_d" && w.rule == Rule::Host));
+}
+
+#[test]
+fn a_half_of_a_wall_between_parts_is_cut_as_an_exterior_wall_whatever_it_says() {
+    // Two parts on x = 5000, each a ring of four walls of 365 mm; the halves on the shared line of 120 mm. The halves
+    // say `exterior: false` as SOLIDS.md has them write; with `true` they give the same solids.
+    let ring = |p: &str, x0: i64, x1: i64, half: &str, partner: &str, exterior: bool| {
+        let (a, b, c, d) = ([x0, 0], [x1, 0], [x1, 4000], [x0, 4000]);
+        let lines = [[a, b], [b, c], [c, d], [d, a]];
+        let walls: Vec<Value> = (lines.iter().enumerate())
+            .map(|(k, l)| {
+                let on_line = l[0][0] == 5000 && l[1][0] == 5000;
+                if on_line {
+                    json!({ "id": half, "line": l, "construction": "half", "exterior": exterior, "between": partner })
+                } else {
+                    wall(&format!("{p}{k}"), *l, "w365", true)
+                }
+            })
+            .collect();
+        json!({ "id": p, "storeys": [{ "id": format!("{p}-eg"), "level": 0, "height": 2800, "walls": walls }] })
+    };
+    let make = |exterior: bool| -> Building {
+        serde_json::from_value(json!({
+            "schema": "1.2",
+            "id": "b",
+            "parts": [ring("p1", 0, 5000, "h1", "h2", exterior), ring("p2", 5000, 9000, "h2", "h1", exterior)],
+            "constructions": [
+                { "id": "w365", "name": "Außenwand", "layers": [{ "material": { "name": "Ziegel" }, "thickness": 0.365 }] },
+                { "id": "half", "name": "Trennwand", "layers": [{ "material": { "name": "KS" }, "thickness": 0.12 }] }
+            ]
+        }))
+        .unwrap()
+    };
+    let (a, b) = (all(&make(false)), all(&make(true)));
+    assert_eq!(a.len(), b.len());
+    for (x, y) in a.iter().zip(&b) {
+        assert_eq!((&x.id, x.kind, x.layer), (&y.id, y.kind, y.layer));
+        assert_eq!(x.faces, y.faces, "{:?}", x.id);
+    }
+}
+
+#[test]
+fn a_dormer_whose_outline_is_no_rectangle_has_no_solid() {
+    let roof_s = json!({ "id": "rs", "plate": {
+        "plane": { "points": [[0, 0, 3000], [16000, 0, 3000], [0, 4000, 6000]] },
+        "outline": [[0, 0], [16000, 0], [16000, 5000], [0, 5000]],
+        "thickness": 200
+    } });
+    let dormer = |outline: Value| {
+        json!({ "id": "d", "kind": "shed", "outline": outline, "eaves": 5200, "top": 5600, "host": "rs",
+                "frontConstruction": "slab200", "cheekConstruction": "slab200", "roofConstruction": "slab200" })
+    };
+    let solids_of = |outline: Value| {
+        let b = building(json!([]), json!({ "roofs": [roof_s.clone()], "dormers": [dormer(outline)] }));
+        let out = all(&b);
+        (out.iter().filter(|s| s.id.0 == "d").count(), without(&b, &out))
+    };
+    let (n, left) = solids_of(json!([[1000, 800], [3000, 800], [3000, 2400], [1000, 2400]]));
+    assert_eq!(n, 2, "a rectangle: its walls and its roof");
+    assert!(left.is_empty());
+    let (n, left) = solids_of(json!([[1000, 800], [3000, 800], [2800, 2400], [1200, 2400]]));
+    assert_eq!(n, 0, "a trapezoid has no rule yet");
+    assert_eq!(left.len(), 1);
+    assert_eq!((left[0].id.0.as_str(), left[0].kind, left[0].rule), ("d", Kind::Roof, Rule::NoBody));
 }

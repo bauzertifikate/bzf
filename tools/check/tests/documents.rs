@@ -370,6 +370,30 @@ fn the_additions_of_0_4_are_checked() {
         ("consumption", period(json!({"calorificBasis": "de:brennwert-2027", "woodType": "birch"}))),
         ("building", construction(rafters)),
         ("building", construction(json!([{"material": {"name": "Luft"}, "thickness": 0.02, "air": "partlyClosed"}]))),
+        // Walls between parts, roof openings and dormers, plus newer open values.
+        (
+            "building",
+            json!({"schema": "1.2", "id": ID, "parts": [{
+                "id": ID,
+                "storeys": [{"id": ID, "level": 0, "walls": [
+                    {"id": ID, "line": [[0, 0], [5000, 0]], "exterior": false, "between": ID}
+                ]}],
+                "roofOpenings": [
+                    {"id": ID, "host": ID, "at": [2000, 3000], "width": 780, "height": 1400, "kind": "roofWindow",
+                     "uValue": 1.3, "gValue": 0.55, "lightTransmittance": 0.72, "glazing": "triple", "frame": "wood", "shading": "externalBlinds"},
+                    {"id": ID, "at": [5000, 3000], "width": 1000, "height": 1000, "angle": 45, "kind": "smokeVent"}
+                ],
+                "dormers": [
+                    {"id": ID, "kind": "shed", "outline": [[1000, 500], [3000, 500], [3000, 2500], [1000, 2500]],
+                     "eaves": 4800, "top": 5200, "host": ID, "frontConstruction": ID, "cheekConstruction": ID, "roofConstruction": ID,
+                     "openings": [{"id": ID, "side": "front", "offset": 400, "bottom": 3600, "width": 1200, "height": 1000, "uValue": 1.1}]},
+                    {"id": ID, "kind": "hip", "outline": [[4000, 500], [6000, 500], [6000, 2500], [4000, 2500]],
+                     "bottom": 3200, "eaves": 4800, "top": 5500, "hipRun": 800},
+                    {"id": ID, "kind": "barrel", "outline": [[7000, 500], [9000, 500], [9000, 2500], [7000, 2500]], "eaves": 4800,
+                     "openings": [{"id": ID, "side": "back", "offset": 100, "bottom": 3500, "width": 500, "height": 500}]}
+                ]
+            }]}),
+        ),
     ];
     for (target, doc) in valid {
         let errors = s.errors(target, &doc);
@@ -425,6 +449,38 @@ fn the_additions_of_0_4_are_checked() {
                 json!({"material": {"name": "Luft"}, "thickness": 0.04, "air": "slightlyVentilated", "airOpenings": -1}),
             ),
         ),
+        // Invalid wall.between, roofOpenings and dormers.
+        (
+            "building",
+            building(
+                json!({"id": ID, "level": 0, "walls": [{"id": ID, "line": [[0, 0], [5000, 0]], "between": "W2"}]}),
+            ),
+        ),
+        (
+            "building",
+            json!({"schema": "1.2", "id": ID, "parts": [{"id": ID, "roofOpenings": [{"id": ID, "width": 780, "height": 1400}]}]}),
+        ),
+        (
+            "building",
+            json!({"schema": "1.2", "id": ID, "parts": [{"id": ID, "roofOpenings": [{"id": ID, "at": [1000, 2000], "width": 780, "height": 1400, "uValue": 0}]}]}),
+        ),
+        (
+            "building",
+            json!({"schema": "1.2", "id": ID, "parts": [{"id": ID, "roofOpenings": [{"id": ID, "at": [1000, 2000], "width": 780.5, "height": 1400}]}]}),
+        ),
+        (
+            "building",
+            json!({"schema": "1.2", "id": ID, "parts": [{"id": ID, "dormers": [{"id": ID, "kind": "shed", "eaves": 4800}]}]}),
+        ),
+        (
+            "building",
+            json!({"schema": "1.2", "id": ID, "parts": [{"id": ID, "dormers": [{"id": ID, "kind": "hip", "outline": [[0, 0], [2000, 0], [2000, 2000], [0, 2000]], "eaves": 4800, "top": 5500, "hipRun": 0}]}]}),
+        ),
+        (
+            "building",
+            json!({"schema": "1.2", "id": ID, "parts": [{"id": ID, "dormers": [{"id": ID, "kind": "flat", "outline": [[0, 0], [2000, 0], [2000, 2000], [0, 2000]], "eaves": 4800,
+                "openings": [{"id": ID, "offset": 400, "width": 1000, "height": 1000}]}]}]}),
+        ),
     ];
     for (target, doc) in invalid {
         assert!(!s.errors(target, &doc).is_empty(), "{target} {doc} passed");
@@ -458,6 +514,7 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         ("costs", "haus-am-hang/Daten/costs/019a5e00-0000-7000-8000-00000000002d.json"),
         ("consumption", "haus-am-hang/Daten/consumption/019a5e00-0000-7000-8000-00000000002e.json"),
         ("building", "werkstatt-am-bach/Daten/buildings/019a5e01-0000-7000-8000-000000000002.json"),
+        ("building", "anbau-mit-gaube/Daten/buildings/019a5e02-0000-7000-8000-000000000002.json"),
     ];
     for (name, path) in documents {
         let doc = read(&examples.join(path));
@@ -467,7 +524,17 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
     }
     // The examples do use each addition, so this proves something.
     let text: String = documents.iter().map(|(_, path)| fs::read_to_string(examples.join(path)).unwrap()).collect();
-    for field in ["\"op\": \"app\"", "\"source\"", "\"calorificBasis\"", "\"calorificValue\"", "\"parts\"", "\"mu\""] {
+    for field in [
+        "\"op\": \"app\"",
+        "\"source\"",
+        "\"calorificBasis\"",
+        "\"calorificValue\"",
+        "\"parts\"",
+        "\"mu\"",
+        "\"between\"",
+        "\"roofOpenings\"",
+        "\"dormers\"",
+    ] {
         assert!(text.contains(field), "no {field} in the examples");
     }
 }

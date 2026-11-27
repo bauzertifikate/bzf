@@ -223,9 +223,14 @@ pub fn states(roadmap: &Value, ops: &[&str], apps: &[&str]) -> Vec<(String, bool
     states
 }
 
+/// A wall as the openings of a pair are judged on it: its line, its storey's level and the openings it hosts.
+type Host<'a> = ([[f64; 2]; 2], f64, Vec<&'a Value>);
+
 /// What a document says against itself that its schema cannot catch: the parts of an inhomogeneous layer that do not
 /// add up to the whole layer, a pair of μ values whose first is the higher, a hot-water share larger than the amount
-/// it is part of.
+/// it is part of, an unpaired `between` wall, one that says `exterior`, two openings of a pair over the same stretch, a
+/// roof opening or dormer naming a missing host plate, a dormer whose outline is no rectangle, or a dormer whose `top`
+/// contradicts its `kind` and `eaves`.
 pub fn inconsistent(documents: &BTreeMap<String, Value>) -> Vec<String> {
     let mut found = Vec::new();
     for (path, doc) in documents.iter().filter(|(path, _)| schema_of(path).is_some()) {
@@ -249,6 +254,135 @@ pub fn inconsistent(documents: &BTreeMap<String, Value>) -> Vec<String> {
                 }
             }
         });
+        if path.starts_with("buildings/") {
+            let parts = doc["parts"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            let mut walls: BTreeMap<&str, (usize, Option<&str>)> = BTreeMap::new();
+            // Each wall's line, its storey's level and the openings it hosts, for the openings of a pair.
+            let mut hosts: BTreeMap<&str, Host> = BTreeMap::new();
+            for (pi, part) in parts.iter().enumerate() {
+                for st in part["storeys"].as_array().into_iter().flatten() {
+                    let level = st["level"].as_f64().unwrap_or(0.0);
+                    for w in st["walls"].as_array().into_iter().flatten() {
+                        let Some(id) = w["id"].as_str() else { continue };
+                        walls.insert(id, (pi, w["between"].as_str()));
+                        if w["between"].is_string() && w["exterior"] == true {
+                            found.push(format!(
+                                "{path}: wall {id} stands between two parts and says exterior: it faces the other part"
+                            ));
+                        }
+                        let p = |k: usize| [0, 1].map(|c| w["line"][k][c].as_f64().unwrap_or(0.0));
+                        let openings: Vec<&Value> = (st["openings"].as_array().into_iter().flatten())
+                            .filter(|o| o["host"].as_str() == Some(id))
+                            .collect();
+                        hosts.insert(id, ([p(0), p(1)], level, openings));
+                    }
+                }
+            }
+            // An opening between two parts is recorded once, in one half: the box of each, along the first half's line
+            // and over ±0,00.
+            let boxes = |id: &str, along: ([f64; 2], [f64; 2])| -> Vec<(String, [f64; 4])> {
+                let Some((line, level, openings)) = hosts.get(id) else { return Vec::new() };
+                let len = ((line[1][0] - line[0][0]).powi(2) + (line[1][1] - line[0][1]).powi(2)).sqrt().max(1.0);
+                let u = [(line[1][0] - line[0][0]) / len, (line[1][1] - line[0][1]) / len];
+                let at = |s: f64| {
+                    let q = [line[0][0] + u[0] * s, line[0][1] + u[1] * s];
+                    (q[0] - along.0[0]) * along.1[0] + (q[1] - along.0[1]) * along.1[1]
+                };
+                (openings.iter())
+                    .map(|o| {
+                        let (offset, width) = (o["offset"].as_f64().unwrap_or(0.0), o["width"].as_f64().unwrap_or(0.0));
+                        let z0 = level + o["sill"].as_f64().unwrap_or(0.0);
+                        let (s0, s1) = (at(offset), at(offset + width));
+                        (o["id"].to_string(), [s0.min(s1), s0.max(s1), z0, z0 + o["height"].as_f64().unwrap_or(0.0)])
+                    })
+                    .collect()
+            };
+            for (&id, &(_, between)) in &walls {
+                let Some(partner) = between.filter(|p| *p > id) else { continue };
+                let Some((line, ..)) = hosts.get(id) else { continue };
+                let len = ((line[1][0] - line[0][0]).powi(2) + (line[1][1] - line[0][1]).powi(2)).sqrt().max(1.0);
+                let along = (line[0], [(line[1][0] - line[0][0]) / len, (line[1][1] - line[0][1]) / len]);
+                for (a, ra) in boxes(id, along) {
+                    for (b, rb) in boxes(partner, along) {
+                        if ra[0] < rb[1] && rb[0] < ra[1] && ra[2] < rb[3] && rb[2] < ra[3] {
+                            found.push(format!(
+                                "{path}: openings {a} and {b} both stand in the wall between {id} and {partner}: an \
+                                 opening between two parts is recorded once, in one half"
+                            ));
+                        }
+                    }
+                }
+            }
+            for (&id, &(pi, between)) in &walls {
+                let Some(partner) = between else { continue };
+                match walls.get(partner) {
+                    None => found
+                        .push(format!("{path}: wall {id} names between {partner}, which is no wall of the building")),
+                    Some(&(other_pi, _)) if other_pi == pi => {
+                        found.push(format!("{path}: wall {id} names between {partner} in the same part"));
+                    }
+                    Some(&(_, back)) if back != Some(id) => {
+                        found.push(format!("{path}: wall {id} names between {partner}, which does not name it back"));
+                    }
+                    Some(_) => {}
+                }
+            }
+            for part in parts {
+                let roof_ids: HashSet<&str> =
+                    part["roofs"].as_array().into_iter().flatten().filter_map(|r| r["id"].as_str()).collect();
+                for ro in part["roofOpenings"].as_array().into_iter().flatten() {
+                    if let Some(host) = ro["host"].as_str()
+                        && !roof_ids.contains(host)
+                    {
+                        found.push(format!(
+                            "{path}: roof opening {} names host {host}, which is no roof plate of its part",
+                            ro["id"]
+                        ));
+                    }
+                }
+                for d in part["dormers"].as_array().into_iter().flatten() {
+                    if let Some(host) = d["host"].as_str()
+                        && !roof_ids.contains(host)
+                    {
+                        found.push(format!(
+                            "{path}: dormer {} names host {host}, which is no roof plate of its part",
+                            d["id"]
+                        ));
+                    }
+                    let corners: Vec<[f64; 2]> = (d["outline"].as_array().into_iter().flatten())
+                        .map(|p| [p[0].as_f64().unwrap_or(0.0), p[1].as_f64().unwrap_or(0.0)])
+                        .collect();
+                    if let [p0, p1, p2, p3] = corners.as_slice() {
+                        let (f, r) = ([p1[0] - p0[0], p1[1] - p0[1]], [p2[0] - p1[0], p2[1] - p1[1]]);
+                        let w = (f[0] * f[0] + f[1] * f[1]).sqrt();
+                        let fourth = [p0[0] + r[0], p0[1] + r[1]];
+                        let square = w >= 1.0 && (f[0] * r[0] + f[1] * r[1]).abs() / w <= 1.0;
+                        if !square || ((p3[0] - fourth[0]).powi(2) + (p3[1] - fourth[1]).powi(2)).sqrt() > 1.0 {
+                            found.push(format!(
+                                "{path}: dormer {} has an outline that is no rectangle, for which SOLIDS.md has no rule",
+                                d["id"]
+                            ));
+                        }
+                    }
+                    if let (Some(kind), Some(eaves), Some(top)) =
+                        (d["kind"].as_str(), d["eaves"].as_i64(), d["top"].as_i64())
+                    {
+                        let bad = match kind {
+                            "flat" => top != eaves,
+                            "shed" => top < eaves,
+                            "gable" | "hip" => top <= eaves,
+                            _ => false,
+                        };
+                        if bad {
+                            found.push(format!(
+                                "{path}: dormer {} ({kind}) has top {top} against eaves {eaves}",
+                                d["id"]
+                            ));
+                        }
+                    }
+                }
+            }
+        }
         if !path.starts_with("consumption/") {
             continue;
         }

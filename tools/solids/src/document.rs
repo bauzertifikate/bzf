@@ -73,6 +73,12 @@ pub struct Part {
     /// The roof as drawn: a shape, free planes, or faces each over a region.
     #[serde(default, deserialize_with = "lenient")]
     pub roof: Option<Roof>,
+    /// Openings in the part's roof: roof windows, skylights and light domes.
+    #[serde(default)]
+    pub roof_openings: Vec<RoofOpening>,
+    /// Dormers on the part's roof.
+    #[serde(default)]
+    pub dormers: Vec<Dormer>,
 }
 
 /// A storey.
@@ -129,6 +135,9 @@ pub struct Wall {
     /// One side faces outdoors.
     #[serde(default)]
     pub exterior: bool,
+    /// The wall of an abutting building part this half-wall stands against.
+    #[serde(default)]
+    pub between: Option<Id>,
 }
 
 /// Whether a wall is built or only divides rooms.
@@ -506,4 +515,109 @@ pub enum RectSide {
 pub struct Plane {
     /// Three points on the plane.
     pub points: [[i64; 3]; 3],
+}
+
+/// An opening in a part's roof: a roof window (Dachflächenfenster), skylight or light dome.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RoofOpening {
+    /// Its id.
+    pub id: Id,
+    /// The roof plate it is in, where the part has roof plates.
+    #[serde(default)]
+    pub host: Option<Id>,
+    /// Its centre in plan, mm.
+    pub at: Point,
+    /// Width, mm: horizontal along the eaves on a sloping roof, or along `angle` on a flat one.
+    pub width: i64,
+    /// Height in the roof's plane, mm: up the slope on a sloping roof, or at right angles to `width` on a flat one.
+    pub height: i64,
+    /// Orientation on a flat roof, degrees counter-clockwise from the x-axis.
+    #[serde(default)]
+    pub angle: f64,
+}
+
+/// A dormer (Gaube) on a part's roof.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Dormer {
+    /// Its id.
+    pub id: Id,
+    /// Its roof shape; none for a kind this crate does not know.
+    #[serde(default, deserialize_with = "lenient")]
+    pub kind: Option<DormerKind>,
+    /// Four corners in plan, mm, counter-clockwise: 0→1 front wall, 1→2 right cheek, 2→3 back, 3→0 left cheek.
+    pub outline: Vec<Point>,
+    /// Its walls' own bottom, mm relative to ±0,00, where they do not start on the host roof.
+    #[serde(default)]
+    pub bottom: Option<i64>,
+    /// The dormer roof's eaves height, mm relative to ±0,00.
+    pub eaves: i64,
+    /// The dormer roof's highest point, mm relative to ±0,00.
+    #[serde(default)]
+    pub top: Option<i64>,
+    /// For `hip`, how far back from the front edge the hip plane reaches `top`, mm.
+    #[serde(default)]
+    pub hip_run: Option<i64>,
+    /// The roof plate it sits on, where the part has roof plates.
+    #[serde(default)]
+    pub host: Option<Id>,
+    /// The front wall's build-up.
+    #[serde(default)]
+    pub front_construction: Option<Id>,
+    /// The cheek walls' build-up.
+    #[serde(default)]
+    pub cheek_construction: Option<Id>,
+    /// The dormer roof's build-up.
+    #[serde(default)]
+    pub roof_construction: Option<Id>,
+    /// Windows in the dormer's walls.
+    #[serde(default)]
+    pub openings: Vec<DormerOpening>,
+}
+
+/// A dormer's roof shape.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DormerKind {
+    /// Schleppgaube: one plane rising from `eaves` at the front to `top` at the back.
+    Shed,
+    /// Satteldachgaube: eaves along the cheeks, ridge at `top` from front to back.
+    Gable,
+    /// Walmgaube: gable with a front hip plane reaching `top` at `hip_run` from the front.
+    Hip,
+    /// Flachdachgaube: horizontal roof at `eaves`.
+    Flat,
+}
+
+/// A window or opening in a dormer's wall.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DormerOpening {
+    /// Its id.
+    pub id: Id,
+    /// Which wall of the dormer it is in; none for a side this crate does not know.
+    #[serde(default = "by_default", deserialize_with = "lenient")]
+    pub side: Option<DormerSide>,
+    /// From that wall's start corner to the opening's near side, mm.
+    pub offset: i64,
+    /// Its sill height, mm relative to ±0,00.
+    pub bottom: i64,
+    /// Width, mm.
+    pub width: i64,
+    /// Height, mm.
+    pub height: i64,
+}
+
+/// Which wall of a dormer an opening lies in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DormerSide {
+    /// Front wall (edge 0 to 1).
+    #[default]
+    Front,
+    /// Right cheek (edge 1 to 2).
+    Right,
+    /// Left cheek (edge 3 to 0).
+    Left,
 }

@@ -76,6 +76,33 @@ pub fn without(b: &Building, made: &[Solid]) -> Vec<Without> {
         for r in part.roofs.iter().filter(|r| !has(&r.id, &r.elements)) {
             out.push(Without { id: r.id.clone(), kind: Kind::Roof, part: pi, storey: None, rule: Rule::NoBody });
         }
+        for ro in part.roof_openings.iter().filter(|ro| !covered.contains(&ro.id)) {
+            let rule = match &ro.host {
+                Some(host) if !made.iter().any(|s| s.kind == Kind::Roof && s.id == *host && s.element.is_none()) => {
+                    Rule::Host
+                }
+                _ => Rule::NoBody,
+            };
+            out.push(Without { id: ro.id.clone(), kind: Kind::Opening, part: pi, storey: None, rule });
+        }
+        for d in &part.dormers {
+            if !covered.contains(&d.id) {
+                let rule = match &d.host {
+                    Some(host)
+                        if !made.iter().any(|s| s.kind == Kind::Roof && s.id == *host && s.element.is_none()) =>
+                    {
+                        Rule::Host
+                    }
+                    _ => Rule::NoBody,
+                };
+                out.push(Without { id: d.id.clone(), kind: Kind::Roof, part: pi, storey: None, rule });
+            }
+            for o in d.openings.iter().filter(|o| !covered.contains(&o.id)) {
+                let has_wall = made.iter().any(|s| s.kind == Kind::Wall && s.id == d.id && s.element.is_none());
+                let rule = if has_wall { Rule::NoBody } else { Rule::Host };
+                out.push(Without { id: o.id.clone(), kind: Kind::Opening, part: pi, storey: None, rule });
+            }
+        }
     }
     out
 }

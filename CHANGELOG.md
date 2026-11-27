@@ -2,6 +2,58 @@
 
 ## Unreleased
 
+### Walls between parts, roof openings and dormers (drafts)
+
+Three additions to `building.json`, all optional. Every document valid under 0.3.0 stays valid and means what it
+meant, and a reader of 0.3.0 validates and keeps documents that use them (`additionalProperties: true`). What such a
+reader makes of them is under "Migration" below: a wall between parts is written so that it errs on the safe side.
+
+- `building.json` `wall.between`: the id of an abutting building part's wall that this half stands against. Both
+  walls name each other. Each half holds its part of the wall between the parts on its own side of the shared line:
+  half of one inner wall each, or each its own (a new wall built against an old one). Each says `exterior: false`,
+  and `exterior` now says so too. Seen from either part, the wall between them is that part's half from its room to
+  the shared line, then its partner's. An opening between the parts is recorded once, in one half, and goes through
+  both. It takes its box out of the partner as well, at its own storey's heights and along its own wall's line, and
+  has a solid in each half; the expected solids list the partner's piece under the partner's part and storey
+  (SOLIDS.md, "A wall between two parts", "An opening in a wall between parts").
+- `building.json` `part.roofOpenings` (`$defs/roofOpening`): openings in a roof — roof windows (Dachflächenfenster,
+  `roofWindow`), flat-roof skylights (`skylight`) and light domes (`lightDome`). They are placed by their centre in
+  plan (`at`), their width along the roof plane's horizontal direction (`width`) and their height up its slope
+  (`height`). `angle` turns them on an exactly horizontal plane only. They take an optional host roof plate (`host`)
+  and the thermal and product properties of `opening`.
+- `building.json` `part.dormers` (`$defs/dormer`, `$defs/dormerOpening`): dormers (Gauben) on a part's roof — `shed`
+  (Schleppgaube), `gable` (Satteldachgaube), `hip` (Walmgaube) and `flat` (Flachdachgaube). Each is given by its
+  rectangular, counter-clockwise `outline` (edge 0 to 1 is the front wall's outer face), `eaves`, `top`, optional
+  `bottom` and `hipRun`, a `host` roof plate, build-ups (`frontConstruction`, `cheekConstruction`, `roofConstruction`)
+  and wall `openings` (`front`, `right` or `left`, with `offset`, `bottom`, `width`, `height` and thermal properties).
+- `SOLIDS.md` and `bzf-solids`: the rules and the reference implementation for walls between parts, roof openings
+  with and without a host, cutouts in roof plates (holes and notches), and a dormer's roof (a prism over its outline
+  between its planes and those planes lowered by its thickness), walls (one solid, cheeks to the back edge) and
+  openings. Over a dormer's outline the part's whole roof gives way to the dormer's, for the walls under it too. A
+  half counts as an exterior wall for its ends, so its `exterior: false` changes no solid.
+- `bzf check` reports:
+  - an unpaired `between` wall, one in the same part, and one that says `exterior`;
+  - two openings over the same stretch of one wall between parts, one in each half;
+  - a roof opening or dormer naming a missing host plate;
+  - a dormer outline that is no rectangle, and a dormer whose `top` contradicts its `kind` and `eaves`.
+- New example project [`examples/anbau-mit-gaube/`](examples/anbau-mit-gaube/): two parts with a wall between them of
+  two unlike halves and a door through it, a roof window, a light dome and a shed dormer. Its expected solids are
+  [`examples/solids/anbau-mit-gaube.json`](examples/solids/anbau-mit-gaube.json). It is validated against both the
+  current schemas and the unchanged 0.3.0 schemas.
+
+Migration:
+
+- A writer that uses `between`, `roofOpenings` or `dormers` writes building `1.2`, the minor of every addition of
+  0.4.
+- Both halves of a wall between parts say `exterior: false`. A reader that does not know `between` takes them for two
+  inner walls. It then counts no heat lost through them to outdoor air, which is right, and it does not see the parts
+  joined. Were the halves marked `exterior`, such a reader would count both halves as walls to outdoor air, which is
+  not there.
+- A door or window between two parts is recorded once, in one of the halves.
+- A reader that does not know `roofOpenings` or `dormers` sees the roof without them. VERSIONING.md asks it to report
+  them where they change what it works out.
+- A dormer outline that is no rectangle has no solid yet. Write rectangles.
+
 ### A reference implementation of the solids
 
 - New library `bzf-solids` in [`tools/solids`](tools/solids/): the solids of a building document by the rules of

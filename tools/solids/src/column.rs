@@ -35,18 +35,18 @@ pub(crate) struct Column<'a> {
 }
 
 /// A cell and what stands over it: each piece from one height to another.
-type Cell = (Vec<P2>, Vec<(Height, Height)>);
+pub(crate) type Cell = (Vec<P2>, Vec<(Height, Height)>);
 
 fn flat(z: f64) -> Height {
     Height { a: 0.0, b: 0.0, c: z }
 }
 
 /// `f` less `g`.
-fn less(f: &Height, g: &Height) -> Height {
+pub(crate) fn less(f: &Height, g: &Height) -> Height {
     Height { a: f.a - g.a, b: f.b - g.b, c: f.c - g.c }
 }
 
-fn twice_area(ring: &[P2]) -> f64 {
+pub(crate) fn twice_area(ring: &[P2]) -> f64 {
     (0..ring.len())
         .map(|i| {
             let (a, b) = (ring[i], ring[(i + 1) % ring.len()]);
@@ -62,7 +62,7 @@ fn centre(ring: &[P2]) -> P2 {
 
 /// The parts of a convex ring where `f` is below zero and where it is not; a ring on which it is nowhere below zero
 /// stays whole in the second, also where it is zero all over.
-fn split(ring: &[P2], f: &Height) -> (Option<Vec<P2>>, Option<Vec<P2>>) {
+pub(crate) fn split(ring: &[P2], f: &Height) -> (Option<Vec<P2>>, Option<Vec<P2>>) {
     let on = ON * (f.a * f.a + f.b * f.b).sqrt().max(1.0);
     let v: Vec<f64> = ring.iter().map(|p| f.at(*p)).collect();
     if !v.iter().any(|x| *x < -on) {
@@ -190,7 +190,15 @@ impl Column<'_> {
         let limit = flat(self.foot + OVER);
         let mut pieces: Vec<(Vec<P2>, Vec<Height>)> = Vec::new();
         // A shape's planes are one roof: the lowest of them, where that one counts.
-        let free: Vec<Height> = s.faces.iter().filter(|(_, region)| region.is_none()).map(|(h, _)| *h).collect();
+        let free: Vec<Height> = s
+            .faces
+            .iter()
+            .enumerate()
+            .filter(|(k, (_, region))| {
+                region.is_none() && !s.holes.get(*k).is_some_and(|holes| holes.iter().any(|h| inside(c, h)))
+            })
+            .map(|(_, (h, _))| *h)
+            .collect();
         if free.is_empty() {
             pieces.push((cell, vec![own]));
         } else {
@@ -268,7 +276,7 @@ impl Column<'_> {
 }
 
 /// The faces of the solid the cells' pieces make together.
-fn faces(cells: &[Cell]) -> Vec<Face> {
+pub(crate) fn faces(cells: &[Cell]) -> Vec<Face> {
     // The cells over shared points, each with the points of the others that lie on its edges.
     let mut points: Vec<P2> = Vec::new();
     let mut rings: Vec<Vec<usize>> = Vec::new();
@@ -393,4 +401,133 @@ pub(crate) fn between(ring: &[P2], f: &Height, from: f64, to: f64) -> Option<Vec
     let (_, rest) = split(ring, &Height { a: f.a, b: f.b, c: f.c - from });
     let (below, _) = split(&rest?, &Height { a: f.a, b: f.b, c: f.c - to });
     below
+}
+
+/// The intersection of a convex counter-clockwise ring with another convex counter-clockwise polygon.
+pub(crate) fn clip_convex(mut ring: Vec<P2>, clip: &[P2]) -> Option<Vec<P2>> {
+    if ring.len() < 3 || clip.len() < 3 {
+        return None;
+    }
+    if twice_area(&ring) < 0.0 {
+        ring.reverse();
+    }
+    for i in 0..clip.len() {
+        let (a, b) = (clip[i], clip[(i + 1) % clip.len()]);
+        let l = ((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])).sqrt();
+        if l < ON {
+            continue;
+        }
+        let (nx, ny) = (-(b[1] - a[1]) / l, (b[0] - a[0]) / l);
+        let half = Height { a: nx, b: ny, c: -(nx * a[0] + ny * a[1]) };
+        let (_, inside) = split(&ring, &half);
+        ring = inside?;
+    }
+    Some(ring)
+}
+
+/// The cells of a convex counter-clockwise ring standing from `bottom` up to `top`, less `voids`.
+pub(crate) fn cell_pieces(ring: Vec<P2>, bottom: Height, top: Height, voids: &[Void]) -> Vec<Cell> {
+    let (_, Some(ring)) = split(&ring, &less(&top, &bottom)) else {
+        return Vec::new();
+    };
+    let mut regions = vec![ring];
+    for v in voids {
+        for bound in [v.from, v.to] {
+            let f = Height { a: v.along.a, b: v.along.b, c: v.along.c - bound };
+            regions = regions.into_iter().flat_map(|r| both(&r, &f)).collect();
+        }
+    }
+    let mut out = Vec::new();
+    for reg in regions {
+        let c = centre(&reg);
+        let mut gaps: Vec<(f64, f64)> = voids
+            .iter()
+            .filter(|v| {
+                let s = v.along.at(c);
+                s > v.from && s < v.to
+            })
+            .map(|v| (v.z0, v.z1))
+            .filter(|(z0, z1)| z1 > z0)
+            .collect();
+        gaps.sort_by(|x, y| x.0.total_cmp(&y.0));
+        let mut joined: Vec<(f64, f64)> = Vec::new();
+        for g in gaps {
+            match joined.last_mut() {
+                Some(last) if g.0 <= last.1 => last.1 = last.1.max(g.1),
+                _ => joined.push(g),
+            }
+        }
+        let mut parts = vec![reg];
+        for &(z0, z1) in &joined {
+            for z in [z0, z1] {
+                parts = parts.into_iter().flat_map(|r| both(&r, &less(&top, &flat(z)))).collect();
+                parts = parts.into_iter().flat_map(|r| both(&r, &less(&bottom, &flat(z)))).collect();
+            }
+        }
+        for part in parts {
+            let pc = centre(&part);
+            let (b, t) = (bottom.at(pc), top.at(pc));
+            if t <= b + 1e-9 {
+                continue;
+            }
+            let mut pieces = Vec::new();
+            let mut from_h = bottom;
+            let mut from_z = b;
+            for &(z0, z1) in &joined {
+                if z1 <= from_z + 1e-9 {
+                    continue;
+                }
+                if z0 >= t - 1e-9 {
+                    break;
+                }
+                if z0 > from_z + 1e-9 {
+                    pieces.push((from_h, flat(z0)));
+                }
+                from_h = flat(z1);
+                from_z = z1;
+            }
+            if t > from_z + 1e-9 {
+                pieces.push((from_h, top));
+            }
+            if !pieces.is_empty() {
+                out.push((part, pieces));
+            }
+        }
+    }
+    out
+}
+
+/// The cells cut out of a convex counter-clockwise ring standing from `bottom` up to `top` by one void `v`.
+pub(crate) fn void_pieces(ring: &[P2], bottom: Height, top: Height, v: &Void) -> Vec<Cell> {
+    let Some(ring) = between(ring, &v.along, v.from, v.to) else {
+        return Vec::new();
+    };
+    let (below_z0, above_z0) = split(&ring, &less(&bottom, &flat(v.z0)));
+    let mut with_bot = Vec::new();
+    if let Some(r) = below_z0 {
+        with_bot.push((r, flat(v.z0)));
+    }
+    if let Some(r) = above_z0 {
+        with_bot.push((r, bottom));
+    }
+    let mut out = Vec::new();
+    for (r, lo) in with_bot {
+        let (below_z1, above_z1) = split(&r, &less(&top, &flat(v.z1)));
+        let mut pairs = Vec::new();
+        if let Some(sub) = below_z1 {
+            pairs.push((sub, top));
+        }
+        if let Some(sub) = above_z1 {
+            pairs.push((sub, flat(v.z1)));
+        }
+        for (sub, hi) in pairs {
+            if let (_, Some(valid)) = split(&sub, &less(&hi, &lo)) {
+                let pc = centre(&valid);
+                if hi.at(pc) > lo.at(pc) + 1e-9 {
+                    out.push((valid, vec![(lo, hi)]));
+                }
+            }
+        }
+    }
+    out
 }

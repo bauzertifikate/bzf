@@ -175,12 +175,29 @@ struct Building<'a> {
     doc: &'a Value,
 }
 
-/// A wall, slab, roof plate or opening where it stands.
+/// Where a solid's item comes from in the building document.
+#[derive(Clone, Copy, PartialEq)]
+enum Source<'a> {
+    Wall,
+    Slab,
+    Opening,
+    /// An opening as it goes through the partner of its wall, a wall between two parts (SOLIDS.md, "An opening in a
+    /// wall between parts"): its host wall and the level of the host's storey.
+    Through(&'a Value, f64),
+    Roof,
+    RoofOpening,
+    DormerWall,
+    DormerRoof,
+    DormerOpening(&'a Value),
+}
+
+/// A wall, slab, roof plate, opening, roof opening or dormer solid where it stands.
 #[derive(Clone, Copy)]
 struct Item<'a> {
     kind: &'static str,
+    source: Source<'a>,
     part: &'a Value,
-    /// The storey, its level and its top, mm; none for a roof plate.
+    /// The storey, its level and its top, mm; none for part-level items.
     storey: Option<(&'a Value, f64, f64)>,
     item: &'a Value,
 }
@@ -198,27 +215,84 @@ fn point(v: &Value) -> P2 {
 }
 
 impl<'a> Building<'a> {
-    /// Every wall, slab, opening and roof plate, in the document's order.
+    /// Every wall, slab, opening and roof plate, in the document's order; an opening in a wall between two parts once
+    /// more where it goes through its host's partner.
     fn items(&self) -> Vec<Item<'a>> {
         let mut out = Vec::new();
         for part in list(self.doc, "parts") {
             let storeys: Vec<&Value> = list(part, "storeys").collect();
             for (k, st) in storeys.iter().enumerate() {
-                let level = mm(&st["level"]);
-                // A storey's height, else up to the next storey's level, else 2,5 m.
-                let height = match (mm(&st["height"]), storeys.get(k + 1)) {
-                    (h, _) if h > 0.0 => h,
-                    (_, Some(next)) => mm(&next["level"]) - level,
-                    _ => 2500.0,
-                };
-                let storey = Some((*st, level, level + height));
-                for (kind, key) in [("wall", "walls"), ("slab", "slabs"), ("opening", "openings")] {
-                    out.extend(list(st, key).map(|item| Item { kind, part, storey, item }));
+                let storey = Some((*st, mm(&st["level"]), self.top(&storeys, k)));
+                for (kind, source, key) in [
+                    ("wall", Source::Wall, "walls"),
+                    ("slab", Source::Slab, "slabs"),
+                    ("opening", Source::Opening, "openings"),
+                ] {
+                    out.extend(list(st, key).map(|item| Item { kind, source, part, storey, item }));
                 }
             }
-            out.extend(list(part, "roofs").map(|item| Item { kind: "roof", part, storey: None, item }));
+            // The openings of the walls of other parts that this part's walls stand against.
+            for (k, st) in storeys.iter().enumerate() {
+                let storey = Some((*st, mm(&st["level"]), self.top(&storeys, k)));
+                for wall in list(st, "walls").filter(|w| w["between"].is_string()) {
+                    let Some((host, level, openings)) = self.partner(part, wall) else { continue };
+                    out.extend(openings.into_iter().map(|item| Item {
+                        kind: "opening",
+                        source: Source::Through(host, level),
+                        part,
+                        storey,
+                        item,
+                    }));
+                }
+            }
+            out.extend(list(part, "roofs").map(|item| Item {
+                kind: "roof",
+                source: Source::Roof,
+                part,
+                storey: None,
+                item,
+            }));
+            out.extend(list(part, "roofOpenings").map(|item| Item {
+                kind: "opening",
+                source: Source::RoofOpening,
+                part,
+                storey: None,
+                item,
+            }));
+            for d in list(part, "dormers") {
+                out.push(Item { kind: "wall", source: Source::DormerWall, part, storey: None, item: d });
+                out.push(Item { kind: "roof", source: Source::DormerRoof, part, storey: None, item: d });
+                out.extend(list(d, "openings").map(|item| Item {
+                    kind: "opening",
+                    source: Source::DormerOpening(d),
+                    part,
+                    storey: None,
+                    item,
+                }));
+            }
         }
         out
+    }
+
+    /// Storey `k`'s top: its level plus its height, else up to the next storey's level, else 2,5 m.
+    fn top(&self, storeys: &[&Value], k: usize) -> f64 {
+        let level = mm(&storeys[k]["level"]);
+        level
+            + match (mm(&storeys[k]["height"]), storeys.get(k + 1)) {
+                (h, _) if h > 0.0 => h,
+                (_, Some(next)) => mm(&next["level"]) - level,
+                _ => 2500.0,
+            }
+    }
+
+    /// The wall of another part than `part` that `wall` stands against and that names it back, its storey's level and
+    /// the openings it hosts.
+    fn partner(&self, part: &Value, wall: &Value) -> Option<(&'a Value, f64, Vec<&'a Value>)> {
+        let others = list(self.doc, "parts").filter(|p| p["id"] != part["id"]);
+        others.flat_map(|p| list(p, "storeys")).find_map(|st| {
+            let host = list(st, "walls").find(|w| w["id"] == wall["between"] && w["between"] == wall["id"])?;
+            Some((host, mm(&st["level"]), list(st, "openings").filter(|o| o["host"] == host["id"]).collect()))
+        })
     }
 
     /// A construction's name and its layers, each its thickness in mm and its material's name.
@@ -260,13 +334,23 @@ fn within(c: f64, lo: f64, hi: f64, tol: f64) -> bool {
 fn placed(b: &Building, at: Item, solid: &Value, corners: &[P3], volume: Option<f64>, tol: (f64, f64)) -> Check {
     let (point_tol, share) = tol;
     let near = |v: f64, expected: f64| (v - expected).abs() <= share * expected;
-    match at.kind {
-        "wall" | "opening" => {
+    match at.source {
+        Source::Wall | Source::Opening | Source::Through(..) => {
             let (st, level, top) = at.storey.unwrap();
-            let wall = if at.kind == "wall" {
-                at.item
-            } else {
-                list(st, "walls").find(|w| w["id"] == at.item["host"]).ok_or("its host is no wall of its storey")?
+            let wall = match at.source {
+                Source::Through(host, _) => list(st, "walls")
+                    .find(|w| w["id"] == host["between"])
+                    .ok_or("its host's partner is no wall of this storey")?,
+                _ if at.kind == "wall" => at.item,
+                _ => {
+                    list(st, "walls").find(|w| w["id"] == at.item["host"]).ok_or("its host is no wall of its storey")?
+                }
+            };
+            // An opening is placed along its host's line and over its host's storey, also where it goes through the
+            // host's partner.
+            let (along_line, level_of) = match at.source {
+                Source::Through(host, level) => (line(host), level),
+                _ => (line(wall), level),
             };
             let (name, layers) = b.construction(&wall["construction"]).ok_or("its wall has no build-up")?;
             let thickness: f64 = layers.iter().map(|l| l.0).sum();
@@ -290,8 +374,8 @@ fn placed(b: &Building, at: Item, solid: &Value, corners: &[P3], volume: Option<
             if at.kind == "opening" {
                 (from, to) = (mm(&at.item["offset"]), mm(&at.item["offset"]) + mm(&at.item["width"]));
                 (bottom, top) = (
-                    (level + mm(&at.item["sill"])).max(bottom),
-                    (level + mm(&at.item["sill"]) + mm(&at.item["height"])).min(top),
+                    (level_of + mm(&at.item["sill"])).max(bottom),
+                    (level_of + mm(&at.item["sill"]) + mm(&at.item["height"])).min(top),
                 );
                 let most = mm(&at.item["width"]) * mm(&at.item["height"]) * thickness;
                 if volume.is_some_and(|v| v > most * (1.0 + share)) {
@@ -300,7 +384,9 @@ fn placed(b: &Building, at: Item, solid: &Value, corners: &[P3], volume: Option<
             }
             for p in corners {
                 let d = [p[0] - a[0], p[1] - a[1]];
-                let (along, across) = (d[0] * u[0] + d[1] * u[1], d[0] * left[0] + d[1] * left[1]);
+                let across = d[0] * left[0] + d[1] * left[1];
+                let (oa, ou) = if at.kind == "opening" { (along_line.0, along_line.1) } else { (a, u) };
+                let along = (p[0] - oa[0]) * ou[0] + (p[1] - oa[1]) * ou[1];
                 if !within(across, lo, hi, point_tol) {
                     return Err(format!("a corner {across} mm off the line, outside {lo} to {hi}"));
                 }
@@ -312,7 +398,7 @@ fn placed(b: &Building, at: Item, solid: &Value, corners: &[P3], volume: Option<
                 }
             }
         }
-        "slab" => {
+        Source::Slab => {
             let thickness = b.thickness(&at.item["construction"]);
             let top = mm(&at.item["top"]);
             let outline: Vec<P2> = list(at.item, "outline").map(point).collect();
@@ -330,7 +416,7 @@ fn placed(b: &Building, at: Item, solid: &Value, corners: &[P3], volume: Option<
                 return Err("it does not hold its outline less its holes times its build-up's thickness".into());
             }
         }
-        _ => {
+        Source::Roof => {
             let plate = &at.item["plate"];
             let p: Vec<P3> = (0..3).map(|k| [0, 1, 2].map(|c| mm(&plate["plane"]["points"][k][c]))).collect();
             let normal = unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
@@ -339,12 +425,76 @@ fn placed(b: &Building, at: Item, solid: &Value, corners: &[P3], volume: Option<
                 return Err("a corner above its plane or farther under it than its thickness".into());
             }
             let ring = |r: &Value| r.as_array().unwrap().iter().map(point).collect::<Vec<_>>();
-            let holes: f64 = list(plate, "holes").map(|h| plan_area(&ring(h)).abs()).sum();
+            let mut holes: f64 = list(plate, "holes").map(|h| plan_area(&ring(h)).abs()).sum();
+            let plate_id = &at.item["id"];
+            for ro in list(at.part, "roofOpenings").filter(|ro| &ro["host"] == plate_id) {
+                let (w, h) = (mm(&ro["width"]), mm(&ro["height"]));
+                if w > 0.0 && h > 0.0 {
+                    holes += w * h;
+                }
+            }
+            let cos_pitch = normal[2].abs();
+            if cos_pitch > 1e-6 {
+                for d in list(at.part, "dormers").filter(|d| &d["host"] == plate_id) {
+                    let outline = ring(&d["outline"]);
+                    holes += plan_area(&outline).abs() / cos_pitch;
+                }
+            }
             let expected = (plan_area(&ring(&plate["outline"])).abs() - holes) * thickness;
             match volume {
                 Some(v) if thickness > 0.0 && near(v, expected) => {}
                 None if thickness == 0.0 => {}
                 _ => return Err("it does not hold its outline less its holes times its thickness".into()),
+            }
+        }
+        Source::RoofOpening => {
+            if let Some(host_id) = at.item["host"].as_str() {
+                let rp = list(at.part, "roofs")
+                    .find(|r| r["id"].as_str() == Some(host_id))
+                    .ok_or("its host is no roof plate of its part")?;
+                let plate = &rp["plate"];
+                let p: Vec<P3> = (0..3).map(|k| [0, 1, 2].map(|c| mm(&plate["plane"]["points"][k][c]))).collect();
+                let normal = unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
+                let thickness = mm(&plate["thickness"]);
+                if !corners.iter().all(|c| within(dot(sub(*c, p[0]), normal), -thickness, 0.0, point_tol)) {
+                    return Err("a corner outside its host roof plate's thickness".into());
+                }
+                let expected = mm(&at.item["width"]) * mm(&at.item["height"]) * thickness;
+                match volume {
+                    Some(v) if thickness > 0.0 && near(v, expected) => {}
+                    None if thickness == 0.0 => {}
+                    _ => return Err("it does not hold its width times height times its plate's thickness".into()),
+                }
+            } else if volume.is_some() {
+                return Err("an unhosted roof opening on a drawn roof is a surface".into());
+            }
+        }
+        Source::DormerWall | Source::DormerRoof => {
+            let outline: Vec<P2> = list(at.item, "outline").map(point).collect();
+            let (xs, ys) = (outline.iter().map(|p| p[0]), outline.iter().map(|p| p[1]));
+            let (x0, x1) = (xs.clone().fold(f64::MAX, f64::min), xs.fold(f64::MIN, f64::max));
+            let (y0, y1) = (ys.clone().fold(f64::MAX, f64::min), ys.fold(f64::MIN, f64::max));
+            let top = mm(&at.item["eaves"]).max(at.item["top"].as_f64().unwrap_or(mm(&at.item["eaves"])));
+            if !corners
+                .iter()
+                .all(|p| within(p[0], x0, x1, point_tol) && within(p[1], y0, y1, point_tol) && p[2] <= top + point_tol)
+            {
+                return Err("a dormer corner lies outside its outline or above its roof".into());
+            }
+        }
+        Source::DormerOpening(dormer) => {
+            let outline: Vec<P2> = list(dormer, "outline").map(point).collect();
+            let (xs, ys) = (outline.iter().map(|p| p[0]), outline.iter().map(|p| p[1]));
+            let (x0, x1) = (xs.clone().fold(f64::MAX, f64::min), xs.fold(f64::MIN, f64::max));
+            let (y0, y1) = (ys.clone().fold(f64::MAX, f64::min), ys.fold(f64::MIN, f64::max));
+            let bottom = mm(&at.item["bottom"]);
+            let top = bottom + mm(&at.item["height"]);
+            if !corners.iter().all(|p| {
+                within(p[0], x0, x1, point_tol)
+                    && within(p[1], y0, y1, point_tol)
+                    && within(p[2], bottom, top, point_tol)
+            }) {
+                return Err("a dormer opening corner lies outside its dormer or height span".into());
             }
         }
     }
@@ -366,10 +516,17 @@ fn faults(file: &Value) -> Vec<String> {
     if !(tol.0 > 0.0 && tol.0 <= 1.0 && tol.1 > 0.0 && tol.1 <= 0.001) {
         faults.push("the tolerance is a point distance up to 1 mm and a share of the volume up to 0.001".into());
     }
+    // The item of that id and kind standing in that part and storey (an opening in a wall between two parts stands in
+    // both).
     let find = |entry: &Value| {
-        let at = items.iter().find(|i| i.item["id"] == entry["item"] && entry["item"].is_string())?;
-        let storey = at.storey.map_or(Value::Null, |s| s.0["id"].clone());
-        (at.kind == entry["kind"] && at.part["id"] == entry["part"] && storey == entry["storey"]).then_some(*at)
+        let mut of = items
+            .iter()
+            .filter(|i| i.item["id"] == entry["item"] && entry["item"].is_string() && i.kind == entry["kind"]);
+        of.find(|at| {
+            let storey = at.storey.map_or(Value::Null, |s| s.0["id"].clone());
+            at.part["id"] == entry["part"] && storey == entry["storey"]
+        })
+        .copied()
     };
 
     // The solids, each by itself.
@@ -388,7 +545,14 @@ fn faults(file: &Value) -> Vec<String> {
             continue;
         };
         let id = at.item["id"].as_str().unwrap();
-        if !seen.insert((id, solid["element"].to_string(), solid["layer"].to_string())) {
+        let place = (solid["part"].to_string(), solid["storey"].to_string());
+        if !seen.insert((
+            id,
+            solid["kind"].to_string(),
+            solid["element"].to_string(),
+            solid["layer"].to_string(),
+            place,
+        )) {
             fault("given twice".into());
         }
         let element = &solid["element"];
@@ -469,9 +633,34 @@ fn faults(file: &Value) -> Vec<String> {
             _ => faults.push(format!("without {}: no such item of that kind there, or no rule", entry["item"])),
         }
     }
-    for at in &items {
+    // An opening in a wall between two parts has a solid in the partner too, where the partner has one and the box
+    // reaches it.
+    let pieces: BTreeSet<(String, String, String)> =
+        list(file, "solids").map(|s| (s["item"].to_string(), s["part"].to_string(), s["storey"].to_string())).collect();
+    for at in items.iter().filter(|at| matches!(at.source, Source::Through(..))) {
+        let (Source::Through(host, level), Some((st, _, top))) = (at.source, at.storey) else { continue };
+        let Some(partner) = list(st, "walls").find(|w| w["id"] == host["between"]) else { continue };
+        let Some(id) = partner["id"].as_str().filter(|id| whole.contains_key(id)) else { continue };
+        let (a, u, _, _) = line(host);
+        let t = |p: &Value| (mm(&p[0]) - a[0]) * u[0] + (mm(&p[1]) - a[1]) * u[1];
+        let (p0, p1) = (t(&partner["line"][0]), t(&partner["line"][1]));
+        let (o0, o1) = (mm(&at.item["offset"]), mm(&at.item["offset"]) + mm(&at.item["width"]));
+        let (z0, z1) = (level + mm(&at.item["sill"]), level + mm(&at.item["sill"]) + mm(&at.item["height"]));
+        let (b0, b1) = (partner["bottom"].as_f64().unwrap_or(mm(&st["level"])), partner["top"].as_f64().unwrap_or(top));
+        let reaches = o1.min(p0.max(p1)) - o0.max(p0.min(p1)) > 1.0 && z1.min(b1) - z0.max(b0) > 1.0;
+        let piece = (at.item["id"].to_string(), at.part["id"].to_string(), st["id"].to_string());
+        if reaches && !pieces.contains(&piece) {
+            faults
+                .push(format!("the opening {} has no solid in {id}, the wall its host stands against", at.item["id"]));
+        }
+    }
+    for at in items.iter().filter(|at| !matches!(at.source, Source::Through(..))) {
         let id = at.item["id"].as_str().unwrap();
-        let separation = at.kind == "wall" && at.item["kind"] == "separation";
+        // A dormer produces wall and/or roof solids under its id; coverage of its id once is enough.
+        if at.source == Source::DormerWall && covered.contains(id) {
+            continue;
+        }
+        let separation = at.source == Source::Wall && at.item["kind"] == "separation";
         let fits = match without.get(id) {
             None => covered.contains(id) && !separation,
             Some(_) if covered.contains(id) => false,
@@ -479,13 +668,18 @@ fn faults(file: &Value) -> Vec<String> {
             Some((_, "separation")) => separation,
             // A slab without a build-up, or without an outline, has no thickness to be a solid of.
             Some((_, "noBuildUp")) => {
-                at.kind == "slab"
+                at.source == Source::Slab
                     && (b.thickness(&at.item["construction"]) <= 0.0 || list(at.item, "outline").count() < 3)
             }
-            // An opening has its solid from its wall's: where the wall has none of its own, neither has the opening.
-            Some((_, "host")) => {
-                at.kind == "opening" && !whole.contains_key(at.item["host"].as_str().unwrap_or_default())
-            }
+            // An opening has its solid from its host's: where the host has none of its own, neither has the opening.
+            Some((_, "host")) => match at.source {
+                Source::Opening | Source::RoofOpening => {
+                    !whole.contains_key(at.item["host"].as_str().unwrap_or_default())
+                }
+                Source::DormerRoof => !whole.contains_key(at.item["host"].as_str().unwrap_or_default()),
+                Source::DormerOpening(dormer) => !whole.contains_key(dormer["id"].as_str().unwrap_or_default()),
+                _ => false,
+            },
             // A built item the rules leave nothing of.
             Some((_, "noBody")) => !separation,
             Some(_) => false,
@@ -544,6 +738,14 @@ fn a_faulty_file_is_found() {
         }),
         "a wall moved"
     );
+    // The door between the two parts of Anbau mit Gaube left out of the wall its host stands against.
+    let (_, anbau) = files().into_iter().find(|(name, _)| name == "anbau-mit-gaube").unwrap();
+    assert!(faults(&anbau).is_empty());
+    let mut file = anbau.clone();
+    let solids = file["solids"].as_array_mut().unwrap();
+    let door = |s: &Value| s["kind"] == "opening" && s["item"].as_str().is_some_and(|i| i.ends_with("27"));
+    solids.remove(solids.iter().rposition(door).unwrap());
+    assert!(!faults(&file).is_empty(), "the door's solid in the Anbau's half left out");
 }
 
 /// The integral of a width times a height along a stretch, both linear on it: (from, to, width at each, height at
@@ -552,22 +754,24 @@ fn under(pieces: &[(f64, f64, [f64; 2], [f64; 2])]) -> f64 {
     pieces.iter().map(|(a, b, w, h)| (b - a) / 6.0 * (w[0] * h[0] + (w[0] + w[1]) * (h[0] + h[1]) + w[1] * h[1])).sum()
 }
 
-/// The whole solids' volumes worked out by hand from the examples' figures, mm³, by file and the item's last digits.
-fn by_hand() -> Vec<(&'static str, &'static str, f64)> {
+/// The whole solids' volumes worked out by hand from the examples' figures, mm³, by file, kind (empty matches any)
+/// and the item's last digits, with `@` and the part's last digits where an item has a solid in two parts.
+fn by_hand() -> Vec<(&'static str, &'static str, &'static str, f64)> {
     let mut out = Vec::new();
+    let mut put = |file: &'static str, kind: &'static str, id: &'static str, v: f64| out.push((file, kind, id, v));
 
     // Haus am Hang: 10 m × 8 m, walls of 335 mm inside their lines and mitred at the four corners, so a wall's mean
     // length is its line's less 335; two storeys of 2750.
     let (t, h) = (335.0, 2750.0);
     let window = |w: f64, h: f64| w * h * t;
-    out.push(("haus-am-hang", "0b", (10000.0 - t) * t * h - window(2010.0, 1385.0)));
-    out.push(("haus-am-hang", "0c", (8000.0 - t) * t * h - window(1135.0, 1260.0)));
-    out.push(("haus-am-hang", "0d", (10000.0 - t) * t * h - window(1010.0, 2135.0)));
-    out.push(("haus-am-hang", "0e", (8000.0 - t) * t * h));
+    put("haus-am-hang", "wall", "0b", (10000.0 - t) * t * h - window(2010.0, 1385.0));
+    put("haus-am-hang", "wall", "0c", (8000.0 - t) * t * h - window(1135.0, 1260.0));
+    put("haus-am-hang", "wall", "0d", (10000.0 - t) * t * h - window(1010.0, 2135.0));
+    put("haus-am-hang", "wall", "0e", (8000.0 - t) * t * h);
     for (id, w) in [("16", window(2010.0, 1385.0)), ("17", window(1135.0, 1260.0)), ("18", window(1010.0, 2135.0))] {
-        out.push(("haus-am-hang", id, w));
+        put("haus-am-hang", "opening", id, w);
     }
-    out.push(("haus-am-hang", "19", window(1510.0, 1385.0)));
+    put("haus-am-hang", "opening", "19", window(1510.0, 1385.0));
     // Upper storey, 2750 to 5500. The roof plates rise 2700 on 4000 from 5500 at the eaves lines and are 160 thick.
     // A plate's lower face is its outline moved 160 against its normal: it lies 160 · √(1 + 0,675²) under the upper
     // one and begins `e` inside the eaves line. From there to `d`, where it passes 5500, it cuts the walls; the strip
@@ -584,16 +788,16 @@ fn by_hand() -> Vec<(&'static str, &'static str, f64)> {
         (e, d, [long(e), long(d)], [lower(e), h]),
         (d, t, [long(d), long(t)], [h, h]),
     ]);
-    out.push(("haus-am-hang", "0f", eaves_wall - window(1510.0, 1385.0)));
-    out.push(("haus-am-hang", "11", eaves_wall));
+    put("haus-am-hang", "wall", "0f", eaves_wall - window(1510.0, 1385.0));
+    put("haus-am-hang", "wall", "11", eaves_wall);
     // A gable wall: the slope cuts only its two mitred ends, where it is as wide as it is far from the eaves line.
     let end = under(&[(0.0, e, [0.0, e], [h, h]), (e, d, [e, d], [lower(e), h]), (d, t, [d, t], [h, h])]);
     for id in ["10", "12"] {
-        out.push(("haus-am-hang", id, 2.0 * end + (8000.0 - 2.0 * t) * t * h));
+        put("haus-am-hang", "wall", id, 2.0 * end + (8000.0 - 2.0 * t) * t * h);
     }
-    out.push(("haus-am-hang", "13", 10000.0 * 8000.0 * 160.0));
+    put("haus-am-hang", "slab", "13", 10000.0 * 8000.0 * 160.0);
     for id in ["14", "15"] {
-        out.push(("haus-am-hang", id, 10000.0 * 4826.0 * 160.0));
+        put("haus-am-hang", "roof", id, 10000.0 * 4826.0 * 160.0);
     }
 
     // Werkstatt am Bach: 8 m × 5 m, outer walls of 400 mm inside their lines, mitred. The roof plate falls 500 on
@@ -601,36 +805,82 @@ fn by_hand() -> Vec<(&'static str, &'static str, f64)> {
     let t = 400.0;
     let roof = |y: f64| 3400.0 - 200.0 * 1.01_f64.sqrt() - 0.1 * y;
     let south = |y: f64| 8000.0 - 2.0 * y;
-    out.push((
+    put(
         "werkstatt-am-bach",
+        "wall",
         "0a",
         under(&[(0.0, t, [south(0.0), south(t)], [roof(0.0), roof(t)])]) - 1500.0 * 1250.0 * t,
-    ));
+    );
     let north = |y: f64| 8000.0 - 2.0 * (5000.0 - y);
-    out.push((
+    put(
         "werkstatt-am-bach",
+        "wall",
         "0c",
         under(&[(4600.0, 5000.0, [north(4600.0), north(5000.0)], [roof(4600.0), roof(5000.0)])]),
-    ));
+    );
     // East and west: full width between the mitres, which narrow them to nothing at the two corners.
     let side = under(&[
         (0.0, t, [0.0, t], [roof(0.0), roof(t)]),
         (t, 5000.0 - t, [t, t], [roof(t), roof(5000.0 - t)]),
         (5000.0 - t, 5000.0, [t, 0.0], [roof(5000.0 - t), roof(5000.0)]),
     ]);
-    out.push(("werkstatt-am-bach", "0b", side));
-    out.push(("werkstatt-am-bach", "0d", side - 1000.0 * 2100.0 * t));
+    put("werkstatt-am-bach", "wall", "0b", side);
+    put("werkstatt-am-bach", "wall", "0d", side - 1000.0 * 2100.0 * t);
     // The wall between, 145 mm on its line, from the south wall's inner face to the north wall's.
-    out.push(("werkstatt-am-bach", "0e", under(&[(t, 5000.0 - t, [145.0, 145.0], [roof(t), roof(5000.0 - t)])])));
+    put("werkstatt-am-bach", "wall", "0e", under(&[(t, 5000.0 - t, [145.0, 145.0], [roof(t), roof(5000.0 - t)])]));
     // The store's wall, 145 mm and 2200 high, from the face of the wall between (72,5 mm past its line at 4000) to the
     // east wall's inner face at 7600, less its door.
-    out.push(("werkstatt-am-bach", "0f", (7600.0 - 4072.5) * 145.0 * 2200.0 - 1000.0 * 2000.0 * 145.0));
+    put("werkstatt-am-bach", "wall", "0f", (7600.0 - 4072.5) * 145.0 * 2200.0 - 1000.0 * 2000.0 * 145.0);
     for (id, v) in [("11", 1500.0 * 1250.0 * t), ("13", 1000.0 * 2100.0 * t), ("12", 1000.0 * 2000.0 * 145.0)] {
-        out.push(("werkstatt-am-bach", id, v));
+        put("werkstatt-am-bach", "opening", id, v);
     }
     // The store's floor less its hatch, 200 mm; the roof plate less its roof light, 200 mm.
-    out.push(("werkstatt-am-bach", "15", (4000.0 * 2500.0 - 800.0 * 800.0) * 200.0));
-    out.push(("werkstatt-am-bach", "16", (8800.0 * 5830.0 - 1000.0 * 1000.0) * 200.0));
+    put("werkstatt-am-bach", "slab", "15", (4000.0 * 2500.0 - 800.0 * 800.0) * 200.0);
+    put("werkstatt-am-bach", "roof", "16", (8800.0 * 5830.0 - 1000.0 * 1000.0) * 200.0);
+
+    // Anbau mit Gaube: Haupthaus 10 × 8 m (outer walls 300 mm, its EG east wall the 300 mm half of the wall between the
+    // parts, the Anbau's half its own 190 mm), DG under a 3:4
+    // gable roof (eaves 3700, top 6700, 200 mm plates with 500 mm slope overhang, lower face 3450 + 0,75·y), a 780×1400
+    // DFF on the north plate, a 3000×2400 shed dormer (eaves 5700, top 6100, 200 mm walls & roof, 2000×1000 front
+    // window) on the south plate; Anbau 4 × 8 m (outer walls 300 mm, its west wall the 190 mm half) under a 200 mm
+    // flat roof at 2800 with a 1000×1000 light dome. A door of 1000 × 2100 in the Haupthaus's half goes through both
+    // halves: one solid in each, as thick as that half.
+    let (aw, bw) = (300.0, 190.0);
+    let door = |t: f64| 1000.0 * 2100.0 * t;
+    put("anbau-mit-gaube", "wall", "10", (10000.0 - aw) * aw * 2800.0);
+    put("anbau-mit-gaube", "wall", "11", (8000.0 - aw) * aw * 2800.0 - door(aw));
+    put("anbau-mit-gaube", "opening", "27@03", door(aw));
+    put("anbau-mit-gaube", "opening", "27@04", door(bw));
+    put("anbau-mit-gaube", "wall", "12", (10000.0 - aw) * aw * 2800.0);
+    put("anbau-mit-gaube", "wall", "13", (8000.0 - aw) * aw * 2800.0);
+    // Haupthaus DG (level 2800): lower roof height above 2800 is 650 + 0,75·y on the south half.
+    let dg = |y: f64| 650.0 + 0.75 * y;
+    let dg_eaves = under(&[(0.0, aw, [10000.0, 10000.0 - 2.0 * aw], [dg(0.0), dg(aw)])]);
+    put("anbau-mit-gaube", "wall", "14", dg_eaves);
+    put("anbau-mit-gaube", "wall", "16", dg_eaves);
+    let dg_gable =
+        2.0 * under(&[(0.0, aw, [0.0, aw], [dg(0.0), dg(aw)]), (aw, 4000.0, [aw, aw], [dg(aw), dg(4000.0)])]);
+    put("anbau-mit-gaube", "wall", "15", dg_gable);
+    put("anbau-mit-gaube", "wall", "17", dg_gable);
+    put("anbau-mit-gaube", "roof", "20", (10000.0 * 5500.0 - 3000.0 * 3000.0) * 200.0);
+    put("anbau-mit-gaube", "roof", "21", (10000.0 * 5500.0 - 780.0 * 1400.0) * 200.0);
+    put("anbau-mit-gaube", "opening", "22", 780.0 * 1400.0 * 200.0);
+    // Shed dormer (y = 800..3200, width 3000, walls 200, roof 200 at slope 1/6).
+    let d_dz = 200.0 * (1.0 + 1.0_f64 / 36.0).sqrt();
+    let dh = |y: f64| (5700.0 - d_dz + (y - 800.0) / 6.0) - (3450.0 + 0.75 * y);
+    let dormer_walls = 3000.0 * 200.0 * (dh(800.0) + dh(1000.0)) / 2.0
+        + 400.0 * 2200.0 * (dh(1000.0) + dh(3200.0)) / 2.0
+        - 2000.0 * 1000.0 * 200.0;
+    put("anbau-mit-gaube", "wall", "23", dormer_walls);
+    put("anbau-mit-gaube", "roof", "23", 3000.0 * 2400.0 * d_dz);
+    put("anbau-mit-gaube", "opening", "24", 2000.0 * 1000.0 * 200.0);
+    // Anbau EG under 200 mm flat roof at 2800 (clear wall height 2600).
+    put("anbau-mit-gaube", "wall", "18", (4000.0 - (aw + bw) / 2.0) * aw * 2600.0);
+    put("anbau-mit-gaube", "wall", "19", (8000.0 - aw) * aw * 2600.0);
+    put("anbau-mit-gaube", "wall", "1a", (4000.0 - (aw + bw) / 2.0) * aw * 2600.0);
+    put("anbau-mit-gaube", "wall", "1b", (8000.0 - aw) * bw * 2600.0 - door(bw));
+    put("anbau-mit-gaube", "roof", "25", (4000.0 * 8000.0 - 1000.0 * 1000.0) * 200.0);
+    put("anbau-mit-gaube", "opening", "26", 1000.0 * 1000.0 * 200.0);
     out
 }
 
@@ -643,11 +893,21 @@ fn the_volumes_are_those_worked_out_by_hand() {
             list(&file, "solids").filter(|s| s["layer"].is_null() && s["element"].is_null()).collect();
         for solid in &whole {
             let id = solid["item"].as_str().unwrap();
-            let hand = by_hand.iter().find(|(file, item, _)| *file == name && id.ends_with(item));
-            let (_, _, expected) = hand.unwrap_or_else(|| panic!("{name}: {id} has no volume worked out by hand"));
+            let kind = solid["kind"].as_str().unwrap();
+            let part = solid["part"].as_str().unwrap_or_default();
+            let matches = |item: &str| match item.split_once('@') {
+                Some((item, of)) => id.ends_with(item) && part.ends_with(of),
+                None => id.ends_with(item),
+            };
+            let hand = by_hand.iter().find(|(file, k, item, _)| *file == name && *k == kind && matches(item));
+            let (_, _, _, expected) =
+                hand.unwrap_or_else(|| panic!("{name}: {kind} {id} has no volume worked out by hand"));
             let stated = mm(&solid["volume"]);
-            assert!((stated - expected).abs() <= share * expected, "{name}: {id} states {stated}, by hand {expected}");
+            assert!(
+                (stated - expected).abs() <= share * expected,
+                "{name}: {kind} {id} states {stated}, by hand {expected}"
+            );
         }
-        assert_eq!(whole.len(), by_hand.iter().filter(|(file, _, _)| *file == name).count(), "{name}");
+        assert_eq!(whole.len(), by_hand.iter().filter(|(file, _, _, _)| *file == name).count(), "{name}");
     }
 }
