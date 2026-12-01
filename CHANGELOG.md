@@ -333,22 +333,42 @@ meant.
   states them, never computed from an assumption. Their sum is checked for each kind (`bzf check`).
 - `common.json` `material.constituentsOnly`: the material is its constituents and nothing beside them, where a source
   names several materials of an item and none as the one the others are mixed into (an IFC material list, a
-  constituent set, a profile set of several materials). Its own name names the whole and is no further material of
-  the item; its `lambda` and `density` stay the whole's. Given with `constituents` only.
+  constituent set, a profile set of several materials). Its own name is no further material of the item. For a
+  component it names the whole; for a layer of a construction the material's own name and values may be those a
+  reader carried for the layer's U-value before it knew the constituents (the largest share's, the first listed), so
+  that a U-value does not move, and `source.texts` names the set. With at least two `constituents`.
+- `common.json` `constituent.role` (`$defs/constituentRole`, an open set): what a constituent is in the whole, where
+  its source says so; `reinforcement` for reinforcing or prestressing steel.
 - `building.json` `component.kind`: `reinforcement`, for reinforcing or prestressing steel a source models on its own
   (bars, meshes, tendons and their anchors). `component.of` may name another component (the column a bar lies in),
-  never the component itself.
-- `building.json` `installed`, the order of an amount's sources: for a constituent, the components of kind
-  `reinforcement` of the item whose material has the constituent's name come second, after a delivery and before
-  the stated ratio: they are counted as components, each by its own sources, and the constituent is shown beside
-  them, never counted as well. A `fraction` and a constituent without a share give no amount; a material that is only
-  its constituents holds none of its own. An entry covering an item covers its reinforcement components too, so that a
-  delivery for a slab is counted once with its modelled bars.
-- `bzf check`: a component of itself, or of an id that is no wall, slab, roof plate or component of its building, is
-  an error; so are constituents whose fractions add up to more than the whole. `bzf::inventory::Amount::Modelled` is
-  the new source of a constituent's amount.
+  never the component itself, and `of` forms no cycle.
+- `building.json` `installed`, the order of an amount's sources: reinforcement is matched by its role, not by its
+  name. An item that has components of kind `reinforcement` has its reinforcement as modelled: they are counted, each
+  by its own sources, every constituent of the role `reinforcement` of its materials is shown beside them and never
+  counted, whatever its name, and a method assumes no reinforcement for it (under-counted at worst, never twice). A
+  `fraction` is a case of its own: a method may take it as a share of the volume under its named assumptions and lists
+  that it did. A constituent without a share gives no amount (the method assumes); a material that is only its
+  constituents holds none of its own. `installed.role`: an entry of the role `reinforcement` covers the reinforcement
+  of every item it covers, its constituents of that role and its components of kind `reinforcement`, whatever their
+  names; an entry without a role covers an item's reinforcement components of its own material's name.
+- `bzf check`: a component of itself, of an id that is no wall, slab, roof plate or component of its building, or in a
+  cycle through `of`, is an error; so are constituents whose fractions add up to more than the whole, and a material
+  only of its constituents with fewer than two. A note lists each item whose reinforcement is taken as modelled, with
+  the number of its components and their stated mass. `bzf::inventory`: `Amount::Modelled`, `Amount::Fraction`, and
+  `Inventory::reinforcement` (where an item's reinforcement comes from, whatever its name).
 - MAPPINGS.md: IFC material lists, constituent and profile sets of several materials, `Pset_ConcreteElementGeneral`'s
   `ReinforcementVolumeRatio`, and `IfcReinforcingBar`, `IfcReinforcingMesh`, `IfcTendon`, `IfcTendonAnchor`.
+
+What an older reader makes of these (a validator or `bzf check` of a draft of 0.4 before them, or a program pinned to
+one; a reader of 0.3.0 knows none of the inventory and leaves it out, as VERSIONING.md asks it to say):
+
+- A constituent without a share, or with `fraction`, fails its validation: its `constituent` needed exactly one of
+  `massPerVolume` and `massFraction`. `role` and `installed.role` are kept as unknown members.
+- A component `of` a component is an error to its `bzf check` ("is no wall, slab or roof plate").
+- Its inventory takes the name of a material that is only its constituents as a main material and counts the
+  constituents beside it: the double count `constituentsOnly` prevents. It reads `kind: reinforcement` as a newer
+  value, counts a ratio and modelled bars both, and assumes a ratio for an item whose reinforcement is modelled.
+- A reader that knows none of it reads a layer of several materials with the name and values it always had.
 
 ### Walls between parts, roof openings and dormers (drafts)
 

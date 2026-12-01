@@ -521,78 +521,186 @@ fn floors_dormers_and_systems_are_items_of_the_inventory() {
     assert!(has(&found, &format!("system {heat_pump} is covered by 2 installed entries of Kupferrohr")), "{found:?}");
 }
 
-/// A component of kind `reinforcement` of the column, of `material`, with a stated mass and no body.
-fn bar(id: &str, material: &str) -> Value {
-    json!({"id": id, "label": "Bewehrung S1", "kind": "reinforcement", "of": COLUMN, "material": {"name": material},
-        "quantities": [{"quantity": "mass", "value": 48.5, "unit": "kg"}]})
+/// A component of kind `reinforcement` of `of`, of `material` (none for `""`), with a stated mass and no body.
+fn bar_of(id: &str, of: &str, material: &str) -> Value {
+    let mut c = json!({"id": id, "label": "Bewehrung", "kind": "reinforcement", "of": of,
+        "quantities": [{"quantity": "mass", "value": 48.5, "unit": "kg"}]});
+    if !material.is_empty() {
+        c["material"] = json!({"name": material});
+    }
+    c
 }
 
-/// Reinforcement modelled as components of the item it lies in: they are its reinforcement, counted as components,
-/// and the item's constituent of the same steel is shown beside them, never counted as well; a delivery for the item
-/// covers them. Every case of the second source of a constituent, and of reinforcement stated, modelled, both or
-/// neither (building.json `installed`).
+fn bar(id: &str, material: &str) -> Value {
+    bar_of(id, COLUMN, material)
+}
+
+fn add(b: &mut Value, c: Value) {
+    ground_storey(b)["components"].as_array_mut().unwrap().push(c);
+}
+
+/// The column's concrete states `constituents` (none for `Null`).
+fn column_states(b: &mut Value, constituents: Value) {
+    let m = component(b, COLUMN)["material"].as_object_mut().unwrap();
+    match constituents {
+        Value::Null => _ = m.remove("constituents"),
+        c => _ = m.insert("constituents".into(), c),
+    }
+}
+
+fn reinforcement(tree: &Tree, id: &str) -> Amount {
+    with_inventory(tree, |inv| inv.reinforcement(&inv.item(id).unwrap()))
+}
+
+const BAR: &str = "019a5e03-0000-7000-8000-0000000000b1";
+const BAR2: &str = "019a5e03-0000-7000-8000-0000000000b2";
+
+/// What an inventory takes for the steel of a concrete item, one case for each row of the review's table (review of
+/// K2b, M1, M2, S7; the lead's rulings 1, 2, 4): reinforcement is matched by its role, not its name; an item with
+/// modelled reinforcement assumes none; a share of no stated basis is a case of its own.
 #[test]
-fn reinforcement_modelled_and_stated_is_counted_once() {
-    const BAR: &str = "019a5e03-0000-7000-8000-0000000000b1";
-    let schemas = Schemas::new();
-    let with_bar = |material: &'static str| {
-        with_building(move |b| ground_storey(b)["components"].as_array_mut().unwrap().push(bar(BAR, material)))
-    };
-    // Valid: a component of a component.
-    let tree = with_bar(REBAR);
-    assert!(check(&tree, &schemas).errors.is_empty(), "{:?}", check(&tree, &schemas).errors);
-    // Stated only: the column's ratio (the office as it is).
-    assert_eq!(amount(&office(), COLUMN, REBAR), Amount::Ratio);
-    // Both: the modelled bars count, the ratio is shown beside; the bar by its stated mass.
-    assert_eq!(amount(&tree, COLUMN, REBAR), Amount::Modelled(vec![BAR.into()]));
-    assert_eq!(amount(&tree, BAR, REBAR), Amount::Stated);
-    // Bars of another steel are not this constituent: both count, each in its own row.
-    let other = with_bar("Betonstahl B500A");
-    assert_eq!(amount(&other, COLUMN, REBAR), Amount::Ratio);
-    assert_eq!(amount(&other, BAR, "Betonstahl B500A"), Amount::Stated);
-    // Modelled only: the column states no constituent, it holds no steel of its own; the bar counts.
-    let modelled = with_building(|b| {
-        component(b, COLUMN)["material"].as_object_mut().unwrap().remove("constituents");
-        ground_storey(b)["components"].as_array_mut().unwrap().push(bar(BAR, REBAR));
+fn what_an_inventory_takes_for_steel_in_each_case() {
+    let ratio = || json!([{"material": {"name": "B500"}, "massPerVolume": 150, "role": "reinforcement"}]);
+    // Neither stated: the method's assumption, for the material and for the item's reinforcement.
+    let neither = with_building(|b| column_states(b, Value::Null));
+    assert_eq!(reinforcement(&neither, COLUMN), Amount::Open);
+    // A ratio by mass per volume.
+    let stated = with_building(|b| column_states(b, ratio()));
+    assert_eq!(amount(&stated, COLUMN, "B500"), Amount::Ratio);
+    assert_eq!(reinforcement(&stated, COLUMN), Amount::Ratio);
+    // A ratio of no stated basis: its own case, apart from open.
+    let bare = with_building(|b| {
+        column_states(b, json!([{"material": {"name": "Bewehrung"}, "fraction": 0.015, "role": "reinforcement"}]))
     });
-    assert_eq!(amount(&modelled, COLUMN, REBAR), Amount::Open);
-    assert_eq!(amount(&modelled, BAR, REBAR), Amount::Stated);
-    // Delivered for the column: its bars are covered by the same entry, counted once with it.
+    assert_eq!(amount(&bare, COLUMN, "Bewehrung"), Amount::Fraction);
+    assert_eq!(reinforcement(&bare, COLUMN), Amount::Fraction);
+    // A constituent without a share stays open.
+    let none = with_building(|b| column_states(b, json!([{"material": {"name": "Stahlfasern"}}])));
+    assert_eq!(amount(&none, COLUMN, "Stahlfasern"), Amount::Open);
+    // Bars only: the item's reinforcement is modelled, none assumed (M1); the bar by its stated mass.
+    let bars = with_building(|b| {
+        column_states(b, Value::Null);
+        add(b, bar(BAR, REBAR));
+    });
+    assert_eq!(reinforcement(&bars, COLUMN), Amount::Modelled(vec![BAR.into()]));
+    assert_eq!(amount(&bars, BAR, REBAR), Amount::Stated);
+    // Both, bars of the ratio's name, of other names, of several steels, nameless: the bars, whatever the names (M2).
+    for (first, second) in [("B500", "B500"), (REBAR, REBAR), ("Betonstahl B500A", REBAR), ("", "")] {
+        let both = with_building(|b| {
+            column_states(b, ratio());
+            add(b, bar(BAR, first));
+            add(b, bar(BAR2, second));
+        });
+        let modelled = Amount::Modelled(vec![BAR.into(), BAR2.into()]);
+        assert_eq!(amount(&both, COLUMN, "B500"), modelled, "{first} {second}");
+        assert_eq!(reinforcement(&both, COLUMN), modelled);
+    }
+    // A constituent without the role is no reinforcement: bars beside it do not replace it.
+    let fibres = with_building(|b| {
+        column_states(b, json!([{"material": {"name": "Stahlfasern"}, "massPerVolume": 30}]));
+        add(b, bar(BAR, REBAR));
+    });
+    assert_eq!(amount(&fibres, COLUMN, "Stahlfasern"), Amount::Ratio);
+    // A delivery of the role covering the column: its bars too, whatever their names (S7); the ratio is covered too.
     let delivered = with_building(|b| {
-        ground_storey(b)["components"].as_array_mut().unwrap().push(bar(BAR, REBAR));
+        column_states(b, ratio());
+        add(b, bar(BAR, "B500B"));
+        b["installed"][0]["covers"] = json!({"items": [COLUMN]});
+        b["installed"][0]["role"] = json!("reinforcement");
+    });
+    assert_eq!(amount(&delivered, BAR, "B500B"), Amount::Delivered(DELIVERY.into()));
+    assert_eq!(amount(&delivered, COLUMN, "B500"), Amount::Delivered(DELIVERY.into()));
+    assert_eq!(reinforcement(&delivered, COLUMN), Amount::Delivered(DELIVERY.into()));
+    // Without the role a delivery goes by name: a bar of another name is not covered (it counts by its own sources).
+    let by_name = with_building(|b| {
+        column_states(b, Value::Null);
+        add(b, bar(BAR, "B500B"));
         b["installed"][0]["covers"] = json!({"items": [COLUMN]});
     });
-    assert_eq!(amount(&delivered, COLUMN, REBAR), Amount::Delivered(DELIVERY.into()));
-    assert_eq!(amount(&delivered, BAR, REBAR), Amount::Delivered(DELIVERY.into()));
-}
-
-/// A material that is only its constituents: its own name is no material of the item, each constituent counts as one,
-/// by a share that gives a mass; a share of no stated basis, and none, give none (the method's assumption).
-#[test]
-fn a_material_of_constituents_only_has_no_amount_of_its_own() {
-    let schemas = Schemas::new();
-    let mixed = |constituents: Value| {
+    assert_eq!(amount(&by_name, BAR, "B500B"), Amount::Stated);
+    // Bars of a column that is of a wall; a delivery covering the wall covers the wall's bars, not the column's.
+    let nested = with_building(|b| {
+        component(b, COLUMN)["of"] = json!(SOUTH);
+        column_states(b, ratio());
+        add(b, bar(BAR, REBAR));
+        add(b, bar_of(BAR2, SOUTH, REBAR));
+        b["installed"][0]["covers"] = json!({"items": [SOUTH]});
+        b["installed"][0]["role"] = json!("reinforcement");
+    });
+    assert_eq!(reinforcement(&nested, COLUMN), Amount::Modelled(vec![BAR.into()]));
+    assert_eq!(amount(&nested, BAR, REBAR), Amount::Stated);
+    assert_eq!(amount(&nested, BAR2, REBAR), Amount::Delivered(DELIVERY.into()));
+    // Bars related to nothing: the item's ratio counts as stated; the format cannot know they are its bars.
+    let loose = with_building(|b| {
+        column_states(b, ratio());
+        let mut c = bar(BAR, REBAR);
+        c.as_object_mut().unwrap().remove("of");
+        add(b, c);
+    });
+    assert_eq!(amount(&loose, COLUMN, "B500"), Amount::Ratio);
+    // A layered wall with bars: modelled, with or without a ratio in its layer.
+    let wall = with_building(|b| add(b, bar_of(BAR, SOUTH, REBAR)));
+    assert_eq!(reinforcement(&wall, SOUTH), Amount::Modelled(vec![BAR.into()]));
+    // A constituent set of concrete and steel, no main material: both of no stated basis; with bars, the steel modelled.
+    let set = |bars: bool| {
         with_building(move |b| {
             let m = &mut component(b, COLUMN)["material"];
             m["constituentsOnly"] = json!(true);
-            m["constituents"] = constituents;
+            m["constituents"] = json!([{"material": {"name": "Beton C30/37"}, "fraction": 0.97},
+                {"material": {"name": REBAR}, "fraction": 0.03, "role": "reinforcement"}]);
+            if bars {
+                add(b, bar(BAR, REBAR));
+            }
         })
     };
-    let tree = mixed(json!([
-        {"material": {"name": "Beton C30/37"}, "fraction": 0.97},
-        {"material": {"name": REBAR}, "massPerVolume": 160},
-        {"material": {"name": "Stahlfasern"}}
-    ]));
-    assert!(check(&tree, &schemas).errors.is_empty(), "{:?}", check(&tree, &schemas).errors);
-    assert_eq!(amount(&tree, COLUMN, CONCRETE), Amount::Open, "the whole's name is no material of the column");
-    assert_eq!(amount(&tree, COLUMN, "Beton C30/37"), Amount::Open, "a fraction of no stated basis");
-    assert_eq!(amount(&tree, COLUMN, "Stahlfasern"), Amount::Open, "no share stated");
-    assert_eq!(amount(&tree, COLUMN, REBAR), Amount::Ratio);
-    // A material with the flag but no constituents is invalid against the schema.
-    let bare = with_building(|b| {
-        let m = &mut component(b, COLUMN)["material"];
-        m["constituentsOnly"] = json!(true);
-        m.as_object_mut().unwrap().remove("constituents");
+    assert_eq!(amount(&set(false), COLUMN, "Beton C30/37"), Amount::Fraction);
+    assert_eq!(amount(&set(false), COLUMN, REBAR), Amount::Fraction);
+    assert_eq!(amount(&set(false), COLUMN, CONCRETE), Amount::Open, "the whole's name is no material");
+    assert_eq!(amount(&set(true), COLUMN, REBAR), Amount::Modelled(vec![BAR.into()]));
+    assert_eq!(amount(&set(true), COLUMN, "Beton C30/37"), Amount::Fraction);
+}
+
+/// An item whose reinforcement is taken as modelled is listed, with the count and the mass (ruling 4).
+#[test]
+fn an_item_of_modelled_reinforcement_is_listed() {
+    let tree = with_building(|b| {
+        add(b, bar(BAR, REBAR));
+        add(b, bar(BAR2, ""));
     });
-    assert!(!check(&bare, &schemas).errors.is_empty());
+    let notes = inventory::notes(&documents(&tree));
+    let said =
+        format!("component {COLUMN}: its reinforcement is taken as modelled: 2 component(s), 97.0 kg stated; no");
+    assert!(notes.iter().any(|n| n.contains(&said)), "{notes:?}");
+    // A bar without a stated mass is said.
+    let tree = with_building(|b| {
+        let mut c = bar(BAR, REBAR);
+        c.as_object_mut().unwrap().remove("quantities");
+        add(b, c);
+    });
+    let notes = inventory::notes(&documents(&tree));
+    assert!(notes.iter().any(|n| n.contains("1 component(s), 0.0 kg stated, 1 without a stated mass")), "{notes:?}");
+}
+
+/// `of` forms no cycle; a material of only its constituents has at least two (review of K2b, S8, S9).
+#[test]
+fn no_cycle_through_of_and_no_material_of_nothing() {
+    let schemas = Schemas::new();
+    let cycle = with_building(|b| {
+        add(b, bar(BAR, REBAR));
+        component(b, COLUMN)["of"] = json!(BAR);
+    });
+    assert!(has(&check(&cycle, &schemas).errors, "`of` forms a cycle"), "{:?}", check(&cycle, &schemas).errors);
+    let chain = with_building(|b| {
+        add(b, bar(BAR, REBAR));
+        component(b, COLUMN)["of"] = json!(SOUTH);
+    });
+    assert!(check(&chain, &schemas).errors.is_empty(), "{:?}", check(&chain, &schemas).errors);
+    for constituents in [json!([]), json!([{"material": {"name": "Beton"}}])] {
+        let bare = with_building(move |b| {
+            let m = &mut component(b, COLUMN)["material"];
+            m["constituentsOnly"] = json!(true);
+            m["constituents"] = constituents;
+        });
+        assert!(!check(&bare, &schemas).errors.is_empty());
+    }
 }

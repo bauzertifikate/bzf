@@ -130,7 +130,7 @@ Both calculations read the same building document; each keeps its own choices in
 | Every material of the structure and finishes (QNG: KG 300, all layers; the cut-off needs a quantity for each) | the layers of walls, slabs and roof plates, and `components` (columns, beams, footings, piles, stairs, ramps, railings, members, plates, coverings) with their `body` or kept `solid` | stored (quantities derived) |
 | A curtain wall's glazing, spandrels and frame | a wall with `facade: "curtainWall"`: openings, its construction, components of kind `member` | stored |
 | Reinforcement of concrete, a ratio the structural engineer states | `material.constituents` (`massPerVolume`), its evidence on the item; a ratio nobody stated is the calculation's assumption | stored, or not in the model |
-| Reinforcement the source models as elements (bars, meshes, tendons) | `components` of kind `reinforcement`, `of` the item they lie in; where that item's material states the same steel as a constituent, the components count and the constituent is shown beside them | stored |
+| Reinforcement the source models as elements (bars, meshes, tendons) | `components` of kind `reinforcement`, `of` the item they lie in; they are its reinforcement: every constituent of the role `reinforcement` of its materials is shown beside them, never counted, and none is assumed | stored |
 | Several materials of one item without one of them being the material (a material list, a constituent set, a profile set of several) | a material with `constituentsOnly`, each named material a constituent with the share its source states: `massPerVolume`, `massFraction`, `fraction` where the source does not say whether by mass or by volume, or none | stored (an unstated share is the calculation's assumption) |
 | Quantities as installed, from delivery notes (DIN SPEC 91606 Annex A) | `installed` on the building, with evidence `delivered`; the order of an amount's sources in `building.json` | stored |
 | A quantity the source model states for an element (IFC base quantities) | `components[].quantities` | stored |
@@ -153,7 +153,7 @@ profile such as `IfcCircleProfileDef`, an oblique extrusion), like any other rep
 a material that is only its constituents (`constituentsOnly`), each with the share the model states (a constituent's
 `Fraction`, "volume or weight" by IFC's definition, as `fraction`; a list gives none); `Pset_ConcreteElementGeneral`'s
 `ReinforcementVolumeRatio` (an `IfcMassDensityMeasure`, kg/m³) as a constituent of the element's concrete by
-`massPerVolume`; `IfcReinforcingBar`, `IfcReinforcingMesh`, `IfcTendon` and `IfcTendonAnchor` as components of kind
+`massPerVolume` with the `role` `reinforcement`; `IfcReinforcingBar`, `IfcReinforcingMesh`, `IfcTendon` and `IfcTendonAnchor` as components of kind
 `reinforcement`, `of` the element that aggregates them; the `Qto_…BaseQuantities` as `quantities`; the type an element is typed by (`IfcRelDefinesByType`, an
 `IfcColumnType`) as its `sourceType`, with the type's GlobalId and name; an
 `IfcTransportElement` of type `ELEVATOR` or `ESCALATOR` as a lift or an escalator, and an `IfcTank` as a tank.

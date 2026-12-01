@@ -681,6 +681,9 @@ fn the_inventory_of_0_4_is_checked() {
         // A share of no stated basis, or none stated; a material that is only its constituents; a reinforcement of a
         // component.
         constituent(json!({"material": {"name": "Holz"}, "fraction": 0.15})),
+        constituent(json!({"material": {"name": "B500B"}, "massPerVolume": 120, "role": "reinforcement"})),
+        constituent(json!({"material": {"name": "Fasern"}, "role": "de:fasern"})),
+        installed(json!({"role": "reinforcement", "covers": {"items": [ID]}})),
         constituent(json!({"material": {"name": "Betonstahl"}})),
         component(json!({"material": {"constituentsOnly": true, "constituents": [
             {"material": {"name": "Beton C30/37"}}, {"material": {"name": "Betonstahl B500B"}}]}})),
@@ -766,6 +769,10 @@ fn the_inventory_of_0_4_is_checked() {
         constituent(json!({"material": {"name": "Betonstahl"}, "fraction": 0})),
         // A material only of its constituents has them, and says so by a boolean.
         component(json!({"material": {"name": "Stahlbeton", "constituentsOnly": true}})),
+        component(json!({"material": {"constituentsOnly": true, "constituents": []}})),
+        component(json!({"material": {"constituentsOnly": true, "constituents": [{"material": {"name": "Beton"}}]}})),
+        constituent(json!({"material": {"name": "B500B"}, "role": 1})),
+        installed(json!({"role": 1})),
         component(json!({"material": {"constituentsOnly": "yes", "constituents": []}})),
         constituent(json!({"massPerVolume": 160})),
         constituent(json!({"material": {"name": "Betonstahl"}, "massFraction": 1.2})),

@@ -184,8 +184,9 @@ So every program that works on a project can add to it, whatever it reads of it.
   - **Amounts as installed** (`installed` on the building): an amount of one material, what it covers (items, kinds
     of component) and its evidence, as delivery notes give it. For each item and material, a calculation takes the
     amount from exactly one source, the first that applies: delivered, then the item's geometry, then a quantity its
-    source states, then what its method assumes; for a constituent, delivered, then reinforcement modelled as
-    components of the item of the same material, then the stated ratio times the item's own volume, then assumed. An entry covers its material in every item it covers, whether or not the item states
+    source states, then what its method assumes; for a constituent, delivered, then, for reinforcement (a constituent
+    of the `role` `reinforcement`), the item's components of kind `reinforcement` whatever their names, then the
+    stated ratio times the item's own volume, then assumed; an item with modelled reinforcement assumes none. An entry covers its material in every item it covers, whether or not the item states
     it; its total is counted once, and a split per item is the method's, listed with its results. An item made of
     elements is counted by its elements. Two deliveries of one material covering one item are an error. So no amount
     is taken from two sources; where solids overlap, [SOLIDS.md](SOLIDS.md) "Limits" applies.

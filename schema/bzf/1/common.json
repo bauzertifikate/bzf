@@ -114,7 +114,7 @@
           "items": { "$ref": "#/$defs/constituent" }
         },
         "constituentsOnly": {
-          "description": "Draft until spec 1.0. The material is its `constituents` and nothing beside them: a source stated several materials for an item and none of them as the material the others are mixed into (an IFC material list, a material constituent set, a profile set of several materials). Every material the source named is a constituent, with the share it states, and the material's own `name` names the whole, not one more material: a reader that works out masses or environmental figures takes the constituents and nothing for the material's own name, so that nothing is counted twice. Its own values (`lambda`, `density`) are still the whole's, as a U-value takes them. Given with `constituents` only; left out, false. Since 0.4.",
+          "description": "Draft until spec 1.0. The material is its `constituents` and nothing beside them: a source stated several materials for an item and none of them as the material the others are mixed into (an IFC material list, a material constituent set, a profile set of several materials). Every material the source named is a constituent, with the share it states, and the material's own `name` is no further material of the item: a reader that works out masses or environmental figures takes the constituents and nothing for the material's own name, so that nothing is counted twice. For a component the name names the whole. For a layer of a construction, the material's own name and values (`lambda`, `density`) may be those a reader carried for the layer's U-value before it knew the constituents (the largest share's, the first listed), so that a U-value does not move; the constituents say what the layer is made of, and `source.texts` names the set as the source names it. Given with at least two `constituents`; left out, false. Since 0.4.",
           "type": "boolean",
           "default": false
         },
@@ -124,15 +124,21 @@
         }
       },
       "dependentRequired": { "constituentsOnly": ["constituents"] },
+      "if": { "properties": { "constituentsOnly": { "const": true } }, "required": ["constituentsOnly"] },
+      "then": { "properties": { "constituents": { "minItems": 2 } } },
       "additionalProperties": true
     },
     "constituent": {
-      "description": "Draft until spec 1.0. A constituent of a material (`material.constituents`): the material it is and how much of the whole it is, as at most one of `massPerVolume` (kg in each m³ of the whole: 160 kg/m³ of reinforcing steel in reinforced concrete), `massFraction` (its share of the whole's mass, as a fraction) and, since this draft, `fraction` (its share of the whole as its source states it, where the source does not say whether of the mass or of the volume). A constituent with none of them is one its source names without saying how much of the whole it is: a reader takes no amount of it from the building, and a method that needs one assumes it and lists it, as it does a ratio nobody stated (building.json `installed`). The shares of a material's constituents add up to at most 1 for each kind of share, a mass per volume counting as its share of the whole's `density` where that is given. A share is never computed by a writer from an assumption (a density nobody stated, a basis it guesses): it is stored as its source states it. Since 0.4.",
+      "description": "Draft until spec 1.0. A constituent of a material (`material.constituents`): the material it is and how much of the whole it is, as at most one of `massPerVolume` (kg in each m³ of the whole: 160 kg/m³ of reinforcing steel in reinforced concrete), `massFraction` (its share of the whole's mass, as a fraction) and `fraction` (its share of the whole as its source states it, where the source does not say whether of the mass or of the volume). A constituent with none of them is one its source names without saying how much of the whole it is: a reader takes no amount of it from the building, and a method that needs one assumes it and lists it, as it does a ratio nobody stated (building.json `installed`). The shares of a material's constituents add up to at most 1 for each kind of share, a mass per volume counting as its share of the whole's `density` where that is given. A share is never computed by a writer from an assumption (a density nobody stated, a basis it guesses): it is stored as its source states it. Since 0.4.",
       "type": "object",
       "properties": {
         "material": { "$ref": "#/$defs/material" },
         "massPerVolume": { "description": "Its mass in each m³ of the whole, kg/m³.", "type": "number", "exclusiveMinimum": 0 },
         "massFraction": { "description": "Its share of the whole's mass, as a fraction.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "role": {
+          "description": "Draft until spec 1.0. What the constituent is in the whole, where its source says so (`constituentRole`): `reinforcement` for reinforcing or prestressing steel, as a structural calculation's ratio states it. Reinforcement modelled as components of the item (building.json `component`, kind `reinforcement`) replaces every constituent of this role, whatever the names; an `installed` entry of this role covers it. Left out, the constituent has no role a calculation knows. Since 0.4.",
+          "$ref": "#/$defs/constituentRole"
+        },
         "fraction": {
           "description": "Its share of the whole as its source states it, as a fraction, where the source does not say whether it is a share of the mass or of the volume: an IFC material constituent's `Fraction` (\"of the total amount (volume or weight)\"). A method that takes it as one of them assumes so and lists it. Since 0.4.",
           "type": "number",
@@ -148,6 +154,10 @@
         { "not": { "anyOf": [{ "required": ["massPerVolume"] }, { "required": ["massFraction"] }, { "required": ["fraction"] }] } }
       ],
       "additionalProperties": true
+    },
+    "constituentRole": {
+      "description": "Draft until spec 1.0. What a constituent is in the material that holds it, an open set: `reinforcement` (reinforcing or prestressing steel laid into it), or a newer role. Since 0.4.",
+      "anyOf": [{ "enum": ["reinforcement"] }, { "$ref": "#/$defs/newerValue" }]
     },
     "layer": {
       "description": "A layer of a construction: a material and its thickness; or, since 0.4, a layer of several materials side by side (`parts`) or an air layer (`air`).",
