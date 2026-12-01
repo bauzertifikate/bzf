@@ -115,7 +115,7 @@ impl Schemas {
     }
 }
 
-/// `value` with every `{"$conflict": {"values": [a, …]}}` replaced by `a`.
+/// `value` with every `{"$conflict": {"values": [a, …]}}` replaced by `a`; a member settled by `null` left out.
 fn settled(value: Value) -> Value {
     match value {
         Value::Object(mut map) => {
@@ -123,7 +123,10 @@ fn settled(value: Value) -> Value {
                 let first = conflict.get("values").and_then(Value::as_array).and_then(|v| v.first().cloned());
                 return settled(first.unwrap_or(Value::Null));
             }
-            Value::Object(map.into_iter().map(|(k, v)| (k, settled(v))).collect())
+            let removed = |v: &Value| {
+                v.get("$conflict").and_then(|c| c["values"].as_array()).and_then(|a| a.first()) == Some(&Value::Null)
+            };
+            Value::Object(map.into_iter().filter(|(_, v)| !removed(v)).map(|(k, v)| (k, settled(v))).collect())
         }
         Value::Array(items) => Value::Array(items.into_iter().map(settled).collect()),
         other => other,
@@ -919,14 +922,62 @@ fn stages_variants_and_the_way_back_are_checked() {
     }
 }
 
+/// A plan import's outcome (0.4): valid with every state and event, a newer one kept; invalid where an item is no id,
+/// a state no text, a field no JSON Pointer, an orphan without keys, or an item to add back without its list.
+#[test]
+fn the_outcome_of_0_4_is_checked() {
+    let s = Schemas::new();
+    let import = |outcome: Value| json!({"schema": "1.1", "planState": ID, "reader": "r 1", "kernel": "1", "buildings": [], "outcome": outcome});
+    let valid = [
+        json!({}),
+        json!({"keysCompared": false, "items": [{"item": ID, "state": "live", "event": "matchedByPlace", "formerKeys": ["a"]}]}),
+        json!({"items": [
+            {"item": ID, "state": "conflict", "event": "changed", "fields": ["/uValue", "/classifications/0/value"], "keys": ["k"]},
+            {"item": ID, "state": "live", "event": "split", "from": [ID]},
+            {"item": ID, "state": "live", "event": "new", "candidates": [ID, ID]},
+            {"item": ID, "state": "excluded", "event": "changed", "fields": [""]},
+            {"item": ID, "state": "gone", "event": "dropped"},
+            {"item": ID, "state": "live", "event": "returned"},
+            {"item": ID, "state": "live", "event": "merged", "from": [ID, ID]},
+            {"item": ID, "state": "live", "event": "settled"},
+            {"item": ID, "state": "de:pending", "event": "reviewed"}
+        ]}),
+        json!({"items": [{"item": ID, "state": "orphaned", "event": "dropped", "keys": ["k"]}],
+            "orphaned": [{"item": ID, "keys": ["k"], "additions": {"material": {"constituents": []}}, "base": {},
+                "items": [{"into": ID, "list": "openings", "item": {"id": ID}}], "appliedTo": ID}]}),
+    ];
+    for outcome in valid {
+        let doc = import(outcome);
+        assert!(s.errors("plan-import", &doc).is_empty(), "{doc}: {:?}", s.errors("plan-import", &doc));
+    }
+    let invalid = [
+        json!({"items": [{"item": "Stütze S3", "state": "live"}]}),
+        json!({"items": [{"item": ID}]}),
+        json!({"items": [{"item": ID, "state": 3}]}),
+        json!({"items": [{"item": ID, "state": "live", "fields": ["uValue"]}]}),
+        json!({"items": [{"item": ID, "state": "live", "from": ["S2"]}]}),
+        json!({"keysCompared": "no"}),
+        json!({"orphaned": [{"item": ID}]}),
+        json!({"orphaned": [{"item": ID, "keys": []}]}),
+        json!({"orphaned": [{"item": ID, "keys": ["k"], "additions": []}]}),
+        json!({"orphaned": [{"item": ID, "keys": ["k"], "items": [{"into": ID, "item": {}}]}]}),
+        json!({"orphaned": [{"item": ID, "keys": ["k"], "discarded": "yes"}]}),
+        json!([]),
+    ];
+    for outcome in invalid {
+        let doc = import(outcome);
+        assert!(!s.errors("plan-import", &doc).is_empty(), "{doc} passed");
+    }
+}
+
 /// A reader of edition 0.3.0 still reads what 0.4 writes: every document of the examples that the additions touch is
 /// valid against the schemas as 0.3.0 released them (`tests/edition-0.3.0/`, copied unchanged from the tag `v0.3.0`),
 /// the `app` change as the newer kind of change that 0.3.0 keeps without knowing it, and the new fields as fields it
-/// keeps.
+/// keeps. A document holding a conflict is read as 0.3.0 already said: settled by its first value.
 #[test]
 fn a_reader_of_0_3_reads_what_0_4_writes() {
     let old = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/edition-0.3.0");
-    let names = ["common", "building", "roadmap", "costs", "consumption", "plan-state", "result"];
+    let names = ["common", "building", "roadmap", "costs", "consumption", "plan-state", "plan-import", "result"];
     let mut registry = Registry::new();
     for name in names {
         registry = registry.add(format!("{BASE}{name}.json"), read(&old.join(format!("{name}.json")))).unwrap();
@@ -949,10 +1000,11 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         ("building", "anbau-mit-gaube/Daten/buildings/019a5e02-0000-7000-8000-000000000002.json"),
         ("building", "buero-am-kanal/Daten/buildings/019a5e03-0000-7000-8000-000000000002.json"),
         ("plan-state", "buero-am-kanal/Daten/plans/019a5e03-0000-7000-8000-000000000011.json"),
+        ("plan-import", "buero-am-kanal/Daten/imports/019a5e03-0000-7000-8000-000000000086.json"),
         ("result", "buero-am-kanal/Ergebnisse/Ökobilanz/Entwurf Index b/ergebnis.json"),
     ];
     for (name, path) in documents {
-        let doc = read(&examples.join(path));
+        let doc = settled(read(&examples.join(path)));
         let errors: Vec<String> =
             validator(name).iter_errors(&doc).map(|e| format!("{}: {e}", e.instance_path())).collect();
         assert!(errors.is_empty(), "{path} under 0.3.0: {errors:?}");
@@ -984,6 +1036,8 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         "\"usageCategory\"",
         "\"offSiteGeneration\"",
         "\"solid\"",
+        "\"outcome\"",
+        "\"$conflict\"",
     ] {
         assert!(text.contains(field), "no {field} in the examples");
     }

@@ -53,7 +53,8 @@ pub fn schema_of(path: &str) -> Option<&'static str> {
     }
 }
 
-/// `value` with every `{"$conflict": {"values": [a, …]}}` replaced by `a`: a document as the apps read it.
+/// `value` with every `{"$conflict": {"values": [a, …]}}` replaced by `a`: a document as the apps read it. A member
+/// whose conflict settles by `null` (a value one side removed) is left out.
 pub fn settled(value: Value) -> Value {
     match value {
         Value::Object(mut map) => {
@@ -61,7 +62,10 @@ pub fn settled(value: Value) -> Value {
                 let first = conflict.get("values").and_then(Value::as_array).and_then(|v| v.first().cloned());
                 return settled(first.unwrap_or(Value::Null));
             }
-            Value::Object(map.into_iter().map(|(k, v)| (k, settled(v))).collect())
+            let removed = |v: &Value| {
+                v.get("$conflict").and_then(|c| c["values"].as_array()).and_then(|a| a.first()) == Some(&Value::Null)
+            };
+            Value::Object(map.into_iter().filter(|(_, v)| !removed(v)).map(|(k, v)| (k, settled(v))).collect())
         }
         Value::Array(items) => Value::Array(items.into_iter().map(settled).collect()),
         other => other,

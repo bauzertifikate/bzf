@@ -9,6 +9,7 @@ pub mod archive;
 pub mod canonical;
 pub mod facts;
 pub mod inventory;
+pub mod outcome;
 pub mod project;
 pub mod schemas;
 pub mod signature;

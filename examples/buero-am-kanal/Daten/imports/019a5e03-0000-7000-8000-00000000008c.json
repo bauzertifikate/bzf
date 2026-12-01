@@ -1,0 +1,2915 @@
+{
+  "schema": "1.1",
+  "planState": "019a5e03-0000-7000-8000-000000000010",
+  "reader": "Beispielleser 0.1.0",
+  "kernel": "0.1.0",
+  "buildings": [
+    {
+      "schema": "1.2",
+      "id": "019a5e03-0000-7000-8000-000000000002",
+      "label": "Büro am Kanal",
+      "address": {
+        "street": "Am Kanal",
+        "number": "7",
+        "postcode": "88214",
+        "city": "Musterstadt",
+        "country": "DE"
+      },
+      "year": 2027,
+      "use": "nonResidential",
+      "category": "office",
+      "parts": [
+        {
+          "id": "019a5e03-0000-7000-8000-000000000003",
+          "storeys": [
+            {
+              "id": "019a5e03-0000-7000-8000-000000000004",
+              "label": "EG",
+              "level": 0,
+              "height": 3500,
+              "walls": [
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000000a",
+                  "label": "Süd",
+                  "line": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      20000,
+                      0
+                    ]
+                  ],
+                  "construction": "019a5e03-0000-7000-8000-000000000005",
+                  "exterior": true,
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "0dQw7$Ue1A2Bb3Cc4Dd5Ee",
+                      "0dQw7$Ue1A2Bb3Cc4Dd5Ef"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000000b",
+                  "label": "Ost",
+                  "line": [
+                    [
+                      20000,
+                      0
+                    ],
+                    [
+                      20000,
+                      12000
+                    ]
+                  ],
+                  "construction": "019a5e03-0000-7000-8000-000000000005",
+                  "exterior": true,
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "2Hk9LmN0pQ1rS2tU3vW4xY"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000000c",
+                  "label": "Nord",
+                  "line": [
+                    [
+                      20000,
+                      12000
+                    ],
+                    [
+                      0,
+                      12000
+                    ]
+                  ],
+                  "construction": "019a5e03-0000-7000-8000-000000000005",
+                  "exterior": true,
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "3Jn8KoP1qR2sT3uV4wX5yZ"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000000d",
+                  "label": "West",
+                  "line": [
+                    [
+                      0,
+                      12000
+                    ],
+                    [
+                      0,
+                      0
+                    ]
+                  ],
+                  "construction": "019a5e03-0000-7000-8000-000000000005",
+                  "exterior": true,
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Gm7JnO0pQ1rS2tU3vW4xA"
+                    ]
+                  }
+                }
+              ],
+              "slabs": [
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000014",
+                  "label": "Bodenplatte",
+                  "outline": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      20000,
+                      0
+                    ],
+                    [
+                      20000,
+                      12000
+                    ],
+                    [
+                      0,
+                      12000
+                    ]
+                  ],
+                  "top": 0,
+                  "construction": "019a5e03-0000-7000-8000-000000000007",
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "2Ab3Cd4Ef5Gh6Ij7Kl8Mn9"
+                    ]
+                  },
+                  "solid": "019a5e03-0000-7000-8000-000000000014"
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000015",
+                  "label": "Dachdecke",
+                  "outline": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      20000,
+                      0
+                    ],
+                    [
+                      20000,
+                      12000
+                    ],
+                    [
+                      0,
+                      12000
+                    ]
+                  ],
+                  "top": 3500,
+                  "construction": "019a5e03-0000-7000-8000-000000000006",
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "3Op4Qr5St6Uv7Wx8Yz9Ab0"
+                    ]
+                  },
+                  "holes": [
+                    [
+                      [
+                        14500,
+                        800
+                      ],
+                      [
+                        14500,
+                        3200
+                      ],
+                      [
+                        19500,
+                        3200
+                      ],
+                      [
+                        19500,
+                        800
+                      ]
+                    ]
+                  ]
+                }
+              ],
+              "openings": [
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000016",
+                  "label": "Fenster Süd 1",
+                  "host": "019a5e03-0000-7000-8000-00000000000a",
+                  "offset": 2000,
+                  "sill": 900,
+                  "width": 2400,
+                  "height": 1500,
+                  "kind": "window",
+                  "uValue": 1.3,
+                  "gValue": 0.5,
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "0Zy9Xw8Vu7Ts6Rq5Po4Nm3"
+                    ]
+                  }
+                }
+              ],
+              "components": [
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000070",
+                  "label": "Stütze S1",
+                  "kind": "column",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        300,
+                        0
+                      ],
+                      [
+                        300,
+                        300
+                      ],
+                      [
+                        0,
+                        300
+                      ]
+                    ],
+                    "at": [
+                      9850,
+                      2850,
+                      0
+                    ],
+                    "length": 3000
+                  },
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "343"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Sa1Bb2Cc3Dd4Ee5Ff6Gg7"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000071",
+                  "label": "Stütze S2",
+                  "kind": "column",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        300,
+                        0
+                      ],
+                      [
+                        300,
+                        300
+                      ],
+                      [
+                        0,
+                        300
+                      ]
+                    ],
+                    "at": [
+                      9850,
+                      8850,
+                      0
+                    ],
+                    "length": 3000
+                  },
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "343"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Sa1Bb2Cc3Dd4Ee5Ff6Gg8"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000008d",
+                  "label": "Stütze S3",
+                  "kind": "column",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        300,
+                        0
+                      ],
+                      [
+                        300,
+                        300
+                      ],
+                      [
+                        0,
+                        300
+                      ]
+                    ],
+                    "at": [
+                      14850,
+                      8850,
+                      0
+                    ],
+                    "length": 3000
+                  },
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "343"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Sa1Bb2Cc3Dd4Ee5Ff6Gg9"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000072",
+                  "label": "Einzelfundament F1",
+                  "kind": "footing",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        1200,
+                        0
+                      ],
+                      [
+                        1200,
+                        1200
+                      ],
+                      [
+                        0,
+                        1200
+                      ]
+                    ],
+                    "at": [
+                      9400,
+                      2400,
+                      -940
+                    ],
+                    "length": 500
+                  },
+                  "material": {
+                    "name": "Stahlbeton C25/30",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "322"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "2Fd1Bb2Cc3Dd4Ee5Ff6Gg7"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000073",
+                  "label": "Einzelfundament F2",
+                  "kind": "footing",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        1200,
+                        0
+                      ],
+                      [
+                        1200,
+                        1200
+                      ],
+                      [
+                        0,
+                        1200
+                      ]
+                    ],
+                    "at": [
+                      9400,
+                      8400,
+                      -940
+                    ],
+                    "length": 500
+                  },
+                  "material": {
+                    "name": "Stahlbeton C25/30",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "322"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "2Fd1Bb2Cc3Dd4Ee5Ff6Gg8"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000074",
+                  "label": "Treppe zum Dachpavillon",
+                  "kind": "stair",
+                  "solid": "019a5e03-0000-7000-8000-000000000074",
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "quantities": [
+                    {
+                      "quantity": "netVolume",
+                      "value": 2.32,
+                      "unit": "m3"
+                    }
+                  ],
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "351"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "3Tr1Bb2Cc3Dd4Ee5Ff6Gg7"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000075",
+                  "label": "Abhangdecke Büros Nord",
+                  "kind": "covering",
+                  "of": "019a5e03-0000-7000-8000-000000000015",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        410,
+                        6125
+                      ],
+                      [
+                        19590,
+                        6125
+                      ],
+                      [
+                        19590,
+                        11590
+                      ],
+                      [
+                        410,
+                        11590
+                      ]
+                    ],
+                    "at": [
+                      0,
+                      0,
+                      2700
+                    ],
+                    "length": 15
+                  },
+                  "construction": "019a5e03-0000-7000-8000-000000000080",
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "353"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "0Ak1Bb2Cc3Dd4Ee5Ff6Gg7"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-000000000018",
+              "label": "Dachpavillon",
+              "level": 3500,
+              "height": 3000,
+              "walls": [
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000019",
+                  "label": "Pfosten-Riegel-Fassade Süd",
+                  "line": [
+                    [
+                      12000,
+                      0
+                    ],
+                    [
+                      20000,
+                      0
+                    ]
+                  ],
+                  "construction": "019a5e03-0000-7000-8000-00000000007c",
+                  "exterior": true,
+                  "facade": "curtainWall",
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "2Cw1Bb2Cc3Dd4Ee5Ff6Gg7"
+                    ]
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "337"
+                    }
+                  ]
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000001a",
+                  "label": "Pavillon Ost",
+                  "line": [
+                    [
+                      20000,
+                      0
+                    ],
+                    [
+                      20000,
+                      5000
+                    ]
+                  ],
+                  "construction": "019a5e03-0000-7000-8000-000000000005",
+                  "exterior": true,
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "3Pw1Bb2Cc3Dd4Ee5Ff6Gg1"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000001b",
+                  "label": "Pavillon Nord",
+                  "line": [
+                    [
+                      20000,
+                      5000
+                    ],
+                    [
+                      12000,
+                      5000
+                    ]
+                  ],
+                  "construction": "019a5e03-0000-7000-8000-000000000005",
+                  "exterior": true,
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "3Pw1Bb2Cc3Dd4Ee5Ff6Gg2"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000001c",
+                  "label": "Pavillon West",
+                  "line": [
+                    [
+                      12000,
+                      5000
+                    ],
+                    [
+                      12000,
+                      0
+                    ]
+                  ],
+                  "construction": "019a5e03-0000-7000-8000-000000000005",
+                  "exterior": true,
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "3Pw1Bb2Cc3Dd4Ee5Ff6Gg3"
+                    ]
+                  }
+                }
+              ],
+              "slabs": [
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000020",
+                  "label": "Dach Pavillon",
+                  "outline": [
+                    [
+                      12000,
+                      0
+                    ],
+                    [
+                      20000,
+                      0
+                    ],
+                    [
+                      20000,
+                      5000
+                    ],
+                    [
+                      12000,
+                      5000
+                    ]
+                  ],
+                  "top": 6500,
+                  "construction": "019a5e03-0000-7000-8000-000000000006",
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "3Pd1Bb2Cc3Dd4Ee5Ff6Gg7"
+                    ]
+                  }
+                }
+              ],
+              "openings": [
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000001d",
+                  "label": "Feld 1–2",
+                  "host": "019a5e03-0000-7000-8000-000000000019",
+                  "offset": 25,
+                  "sill": 575,
+                  "width": 5300,
+                  "height": 2390,
+                  "kind": "window",
+                  "uValue": 1.3,
+                  "gValue": 0.35,
+                  "glazing": "triple",
+                  "frame": "aluminium",
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "2Pn1Bb2Cc3Dd4Ee5Ff6Gg1",
+                      "2Pn1Bb2Cc3Dd4Ee5Ff6Gg2"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000001f",
+                  "label": "Feld 3",
+                  "host": "019a5e03-0000-7000-8000-000000000019",
+                  "offset": 5325,
+                  "sill": 575,
+                  "width": 2650,
+                  "height": 2390,
+                  "kind": "window",
+                  "uValue": 1.3,
+                  "gValue": 0.35,
+                  "glazing": "triple",
+                  "frame": "aluminium",
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "2Pn1Bb2Cc3Dd4Ee5Ff6Gg3"
+                    ]
+                  }
+                }
+              ],
+              "components": [
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000076",
+                  "label": "Pfosten 1",
+                  "kind": "member",
+                  "of": "019a5e03-0000-7000-8000-000000000019",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        50,
+                        0
+                      ],
+                      [
+                        50,
+                        150
+                      ],
+                      [
+                        0,
+                        150
+                      ]
+                    ],
+                    "holes": [
+                      [
+                        [
+                          3,
+                          3
+                        ],
+                        [
+                          3,
+                          147
+                        ],
+                        [
+                          47,
+                          147
+                        ],
+                        [
+                          47,
+                          3
+                        ]
+                      ]
+                    ],
+                    "at": [
+                      12000,
+                      0,
+                      3500
+                    ],
+                    "length": 3000
+                  },
+                  "material": {
+                    "name": "Aluminium EN AW-6060",
+                    "lambda": 160,
+                    "density": 2700
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "337"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Pf1Bb2Cc3Dd4Ee5Ff6Gg1"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000077",
+                  "label": "Pfosten 2",
+                  "kind": "member",
+                  "of": "019a5e03-0000-7000-8000-000000000019",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        50,
+                        0
+                      ],
+                      [
+                        50,
+                        150
+                      ],
+                      [
+                        0,
+                        150
+                      ]
+                    ],
+                    "holes": [
+                      [
+                        [
+                          3,
+                          3
+                        ],
+                        [
+                          3,
+                          147
+                        ],
+                        [
+                          47,
+                          147
+                        ],
+                        [
+                          47,
+                          3
+                        ]
+                      ]
+                    ],
+                    "at": [
+                      14650,
+                      0,
+                      3500
+                    ],
+                    "length": 3000
+                  },
+                  "material": {
+                    "name": "Aluminium EN AW-6060",
+                    "lambda": 160,
+                    "density": 2700
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "337"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Pf1Bb2Cc3Dd4Ee5Ff6Gg2"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000078",
+                  "label": "Pfosten 3",
+                  "kind": "member",
+                  "of": "019a5e03-0000-7000-8000-000000000019",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        50,
+                        0
+                      ],
+                      [
+                        50,
+                        150
+                      ],
+                      [
+                        0,
+                        150
+                      ]
+                    ],
+                    "holes": [
+                      [
+                        [
+                          3,
+                          3
+                        ],
+                        [
+                          3,
+                          147
+                        ],
+                        [
+                          47,
+                          147
+                        ],
+                        [
+                          47,
+                          3
+                        ]
+                      ]
+                    ],
+                    "at": [
+                      17300,
+                      0,
+                      3500
+                    ],
+                    "length": 3000
+                  },
+                  "material": {
+                    "name": "Aluminium EN AW-6060",
+                    "lambda": 160,
+                    "density": 2700
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "337"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Pf1Bb2Cc3Dd4Ee5Ff6Gg3"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-000000000079",
+                  "label": "Pfosten 4",
+                  "kind": "member",
+                  "of": "019a5e03-0000-7000-8000-000000000019",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        50,
+                        0
+                      ],
+                      [
+                        50,
+                        150
+                      ],
+                      [
+                        0,
+                        150
+                      ]
+                    ],
+                    "holes": [
+                      [
+                        [
+                          3,
+                          3
+                        ],
+                        [
+                          3,
+                          147
+                        ],
+                        [
+                          47,
+                          147
+                        ],
+                        [
+                          47,
+                          3
+                        ]
+                      ]
+                    ],
+                    "at": [
+                      19950,
+                      0,
+                      3500
+                    ],
+                    "length": 3000
+                  },
+                  "material": {
+                    "name": "Aluminium EN AW-6060",
+                    "lambda": 160,
+                    "density": 2700
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "337"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Pf1Bb2Cc3Dd4Ee5Ff6Gg4"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000007a",
+                  "label": "Riegel unten",
+                  "kind": "member",
+                  "of": "019a5e03-0000-7000-8000-000000000019",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        150,
+                        0
+                      ],
+                      [
+                        150,
+                        50
+                      ],
+                      [
+                        0,
+                        50
+                      ]
+                    ],
+                    "holes": [
+                      [
+                        [
+                          3,
+                          3
+                        ],
+                        [
+                          3,
+                          47
+                        ],
+                        [
+                          147,
+                          47
+                        ],
+                        [
+                          147,
+                          3
+                        ]
+                      ]
+                    ],
+                    "at": [
+                      12050,
+                      0,
+                      4050
+                    ],
+                    "direction": [
+                      1,
+                      0,
+                      0
+                    ],
+                    "length": 7900
+                  },
+                  "material": {
+                    "name": "Aluminium EN AW-6060",
+                    "lambda": 160,
+                    "density": 2700
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "337"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Rg1Bb2Cc3Dd4Ee5Ff6Gg1"
+                    ]
+                  }
+                },
+                {
+                  "id": "019a5e03-0000-7000-8000-00000000007b",
+                  "label": "Riegel oben",
+                  "kind": "member",
+                  "of": "019a5e03-0000-7000-8000-000000000019",
+                  "body": {
+                    "kind": "extrusion",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        150,
+                        0
+                      ],
+                      [
+                        150,
+                        50
+                      ],
+                      [
+                        0,
+                        50
+                      ]
+                    ],
+                    "holes": [
+                      [
+                        [
+                          3,
+                          3
+                        ],
+                        [
+                          3,
+                          47
+                        ],
+                        [
+                          147,
+                          47
+                        ],
+                        [
+                          147,
+                          3
+                        ]
+                      ]
+                    ],
+                    "at": [
+                      12050,
+                      0,
+                      6440
+                    ],
+                    "direction": [
+                      1,
+                      0,
+                      0
+                    ],
+                    "length": 7900
+                  },
+                  "material": {
+                    "name": "Aluminium EN AW-6060",
+                    "lambda": 160,
+                    "density": 2700
+                  },
+                  "classifications": [
+                    {
+                      "scheme": "de:din276:2018-12",
+                      "value": "337"
+                    }
+                  ],
+                  "phase": "new",
+                  "source": {
+                    "kind": "ifc",
+                    "planState": "019a5e03-0000-7000-8000-000000000010",
+                    "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                    "ids": [
+                      "1Rg1Bb2Cc3Dd4Ee5Ff6Gg2"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "constructions": [
+        {
+          "id": "019a5e03-0000-7000-8000-000000000005",
+          "name": "AW STB 25 + WDVS 16",
+          "layers": [
+            {
+              "id": "019a5e03-0000-7000-8000-000000000060",
+              "material": {
+                "name": "EPS 035",
+                "lambda": 0.035,
+                "density": 20
+              },
+              "thickness": 0.16
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-000000000061",
+              "material": {
+                "name": "Stahlbeton C30/37",
+                "lambda": 2.3,
+                "density": 2400
+              },
+              "thickness": 0.25
+            }
+          ],
+          "source": {
+            "kind": "ifc",
+            "planState": "019a5e03-0000-7000-8000-000000000010",
+            "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+            "ids": [
+              "1Tp0AwStb25Wdvs16Aa0Bb"
+            ],
+            "texts": [
+              "Basiswand:AW STB 25 + WDVS 16"
+            ]
+          }
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-000000000006",
+          "name": "Decke STB 25",
+          "layers": [
+            {
+              "id": "019a5e03-0000-7000-8000-000000000062",
+              "material": {
+                "name": "Bitumenbahn",
+                "lambda": 0.17,
+                "density": 1100
+              },
+              "thickness": 0.01
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-000000000063",
+              "material": {
+                "name": "EPS 035",
+                "lambda": 0.035,
+                "density": 20
+              },
+              "thickness": 0.24
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-000000000064",
+              "material": {
+                "name": "Stahlbeton C30/37",
+                "lambda": 2.3,
+                "density": 2400
+              },
+              "thickness": 0.25
+            }
+          ],
+          "source": {
+            "kind": "ifc",
+            "planState": "019a5e03-0000-7000-8000-000000000010",
+            "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+            "ids": [
+              "1Tp0DeStb25Aa0Bb1Cc2Dd"
+            ],
+            "texts": [
+              "Geschossdecke:Decke STB 25"
+            ]
+          }
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-000000000007",
+          "name": "Bodenplatte STB 30",
+          "layers": [
+            {
+              "id": "019a5e03-0000-7000-8000-000000000065",
+              "material": {
+                "name": "Stahlbeton C30/37",
+                "lambda": 2.3,
+                "density": 2400
+              },
+              "thickness": 0.3
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-000000000066",
+              "material": {
+                "name": "XPS 035",
+                "lambda": 0.035,
+                "density": 30
+              },
+              "thickness": 0.14
+            }
+          ]
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-00000000007c",
+          "name": "Paneel Pfosten-Riegel 154",
+          "layers": [
+            {
+              "id": "019a5e03-0000-7000-8000-00000000007d",
+              "material": {
+                "name": "Aluminiumblech",
+                "lambda": 160,
+                "density": 2700
+              },
+              "thickness": 0.002
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-00000000007e",
+              "material": {
+                "name": "Mineralwolle 040",
+                "lambda": 0.04,
+                "density": 30
+              },
+              "thickness": 0.15
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-00000000007f",
+              "material": {
+                "name": "Aluminiumblech",
+                "lambda": 160,
+                "density": 2700
+              },
+              "thickness": 0.002
+            }
+          ],
+          "source": {
+            "kind": "ifc",
+            "planState": "019a5e03-0000-7000-8000-000000000010",
+            "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+            "ids": [
+              "1Tp0CwPaneel154Aa0Bb1C"
+            ],
+            "texts": [
+              "Paneel:Paneel Pfosten-Riegel 154"
+            ]
+          }
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-000000000080",
+          "name": "Akustikdecke 15",
+          "layers": [
+            {
+              "id": "019a5e03-0000-7000-8000-000000000081",
+              "material": {
+                "name": "MF-Akustik 15 mm",
+                "lambda": 0.06,
+                "density": 300,
+                "source": {
+                  "kind": "ifc",
+                  "planState": "019a5e03-0000-7000-8000-000000000010",
+                  "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+                  "texts": [
+                    "MF-Akustik 15 mm"
+                  ]
+                }
+              },
+              "thickness": 0.015
+            }
+          ],
+          "source": {
+            "kind": "ifc",
+            "planState": "019a5e03-0000-7000-8000-000000000010",
+            "file": "e8ce3057ee9c07fc0425f4433300f455ae32b6d75bc41794459afbe211dc7e65",
+            "ids": [
+              "1Tp0AkDecke15Aa0Bb1Cc2"
+            ],
+            "texts": [
+              "Deckenbekleidung:Akustikdecke 15"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "solids": {
+    "019a5e03-0000-7000-8000-000000000014": {
+      "faces": [
+        [
+          [
+            [
+              0,
+              0,
+              -0.44
+            ],
+            [
+              0,
+              12,
+              -0.44
+            ],
+            [
+              20,
+              12,
+              -0.44
+            ],
+            [
+              20,
+              0,
+              -0.44
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0
+            ],
+            [
+              20,
+              12,
+              0
+            ],
+            [
+              0,
+              12,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              -0.44
+            ],
+            [
+              20,
+              0,
+              -0.44
+            ],
+            [
+              20,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              20,
+              0,
+              -0.44
+            ],
+            [
+              20,
+              12,
+              -0.44
+            ],
+            [
+              20,
+              12,
+              0
+            ],
+            [
+              20,
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              20,
+              12,
+              -0.44
+            ],
+            [
+              0,
+              12,
+              -0.44
+            ],
+            [
+              0,
+              12,
+              0
+            ],
+            [
+              20,
+              12,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              12,
+              -0.44
+            ],
+            [
+              0,
+              0,
+              -0.44
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0
+            ]
+          ]
+        ]
+      ]
+    },
+    "019a5e03-0000-7000-8000-000000000074": {
+      "faces": [
+        [
+          [
+            [
+              15.05,
+              0.8,
+              0.0
+            ],
+            [
+              19.1,
+              0.8,
+              3.15
+            ],
+            [
+              19.1,
+              0.8,
+              3.5
+            ],
+            [
+              18.85,
+              0.8,
+              3.5
+            ],
+            [
+              18.85,
+              0.8,
+              3.305556
+            ],
+            [
+              18.6,
+              0.8,
+              3.305556
+            ],
+            [
+              18.6,
+              0.8,
+              3.111111
+            ],
+            [
+              18.35,
+              0.8,
+              3.111111
+            ],
+            [
+              18.35,
+              0.8,
+              2.916667
+            ],
+            [
+              18.1,
+              0.8,
+              2.916667
+            ],
+            [
+              18.1,
+              0.8,
+              2.722222
+            ],
+            [
+              17.85,
+              0.8,
+              2.722222
+            ],
+            [
+              17.85,
+              0.8,
+              2.527778
+            ],
+            [
+              17.6,
+              0.8,
+              2.527778
+            ],
+            [
+              17.6,
+              0.8,
+              2.333333
+            ],
+            [
+              17.35,
+              0.8,
+              2.333333
+            ],
+            [
+              17.35,
+              0.8,
+              2.138889
+            ],
+            [
+              17.1,
+              0.8,
+              2.138889
+            ],
+            [
+              17.1,
+              0.8,
+              1.944444
+            ],
+            [
+              16.85,
+              0.8,
+              1.944444
+            ],
+            [
+              16.85,
+              0.8,
+              1.75
+            ],
+            [
+              16.6,
+              0.8,
+              1.75
+            ],
+            [
+              16.6,
+              0.8,
+              1.555556
+            ],
+            [
+              16.35,
+              0.8,
+              1.555556
+            ],
+            [
+              16.35,
+              0.8,
+              1.361111
+            ],
+            [
+              16.1,
+              0.8,
+              1.361111
+            ],
+            [
+              16.1,
+              0.8,
+              1.166667
+            ],
+            [
+              15.85,
+              0.8,
+              1.166667
+            ],
+            [
+              15.85,
+              0.8,
+              0.972222
+            ],
+            [
+              15.6,
+              0.8,
+              0.972222
+            ],
+            [
+              15.6,
+              0.8,
+              0.777778
+            ],
+            [
+              15.35,
+              0.8,
+              0.777778
+            ],
+            [
+              15.35,
+              0.8,
+              0.583333
+            ],
+            [
+              15.1,
+              0.8,
+              0.583333
+            ],
+            [
+              15.1,
+              0.8,
+              0.388889
+            ],
+            [
+              14.85,
+              0.8,
+              0.388889
+            ],
+            [
+              14.85,
+              0.8,
+              0.194444
+            ],
+            [
+              14.6,
+              0.8,
+              0.194444
+            ],
+            [
+              14.6,
+              0.8,
+              0.0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              14.6,
+              2.0,
+              0.0
+            ],
+            [
+              14.6,
+              2.0,
+              0.194444
+            ],
+            [
+              14.85,
+              2.0,
+              0.194444
+            ],
+            [
+              14.85,
+              2.0,
+              0.388889
+            ],
+            [
+              15.1,
+              2.0,
+              0.388889
+            ],
+            [
+              15.1,
+              2.0,
+              0.583333
+            ],
+            [
+              15.35,
+              2.0,
+              0.583333
+            ],
+            [
+              15.35,
+              2.0,
+              0.777778
+            ],
+            [
+              15.6,
+              2.0,
+              0.777778
+            ],
+            [
+              15.6,
+              2.0,
+              0.972222
+            ],
+            [
+              15.85,
+              2.0,
+              0.972222
+            ],
+            [
+              15.85,
+              2.0,
+              1.166667
+            ],
+            [
+              16.1,
+              2.0,
+              1.166667
+            ],
+            [
+              16.1,
+              2.0,
+              1.361111
+            ],
+            [
+              16.35,
+              2.0,
+              1.361111
+            ],
+            [
+              16.35,
+              2.0,
+              1.555556
+            ],
+            [
+              16.6,
+              2.0,
+              1.555556
+            ],
+            [
+              16.6,
+              2.0,
+              1.75
+            ],
+            [
+              16.85,
+              2.0,
+              1.75
+            ],
+            [
+              16.85,
+              2.0,
+              1.944444
+            ],
+            [
+              17.1,
+              2.0,
+              1.944444
+            ],
+            [
+              17.1,
+              2.0,
+              2.138889
+            ],
+            [
+              17.35,
+              2.0,
+              2.138889
+            ],
+            [
+              17.35,
+              2.0,
+              2.333333
+            ],
+            [
+              17.6,
+              2.0,
+              2.333333
+            ],
+            [
+              17.6,
+              2.0,
+              2.527778
+            ],
+            [
+              17.85,
+              2.0,
+              2.527778
+            ],
+            [
+              17.85,
+              2.0,
+              2.722222
+            ],
+            [
+              18.1,
+              2.0,
+              2.722222
+            ],
+            [
+              18.1,
+              2.0,
+              2.916667
+            ],
+            [
+              18.35,
+              2.0,
+              2.916667
+            ],
+            [
+              18.35,
+              2.0,
+              3.111111
+            ],
+            [
+              18.6,
+              2.0,
+              3.111111
+            ],
+            [
+              18.6,
+              2.0,
+              3.305556
+            ],
+            [
+              18.85,
+              2.0,
+              3.305556
+            ],
+            [
+              18.85,
+              2.0,
+              3.5
+            ],
+            [
+              19.1,
+              2.0,
+              3.5
+            ],
+            [
+              19.1,
+              2.0,
+              3.15
+            ],
+            [
+              15.05,
+              2.0,
+              0.0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              14.6,
+              0.8,
+              0.0
+            ],
+            [
+              14.6,
+              0.8,
+              0.194444
+            ],
+            [
+              14.6,
+              2.0,
+              0.194444
+            ],
+            [
+              14.6,
+              2.0,
+              0.0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              14.6,
+              0.8,
+              0.194444
+            ],
+            [
+              14.85,
+              0.8,
+              0.194444
+            ],
+            [
+              14.85,
+              2.0,
+              0.194444
+            ],
+            [
+              14.6,
+              2.0,
+              0.194444
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              14.85,
+              0.8,
+              0.194444
+            ],
+            [
+              14.85,
+              0.8,
+              0.388889
+            ],
+            [
+              14.85,
+              2.0,
+              0.388889
+            ],
+            [
+              14.85,
+              2.0,
+              0.194444
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              14.85,
+              0.8,
+              0.388889
+            ],
+            [
+              15.1,
+              0.8,
+              0.388889
+            ],
+            [
+              15.1,
+              2.0,
+              0.388889
+            ],
+            [
+              14.85,
+              2.0,
+              0.388889
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              15.1,
+              0.8,
+              0.388889
+            ],
+            [
+              15.1,
+              0.8,
+              0.583333
+            ],
+            [
+              15.1,
+              2.0,
+              0.583333
+            ],
+            [
+              15.1,
+              2.0,
+              0.388889
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              15.1,
+              0.8,
+              0.583333
+            ],
+            [
+              15.35,
+              0.8,
+              0.583333
+            ],
+            [
+              15.35,
+              2.0,
+              0.583333
+            ],
+            [
+              15.1,
+              2.0,
+              0.583333
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              15.35,
+              0.8,
+              0.583333
+            ],
+            [
+              15.35,
+              0.8,
+              0.777778
+            ],
+            [
+              15.35,
+              2.0,
+              0.777778
+            ],
+            [
+              15.35,
+              2.0,
+              0.583333
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              15.35,
+              0.8,
+              0.777778
+            ],
+            [
+              15.6,
+              0.8,
+              0.777778
+            ],
+            [
+              15.6,
+              2.0,
+              0.777778
+            ],
+            [
+              15.35,
+              2.0,
+              0.777778
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              15.6,
+              0.8,
+              0.777778
+            ],
+            [
+              15.6,
+              0.8,
+              0.972222
+            ],
+            [
+              15.6,
+              2.0,
+              0.972222
+            ],
+            [
+              15.6,
+              2.0,
+              0.777778
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              15.6,
+              0.8,
+              0.972222
+            ],
+            [
+              15.85,
+              0.8,
+              0.972222
+            ],
+            [
+              15.85,
+              2.0,
+              0.972222
+            ],
+            [
+              15.6,
+              2.0,
+              0.972222
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              15.85,
+              0.8,
+              0.972222
+            ],
+            [
+              15.85,
+              0.8,
+              1.166667
+            ],
+            [
+              15.85,
+              2.0,
+              1.166667
+            ],
+            [
+              15.85,
+              2.0,
+              0.972222
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              15.85,
+              0.8,
+              1.166667
+            ],
+            [
+              16.1,
+              0.8,
+              1.166667
+            ],
+            [
+              16.1,
+              2.0,
+              1.166667
+            ],
+            [
+              15.85,
+              2.0,
+              1.166667
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              16.1,
+              0.8,
+              1.166667
+            ],
+            [
+              16.1,
+              0.8,
+              1.361111
+            ],
+            [
+              16.1,
+              2.0,
+              1.361111
+            ],
+            [
+              16.1,
+              2.0,
+              1.166667
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              16.1,
+              0.8,
+              1.361111
+            ],
+            [
+              16.35,
+              0.8,
+              1.361111
+            ],
+            [
+              16.35,
+              2.0,
+              1.361111
+            ],
+            [
+              16.1,
+              2.0,
+              1.361111
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              16.35,
+              0.8,
+              1.361111
+            ],
+            [
+              16.35,
+              0.8,
+              1.555556
+            ],
+            [
+              16.35,
+              2.0,
+              1.555556
+            ],
+            [
+              16.35,
+              2.0,
+              1.361111
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              16.35,
+              0.8,
+              1.555556
+            ],
+            [
+              16.6,
+              0.8,
+              1.555556
+            ],
+            [
+              16.6,
+              2.0,
+              1.555556
+            ],
+            [
+              16.35,
+              2.0,
+              1.555556
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              16.6,
+              0.8,
+              1.555556
+            ],
+            [
+              16.6,
+              0.8,
+              1.75
+            ],
+            [
+              16.6,
+              2.0,
+              1.75
+            ],
+            [
+              16.6,
+              2.0,
+              1.555556
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              16.6,
+              0.8,
+              1.75
+            ],
+            [
+              16.85,
+              0.8,
+              1.75
+            ],
+            [
+              16.85,
+              2.0,
+              1.75
+            ],
+            [
+              16.6,
+              2.0,
+              1.75
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              16.85,
+              0.8,
+              1.75
+            ],
+            [
+              16.85,
+              0.8,
+              1.944444
+            ],
+            [
+              16.85,
+              2.0,
+              1.944444
+            ],
+            [
+              16.85,
+              2.0,
+              1.75
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              16.85,
+              0.8,
+              1.944444
+            ],
+            [
+              17.1,
+              0.8,
+              1.944444
+            ],
+            [
+              17.1,
+              2.0,
+              1.944444
+            ],
+            [
+              16.85,
+              2.0,
+              1.944444
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              17.1,
+              0.8,
+              1.944444
+            ],
+            [
+              17.1,
+              0.8,
+              2.138889
+            ],
+            [
+              17.1,
+              2.0,
+              2.138889
+            ],
+            [
+              17.1,
+              2.0,
+              1.944444
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              17.1,
+              0.8,
+              2.138889
+            ],
+            [
+              17.35,
+              0.8,
+              2.138889
+            ],
+            [
+              17.35,
+              2.0,
+              2.138889
+            ],
+            [
+              17.1,
+              2.0,
+              2.138889
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              17.35,
+              0.8,
+              2.138889
+            ],
+            [
+              17.35,
+              0.8,
+              2.333333
+            ],
+            [
+              17.35,
+              2.0,
+              2.333333
+            ],
+            [
+              17.35,
+              2.0,
+              2.138889
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              17.35,
+              0.8,
+              2.333333
+            ],
+            [
+              17.6,
+              0.8,
+              2.333333
+            ],
+            [
+              17.6,
+              2.0,
+              2.333333
+            ],
+            [
+              17.35,
+              2.0,
+              2.333333
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              17.6,
+              0.8,
+              2.333333
+            ],
+            [
+              17.6,
+              0.8,
+              2.527778
+            ],
+            [
+              17.6,
+              2.0,
+              2.527778
+            ],
+            [
+              17.6,
+              2.0,
+              2.333333
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              17.6,
+              0.8,
+              2.527778
+            ],
+            [
+              17.85,
+              0.8,
+              2.527778
+            ],
+            [
+              17.85,
+              2.0,
+              2.527778
+            ],
+            [
+              17.6,
+              2.0,
+              2.527778
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              17.85,
+              0.8,
+              2.527778
+            ],
+            [
+              17.85,
+              0.8,
+              2.722222
+            ],
+            [
+              17.85,
+              2.0,
+              2.722222
+            ],
+            [
+              17.85,
+              2.0,
+              2.527778
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              17.85,
+              0.8,
+              2.722222
+            ],
+            [
+              18.1,
+              0.8,
+              2.722222
+            ],
+            [
+              18.1,
+              2.0,
+              2.722222
+            ],
+            [
+              17.85,
+              2.0,
+              2.722222
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              18.1,
+              0.8,
+              2.722222
+            ],
+            [
+              18.1,
+              0.8,
+              2.916667
+            ],
+            [
+              18.1,
+              2.0,
+              2.916667
+            ],
+            [
+              18.1,
+              2.0,
+              2.722222
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              18.1,
+              0.8,
+              2.916667
+            ],
+            [
+              18.35,
+              0.8,
+              2.916667
+            ],
+            [
+              18.35,
+              2.0,
+              2.916667
+            ],
+            [
+              18.1,
+              2.0,
+              2.916667
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              18.35,
+              0.8,
+              2.916667
+            ],
+            [
+              18.35,
+              0.8,
+              3.111111
+            ],
+            [
+              18.35,
+              2.0,
+              3.111111
+            ],
+            [
+              18.35,
+              2.0,
+              2.916667
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              18.35,
+              0.8,
+              3.111111
+            ],
+            [
+              18.6,
+              0.8,
+              3.111111
+            ],
+            [
+              18.6,
+              2.0,
+              3.111111
+            ],
+            [
+              18.35,
+              2.0,
+              3.111111
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              18.6,
+              0.8,
+              3.111111
+            ],
+            [
+              18.6,
+              0.8,
+              3.305556
+            ],
+            [
+              18.6,
+              2.0,
+              3.305556
+            ],
+            [
+              18.6,
+              2.0,
+              3.111111
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              18.6,
+              0.8,
+              3.305556
+            ],
+            [
+              18.85,
+              0.8,
+              3.305556
+            ],
+            [
+              18.85,
+              2.0,
+              3.305556
+            ],
+            [
+              18.6,
+              2.0,
+              3.305556
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              18.85,
+              0.8,
+              3.305556
+            ],
+            [
+              18.85,
+              0.8,
+              3.5
+            ],
+            [
+              18.85,
+              2.0,
+              3.5
+            ],
+            [
+              18.85,
+              2.0,
+              3.305556
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              18.85,
+              0.8,
+              3.5
+            ],
+            [
+              19.1,
+              0.8,
+              3.5
+            ],
+            [
+              19.1,
+              2.0,
+              3.5
+            ],
+            [
+              18.85,
+              2.0,
+              3.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              19.1,
+              0.8,
+              3.5
+            ],
+            [
+              19.1,
+              0.8,
+              3.15
+            ],
+            [
+              19.1,
+              2.0,
+              3.15
+            ],
+            [
+              19.1,
+              2.0,
+              3.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              19.1,
+              0.8,
+              3.15
+            ],
+            [
+              15.05,
+              0.8,
+              0.0
+            ],
+            [
+              15.05,
+              2.0,
+              0.0
+            ],
+            [
+              19.1,
+              2.0,
+              3.15
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              15.05,
+              0.8,
+              0.0
+            ],
+            [
+              14.6,
+              0.8,
+              0.0
+            ],
+            [
+              14.6,
+              2.0,
+              0.0
+            ],
+            [
+              15.05,
+              2.0,
+              0.0
+            ]
+          ]
+        ]
+      ]
+    }
+  }
+}

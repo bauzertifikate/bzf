@@ -129,6 +129,38 @@ Migration:
 - A result record of 0.3.0 has no `files`; a reader of 0.3.0 neither checks the files a newer record names nor packs
   them into a share. A writer that needs its tables to travel packs with a program of 0.4.
 
+### Imports of a source model (drafts)
+
+What happens when a newer version of a source model arrives, so that it can be merged into the building as it stands
+and reviewed from one document. Optional and draft until specification 1.0: every document valid before stays valid
+and means what it meant; a reader that does not merge imports ignores it. README, "Imports of a source model".
+
+- `plan-import.json` `outcome`: what the import did to the items of its model. `items`, each item whose state after
+  the import is anything but live and unchanged: `item`, `state` (`live`, `conflict`, `excluded`, `orphaned`,
+  `gone`), `event` (`new`, `changed`, `matchedByPlace`, `returned`, `split`, `merged`, `settled`, `dropped`), the
+  `fields` concerned as JSON Pointers, its `keys`, and `from`, `formerKeys`, `candidates` where they apply.
+  `orphaned`, what we had added to items the model no longer has: `item`, `keys`, `additions` (only the fields we
+  filled in or corrected, nested as in the item), `base` (the model's values of them), `items` we drew in it as
+  variant-style `add`s (`into`, `list`, `item`), and a person's `discarded` or `appliedTo`, the only change made to an
+  import after it is written. `keysCompared: false` where the previous import is of another model, whose keys are
+  never compared.
+- `plan-import.json` `lineage`: an import that carries the previous import's ids writes only its splits and merges
+  (the first part of a split keeps the id, a merge takes the largest item's).
+- The rule of the merge, by the source: a field the model and we changed differently is a conflict with the model's
+  value first for a model read from IFC, so every reader calculates with the model's value; our edit for other
+  sources.
+- Note on the stable `common.json` `conflict`: its values are in canonical order as the store's merge writes them; a
+  conflict a re-import writes has the model's value first instead. `null` among the values now stands for a removed
+  value, and a field settled by it is left out (a reader of 0.3.0 settles it to `null`; the store's merge never wrote
+  one). `bzf check` settles conflicts this way.
+- `bzf check`: an outcome names only items the project's imports or buildings have, each where its state puts it
+  (live, conflict, excluded in the import; orphaned, gone not), lists what is orphaned both ways, and keeps it by keys
+  an earlier import of the same model held (a note where no such import is there).
+- Example `buero-am-kanal`: the import of Index a, and the import of Index b with its outcome and lineage: a window's
+  U-value a person took from the product and the model changed, held in the building as a conflict; a column the
+  model dropped, its stated reinforcement kept as orphaned; a curtain-wall opening split into two fields. The
+  life-cycle result names the building and the import as they now are.
+
 ### The inventory beyond layered items (drafts)
 
 Additions that make the stored building complete enough for a life-cycle assessment while a DIN/TS 18599 energy

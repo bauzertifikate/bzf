@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bauzertifikate.de/schema/bzf/1/plan-import.json",
   "title": "bzf plan import",
-  "description": "An import's result, `imports/<id>.json`, kept unchanged with its plan state: the buildings as the plans gave them, with the reader, the kernel and the settings that made them, and the ids carried over from the previous import. It is the base for merging the next plan state with the edits made since. This schema describes documents of schema version 1.x; a document of another major version is only required to say which.",
+  "description": "An import's result, `imports/<id>.json`, kept unchanged with its plan state (but for a person's settling of its orphaned additions, `outcome.orphaned`): the buildings as the plans gave them, with the reader, the kernel and the settings that made them, the ids carried over from the previous import and, since 0.4, what the import did to the items of its model (`outcome`). It is the base for merging the next plan state with the edits made since. This schema describes documents of schema version 1.x; a document of another major version is only required to say which.",
   "x-bzf-status": "draft",
   "x-bzf-class": "building",
   "type": "object",
@@ -33,7 +33,7 @@
           "items": { "$ref": "#/$defs/footprint" }
         },
         "lineage": {
-          "description": "The previous import's items that this one's carry on, and those that replace several or are replaced.",
+          "description": "The previous import's items that this one's carry on, and those that replace several or are replaced. An import that carries the previous import's ids into its items (README, \"Imports of a source model\") writes only its splits and merges here: an item that is the same keeps its id. Of a split the first part keeps the id, of a merge the item of the largest volume.",
           "type": "array",
           "items": { "$ref": "#/$defs/lineage" }
         },
@@ -41,6 +41,10 @@
           "description": "The solids its buildings' items came as, by the key an item's `solid` names (Aufmaß: the item's id): an element's, and since 0.4 a wall's, a slab's, a roof plate's, an opening's or a component's. A volume is measured from an item's solid while the item's geometric fields are as this import gave them (building.json, each item's `solid`): a wall layer cut by the roof across its thickness holds less than its plate times its thickness, and a curved wall more than the straight one stored for it.",
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/solid" }
+        },
+        "outcome": {
+          "description": "Draft until spec 1.0. What this import did to the items of its source model, where it is a newer version of the model the previous import (of the plan state its plan state names as `previous`) is a version of, merged into the building as it stands (README, \"Imports of a source model\"): per item its state after this import where that is anything but live and unchanged, and what we had added to items the model no longer has. A re-import is reviewable from this alone. Left out for a first import. A reader that does not merge imports ignores it: the building document is complete without it. Since 0.4.",
+          "$ref": "#/$defs/outcome"
         }
       },
       "required": ["schema", "planState", "reader", "kernel", "buildings"],
@@ -73,6 +77,109 @@
         }
       },
       "required": ["faces"],
+      "additionalProperties": true
+    },
+    "outcome": {
+      "description": "Draft until spec 1.0. What an import did to the items of its source model. Each item of the model is in one state between imports: live (in the building, its fields tracking the model's), conflict (live, with at least one field the model and we both changed, held in the building as a conflict whose first value is the model's, so that every reader calculates with the model's value until a person settles it), excluded (we removed it; the model still has it), orphaned (the model no longer has it; what we had added to it is kept in `orphaned`) or gone (the model no longer has it, and nothing of ours was on it). Items we drew ourselves hold no source keys and have no state here. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "keysCompared": {
+          "description": "False where the previous import is of another model, or either plan state names none (`plan-state.json` `model`): the model's ids were not compared, and every item kept an id only by its place (`matchedByPlace`) or is new. Left out when true.",
+          "type": "boolean",
+          "default": true
+        },
+        "items": {
+          "description": "The items whose state after this import is anything but live and unchanged, each once. An item of the import not listed here is live and unchanged, or excluded and unchanged by the model.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/itemOutcome" }
+        },
+        "orphaned": {
+          "description": "What we had added to items the model no longer has: carried into each newer import's outcome until the item's key returns (its additions are then merged on it again, field by field, as on a live item) or a person settles them (`discarded`, `appliedTo`).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/orphan" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "itemOutcome": {
+      "description": "Draft until spec 1.0. What an import did to one item. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "item": { "description": "The item, by our id: in this import where the model still has it, else in an earlier import.", "$ref": "common.json#/$defs/id" },
+        "state": {
+          "description": "Its state after this import.",
+          "anyOf": [{ "enum": ["live", "conflict", "excluded", "orphaned", "gone"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "event": {
+          "description": "What happened to it in this import: `new` (a key not seen before), `changed` (the model changed fields of it), `matchedByPlace` (no key matched; it lies where an item of the previous import of the same kind and build-up lay, and took that item's id), `returned` (a key an earlier import had came back, and the item with it), `split` (a part of an item whose keys spread over several), `merged` (several items whose keys are now one item's), `settled` (every conflict on it settled by the model giving our value), `dropped` (the model no longer has it). Left out where only the state says it.",
+          "anyOf": [{ "enum": ["new", "changed", "matchedByPlace", "returned", "split", "merged", "settled", "dropped"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "fields": {
+          "description": "The fields concerned, as JSON Pointers (RFC 6901) into the item: those held as a conflict where its state is `conflict`, else those the model changed.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(/.*)?$" }
+        },
+        "keys": {
+          "description": "Its keys in the source model (`source.ids`): in this import, or for an item the model no longer has, in the previous one.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "from": {
+          "description": "Split or merged: the previous import's items it came from (as `lineage` says).",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/id" }
+        },
+        "formerKeys": {
+          "description": "Matched by place: the keys the item had in the previous import.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "candidates": {
+          "description": "New although items of the previous import lay at its place that could not be told apart (more than one of them, or one also at another new item's place): those. It was matched to none of them.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/id" }
+        }
+      },
+      "required": ["item", "state"],
+      "additionalProperties": true
+    },
+    "orphan": {
+      "description": "Draft until spec 1.0. What we had added to an item the model no longer has: the fields we filled in or corrected, and the items we drew in it or on it. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "item": { "description": "The item, by the id it had.", "$ref": "common.json#/$defs/id" },
+        "keys": {
+          "description": "Its keys in the source model: where one returns, the item returns with this id.",
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "additions": {
+          "description": "The fields we had filled in or corrected, as a part of the item: only those fields, nested as in the item (`{\"material\": {\"constituents\": [...]}}`). Of a field held as a conflict, our value.",
+          "type": "object"
+        },
+        "base": {
+          "description": "The values the model had given those fields, where it had given one, in the same shape: what our additions are merged against when they are merged on an item again.",
+          "type": "object"
+        },
+        "items": {
+          "description": "Items we drew in it or on it (an opening in its wall, a wall in its storey), each as the change that adds it back: the item it goes into, the list, the item (variant.json's `add`).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "into": { "$ref": "common.json#/$defs/id" },
+              "list": { "type": "string" },
+              "item": { "type": "object" }
+            },
+            "required": ["into", "list", "item"],
+            "additionalProperties": true
+          }
+        },
+        "discarded": { "description": "A person discarded the additions; the store's history keeps them. Not carried further.", "type": "boolean" },
+        "appliedTo": { "description": "A person applied the additions to this item, field by field. Not carried further.", "$ref": "common.json#/$defs/id" }
+      },
+      "required": ["item", "keys"],
       "additionalProperties": true
     },
     "lineage": {

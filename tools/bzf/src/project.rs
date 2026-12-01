@@ -482,6 +482,9 @@ pub fn check(tree: &Tree, schemas: &Schemas) -> Report {
     report.errors.extend(inconsistent(&documents));
     report.notes.extend(crate::facts::notes(&documents));
     report.notes.extend(crate::inventory::notes(&documents));
+    let (errors, notes) = crate::outcome::check(&documents);
+    report.errors.extend(errors);
+    report.notes.extend(notes);
     report.errors.extend(variant::errors(&documents));
     report.notes.extend(variant::notes(&documents, &BUILDING_OPS, &[]));
 

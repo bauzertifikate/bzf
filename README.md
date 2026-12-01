@@ -28,7 +28,7 @@ maps the building data to EPBD and iSFP information requirements. The EPBD datas
 | [`common.json`](schema/bzf/1/common.json) | Ids, hashes, times, dates, versions, points, open values, sources, constructions, products, identifiers, addresses, carriers, services, money, document classes, conflicts | stable |
 | [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls (also the wall between two parts), spaces, slabs, openings (with Uw, g, glazing), roofs, roof openings, dormers, elements, neighbours; its technical building systems | draft |
 | [`plan-state.json`](schema/bzf/1/plan-state.json) | A plan state `plans/<id>.json`: its files by hash with their transforms, the stage of the work it is for and the source model it is a version of | draft |
-| [`plan-import.json`](schema/bzf/1/plan-import.json) | An import's result `imports/<id>.json`, with its lineage and the solids its elements came as | draft |
+| [`plan-import.json`](schema/bzf/1/plan-import.json) | An import's result `imports/<id>.json`, with its lineage, the solids its elements came as and what it did to the items of its model (`outcome`) | draft |
 | [`roadmap.json`](schema/bzf/1/roadmap.json) | A renovation roadmap `roadmaps/<id>.json` (renovation passport, iSFP): steps, measures and their changes to the building, targets, assumptions | draft |
 | [`costs.json`](schema/bzf/1/costs.json) | A roadmap's costs `costs/<id>.json`: investment, the share due anyway, funding per measure (commercial) | draft |
 | [`consumption.json`](schema/bzf/1/consumption.json) | Measured consumption `consumption/<id>.json`: meters and amounts per period | draft |
@@ -140,7 +140,8 @@ So every program that works on a project can add to it, whatever it reads of it.
 - **Defaults are left out**, so a document read and written back keeps its bytes.
 - **Conflicts.** The store's merge keeps a value two writers changed differently as `{"$conflict": {"base", "values"}}`
   in place of the value. A document holding conflicts is validated as the apps read it: each conflict settled by its
-  first value.
+  first value. A re-import of a source model writes conflicts too, the model's value first (below, "Imports of a
+  source model"); `null` among the values stands for a removed value, and settled by it the field is left out.
 - **Stated facts and their proof** (drafts since 0.4: their definitions in the stable `common.json` say "Draft until
   spec 1.0."). One building document feeds an energy balance and a
   life-cycle assessment from the same facts. A product names the datasets it is declared by (`product.declarations`,
@@ -264,6 +265,31 @@ So every program that works on a project can add to it, whatever it reads of it.
   made. A model's ids are scoped by the model: the ids items have in a source are compared only with ids from plan
   states of the same model. A result names the stage its figures are for (`result.json` `stage`), copied from the
   plan state the building was last merged from, which it may name (`planState`).
+- **Imports of a source model** (a draft since 0.4). When a newer version of a model arrives (a plan state of the
+  same `model` as the previous import's), it is merged into the building as it stands, so that our corrections, the
+  facts we filled in and everything that refers to an item by its id survive:
+  1. *Ids are carried by the model's keys.* The new import's items take the ids of the previous import's items that
+     hold one of their keys (`source.ids`; one item may hold several, so the match is by the intersection of key
+     sets). One item whose keys spread over several is split, the part holding its first key keeps the id; several
+     whose keys are now one item's are merged, it takes the id of the largest. Both go into `lineage`. Where no key
+     matches, an item of the same kind and build-up lying where one of the previous import lay takes its id
+     (`matchedByPlace`). Keys are never compared across models: a plan state of another model, or one that names
+     none, is matched by place only (`outcome.keysCompared: false`).
+  2. *The merge is three-way*, field by field: the previous import is the base, the building as it stands ours, the
+     new import theirs. What only one side changed is taken from it; what we filled in and the model never had stays;
+     an item we removed stays removed while the model has it. Where the model and we changed the same field
+     differently, it depends on the source: a model read from IFC makes the field a conflict with the model's value
+     first, so every reader calculates with the model's value until a person settles it; other sources (LoD2, a house
+     typed by its dimensions) keep our edit, which sits on top of them.
+  3. *Nothing of ours is dropped.* An item the model no longer has leaves the building; what we had added to it (the
+     fields we filled in or corrected, the items we drew in it) is kept in the import's `outcome.orphaned` and merged
+     on it again when its key returns, or applied to another item or discarded by a person (`appliedTo`,
+     `discarded`, the only change ever made to an import after it is written).
+  4. *What happened is written once,* in the new import's `outcome`: per item its state after the import (`live`,
+     `conflict`, `excluded`, `orphaned`, `gone`) and what happened (`new`, `changed`, `matchedByPlace`, `returned`,
+     `split`, `merged`, `settled`, `dropped`), with the fields concerned. An item not listed is live and unchanged.
+     What refers to an item from outside the building (a calculation's assignments) follows the carried ids, and
+     `lineage` for splits and merges.
 - **Variants** (a draft since 0.4). A variant, `variants/<id>.json`, is a named list of changes over a building in the
   roadmap's change ops: an alternative to compare, where a roadmap's steps follow one another in time. Three rules
   keep a building and its variants in step:
@@ -377,7 +403,7 @@ bzf verify examples/haus-am-hang/Ergebnisse/Energieberatung/Energieausweis/ergeb
 
 | Command | What it does |
 |---|---|
-| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount, a component's profile that is no simple ring, two deliveries of one material for one item, a kept solid its import does not hold), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Ends with 1 if a rule is broken |
+| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount, a component's profile that is no simple ring, two deliveries of one material for one item, a kept solid its import does not hold, an import's outcome naming an item no document has or orphaned keys no earlier import of its model held), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Ends with 1 if a rule is broken |
 | `bzf pack [--history \| --share] <folder> <file.bzf>` | Writes the folder as one `.bzf` file: a snapshot without the store, `--history` with it, `--share` only what may leave the organisation |
 | `bzf unpack <file.bzf> <folder>` | Unpacks into a folder that is new or empty, refusing what the rules for reading refuse |
 | `bzf hash <document.json>` | The hash that results and issues name the document by ([HASHES.md](HASHES.md)) |
@@ -409,8 +435,10 @@ ids, a product's declarations, evidence.
 [`examples/anbau-mit-gaube/`](examples/anbau-mit-gaube/) is a fictional house of 1975 with an Anbau of 1998, a
 building document only: the wall between the two parts with a door through it, a roof window, a light dome on the
 Anbau's flat roof and a shed dormer. [`examples/buero-am-kanal/`](examples/buero-am-kanal/) is a fictional office
-of 2027 read from an IFC model: two plan states of one model (bid and design), a joined wall that holds two of the
-model's elements, its inventory (precast columns with a stated reinforcement ratio, footings and a ground slab under
+of 2027 read from an IFC model: two plan states of one model (bid and design) with their imports, the second
+merged under what people had added (a window's U-value both corrected and changed by the model, held as a conflict;
+a column the model dropped, its stated reinforcement kept as orphaned; a curtain-wall field split in two), a joined
+wall that holds two of the model's elements, its inventory (precast columns with a stated reinforcement ratio, footings and a ground slab under
 one delivery of reinforcing steel, a stair kept as its import's exact solid, a suspended ceiling, a roof pavilion
 with a curtain wall, a lift, a heat pump with its refrigerant), two variants (the second over the first), and a
 life-cycle result with figures for the building and each variant and its table of values per item. People,

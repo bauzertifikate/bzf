@@ -448,7 +448,7 @@
       "anyOf": [{ "enum": ["building", "party", "commercial"] }, { "$ref": "#/$defs/newerValue" }]
     },
     "conflict": {
-      "description": "A value two writers changed differently, as the store's merge keeps it in place of the value: the value before both changes (absent where there was none) and the values the writers gave it, at least two, in canonical order. Any value of a document in the store may be one; the document's schema applies once each conflict is settled. Keys starting with \"$\" are the store's in every document.",
+      "description": "A value two writers changed differently, as the store's merge keeps it in place of the value: the value before both changes (absent where there was none) and the values the writers gave it, at least two, in canonical order. Any value of a document in the store may be one; the document's schema applies once each conflict is settled, by its first value. Since 0.4 a re-import of a source model writes them too (plan-import.json `outcome`), with the model's value first and ours after it, so that every reader calculates with the model's value until a person settles it; and `null` among the values stands for a value one side removed: settled by it, the field is left out. Keys starting with \"$\" are the store's in every document.",
       "type": "object",
       "properties": {
         "$conflict": {
