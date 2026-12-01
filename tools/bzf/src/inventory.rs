@@ -158,6 +158,9 @@ pub enum Amount {
     Geometry,
     /// A quantity the item's source states (`component.quantities`).
     Stated,
+    /// Components of kind `reinforcement` of the item, of this material, by their ids: the item's constituent of it
+    /// as the source modelled it, counted as those components (each by its own sources), never also as the constituent.
+    Modelled(Vec<String>),
     /// A constituent the item's material states, times the item's own volume of that material.
     Ratio,
     /// Nothing in the building: what the calculation's method assumes, listed with its results, or open.
@@ -177,6 +180,8 @@ pub struct Inventory<'a> {
     by_id: HashMap<&'a str, usize>,
     /// The elements of each item made of elements, and whether any of them carries a plate.
     elements: HashMap<&'a str, (Vec<&'a str>, bool)>,
+    /// The components of kind `reinforcement` of each item, by the item's id: each one's id and material's name.
+    reinforcement: HashMap<&'a str, Vec<(&'a str, Option<&'a str>)>>,
     /// What each installed entry covers, in the building's order of entries.
     covers: Vec<(&'a Value, BTreeSet<&'a str>)>,
     /// The entries covering each item, by the item's id and the entry's material.
@@ -201,6 +206,12 @@ impl<'a> Inventory<'a> {
                 entry.1 |= item.value["plate"].is_object();
             }
         }
+        let mut reinforcement: HashMap<&str, Vec<(&str, Option<&str>)>> = HashMap::new();
+        for item in items.iter().filter(|i| i.kind == Kind::Component && i.value["kind"] == "reinforcement") {
+            if let Some(of) = item.value["of"].as_str() {
+                reinforcement.entry(of).or_default().push((item.id(), item.value["material"]["name"].as_str()));
+            }
+        }
         let mut covers = Vec::new();
         let mut delivered: HashMap<(&str, &str), Vec<&str>> = HashMap::new();
         for entry in list(building, "installed") {
@@ -213,6 +224,7 @@ impl<'a> Inventory<'a> {
             let owners: Vec<&str> = set.iter().copied().collect();
             for owner in owners {
                 set.extend(elements.get(owner).into_iter().flat_map(|(ids, _)| ids.iter().copied()));
+                set.extend(reinforcement.get(owner).into_iter().flatten().map(|(id, _)| *id));
             }
             if let Some(material) = entry["material"]["name"].as_str() {
                 for id in &set {
@@ -232,7 +244,7 @@ impl<'a> Inventory<'a> {
             }
             imports.entry(plan).or_default().push(Imported { doc, items: found });
         }
-        Inventory { building, items, by_id, elements, covers, delivered, imports }
+        Inventory { building, items, by_id, elements, reinforcement, covers, delivered, imports }
     }
 
     /// Its items.
@@ -245,8 +257,8 @@ impl<'a> Inventory<'a> {
         self.by_id.get(id).map(|n| self.items[*n])
     }
 
-    /// What each installed entry covers: the items `covers.items` names, the elements of those made of elements, and
-    /// every component of a kind `covers.kinds` names.
+    /// What each installed entry covers: the items `covers.items` names, the elements of those made of elements and
+    /// the components of kind `reinforcement` of those it names, and every component of a kind `covers.kinds` names.
     pub fn covers(&self) -> &[(&'a Value, BTreeSet<&'a str>)] {
         &self.covers
     }
@@ -388,10 +400,13 @@ impl<'a> Inventory<'a> {
 
     /// Where the amount of the material named `material` in `item` comes from: the first source that applies of those
     /// building.json `installed` orders. A name the item holds as a main material is in that role; one it holds only
-    /// as a constituent is in that role. Main material: delivered, geometry, stated, assumed (`Open`). Constituent:
-    /// delivered, the stated ratio times the item's own volume of its main material (by geometry or a stated
-    /// quantity, never a delivered total; a fraction needs the main material's density), assumed. An item made of
-    /// elements, and an element without a plate, hold no amount of their own. Every case of that rule, in one place.
+    /// as a constituent is in that role; the name of a material that is only its constituents (`constituentsOnly`) is
+    /// no material of the item. Main material: delivered, geometry, stated, assumed (`Open`). Constituent: delivered,
+    /// components of kind `reinforcement` of the item of that material (`Modelled`), the stated share times the
+    /// item's own volume of its material (by geometry or a stated quantity, never a delivered total; a mass fraction
+    /// needs the material's density; a `fraction` of no stated basis and a constituent without a share give none),
+    /// assumed. An item made of elements, and an element without a plate, hold no amount of their own. Every case of
+    /// that rule, in one place.
     pub fn amount(&self, item: &Item, material: &str) -> Amount {
         if self.elsewhere(item) {
             return Amount::Elsewhere;
@@ -402,15 +417,28 @@ impl<'a> Inventory<'a> {
             _ => {}
         }
         let mains = self.materials(item);
-        if mains.iter().any(|m| m["name"].as_str() == Some(material)) {
+        let only = |m: &Value| m["constituentsOnly"] == true;
+        if mains.iter().any(|m| !only(m) && m["name"].as_str() == Some(material)) {
             return self.own(item);
+        }
+        let held = mains.iter().any(|main| list(main, "constituents").any(|c| c["material"]["name"] == material));
+        if !held {
+            return Amount::Open;
+        }
+        let modelled: Vec<String> = (self.reinforcement.get(item.id()).into_iter().flatten())
+            .filter(|(_, m)| *m == Some(material))
+            .map(|(id, _)| id.to_string())
+            .collect();
+        if !modelled.is_empty() {
+            return Amount::Modelled(modelled);
         }
         for main in &mains {
             for c in list(main, "constituents").filter(|c| c["material"]["name"].as_str() == Some(material)) {
                 let name = main["name"].as_str().unwrap_or_default();
-                let delivered = self.delivered.contains_key(&(item.id(), name));
+                let delivered = !only(main) && self.delivered.contains_key(&(item.id(), name));
                 let volume = !delivered && matches!(self.own(item), Amount::Geometry | Amount::Stated);
-                let mass = c["massPerVolume"].is_number() || main["density"].as_f64().is_some_and(|d| d > 0.0);
+                let mass = c["massPerVolume"].is_number()
+                    || (c["massFraction"].is_number() && main["density"].as_f64().is_some_and(|d| d > 0.0));
                 if volume && mass {
                     return Amount::Ratio;
                 }
@@ -470,16 +498,17 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
         let doc = settled(doc.clone());
         let inventory = Inventory::new(documents, &doc);
         let hosts: HashSet<&str> = (inventory.items().iter())
-            .filter(|i| matches!(i.kind, Kind::Wall | Kind::Slab | Kind::Roof))
+            .filter(|i| matches!(i.kind, Kind::Wall | Kind::Slab | Kind::Roof | Kind::Component))
             .map(Item::id)
             .collect();
         for item in inventory.items() {
             let id = item.id();
             if item.kind == Kind::Component {
                 let v = item.value;
-                if let Some(of) = v["of"].as_str().filter(|of| !hosts.contains(of)) {
+                if let Some(of) = v["of"].as_str().filter(|of| !hosts.contains(of) || *of == id) {
                     found.push(format!(
-                        "{path}: component {id} is of {of}, which is no wall, slab or roof plate of its building"
+                        "{path}: component {id} is of {of}, which is no wall, slab, roof plate or other component of its \
+                         building"
                     ));
                 }
                 let layers = v["construction"].as_str().map(|c| (c, construction(&doc, c)));
@@ -533,10 +562,17 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
                     c["massFraction"].as_f64().or_else(|| Some(c["massPerVolume"].as_f64()? / density?)).unwrap_or(0.0)
                 })
                 .sum();
+            let name = material["name"].as_str().unwrap_or_default();
             if share > 1.0 + 1e-9 {
-                let name = material["name"].as_str().unwrap_or_default();
                 found.push(format!(
                     "{path}: the constituents of {name} are {share:.3} of its mass, more than the whole"
+                ));
+            }
+            // A share of no stated basis: at most the whole among themselves.
+            let fraction: f64 = list(material, "constituents").filter_map(|c| c["fraction"].as_f64()).sum();
+            if fraction > 1.0 + 1e-9 {
+                found.push(format!(
+                    "{path}: the constituents of {name} are {fraction:.3} of it by their fractions, more than the whole"
                 ));
             }
         });

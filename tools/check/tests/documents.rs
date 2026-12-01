@@ -678,6 +678,15 @@ fn the_inventory_of_0_4_is_checked() {
         // Constituents by mass per volume or by fraction; a material's source name.
         constituent(json!({"material": {"name": "Betonstahl B500B"}, "massPerVolume": 160})),
         constituent(json!({"material": {"name": "Stahlfasern"}, "massFraction": 0.02})),
+        // A share of no stated basis, or none stated; a material that is only its constituents; a reinforcement of a
+        // component.
+        constituent(json!({"material": {"name": "Holz"}, "fraction": 0.15})),
+        constituent(json!({"material": {"name": "Betonstahl"}})),
+        component(json!({"material": {"constituentsOnly": true, "constituents": [
+            {"material": {"name": "Beton C30/37"}}, {"material": {"name": "Betonstahl B500B"}}]}})),
+        component(json!({"material": {"name": "Stahlbeton", "constituentsOnly": false, "constituents": []}})),
+        component(json!({"kind": "reinforcement", "of": ID, "material": {"name": "B500B"},
+            "quantities": [{"quantity": "mass", "value": 12.4, "unit": "kg"}, {"quantity": "count", "value": 8, "unit": "piece"}]})),
         component(
             json!({"material": {"name": "Akustikplatte", "source": {"kind": "ifc", "texts": ["MF-Akustik 15 mm"]}}}),
         ),
@@ -749,9 +758,15 @@ fn the_inventory_of_0_4_is_checked() {
         component(json!({"sourceType": {"ids": "1Tp0StStb30x30Aa0Bb1Cc"}})),
         component(json!({"quantities": [{"quantity": "netVolume", "value": -1, "unit": "m3"}]})),
         component(json!({"quantities": [{"value": 1, "unit": "m3"}]})),
-        // A constituent is exactly one of a mass per volume and a fraction, and has its material.
-        constituent(json!({"material": {"name": "Betonstahl"}})),
+        // A constituent is at most one of a mass per volume, a mass fraction and a fraction, and has its material.
         constituent(json!({"material": {"name": "Betonstahl"}, "massPerVolume": 160, "massFraction": 0.06})),
+        constituent(json!({"material": {"name": "Betonstahl"}, "massFraction": 0.06, "fraction": 0.06})),
+        constituent(json!({"material": {"name": "Betonstahl"}, "massPerVolume": 160, "fraction": 0.06})),
+        constituent(json!({"material": {"name": "Betonstahl"}, "fraction": 1.2})),
+        constituent(json!({"material": {"name": "Betonstahl"}, "fraction": 0})),
+        // A material only of its constituents has them, and says so by a boolean.
+        component(json!({"material": {"name": "Stahlbeton", "constituentsOnly": true}})),
+        component(json!({"material": {"constituentsOnly": "yes", "constituents": []}})),
         constituent(json!({"massPerVolume": 160})),
         constituent(json!({"material": {"name": "Betonstahl"}, "massFraction": 1.2})),
         constituent(json!({"material": {"name": "Betonstahl"}, "massPerVolume": 0})),

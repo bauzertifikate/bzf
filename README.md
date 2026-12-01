@@ -160,8 +160,9 @@ So every program that works on a project can add to it, whatever it reads of it.
   balance still reads its simple envelope, one building has two derivations: the envelope from walls, slabs, roof
   plates and openings, as before; and an inventory of everything built.
   - **Components** (`components` on a storey, or on a part for what spans storeys): columns, beams, footings, piles,
-    stairs, ramps, railings, members, plates, coverings. Each has a `kind`, may belong to a wall, slab or roof plate
-    (`of`), has a `material` or a `construction`, and its shape as an extrusion (`body`: a profile, with holes for a
+    stairs, ramps, railings, members, plates, coverings, and reinforcement a source models on its own (bars, meshes,
+    tendons). Each has a `kind`, may belong to a wall, slab, roof plate or another component (`of`: a reinforcement of
+    the column it lies in), has a `material` or a `construction`, and its shape as an extrusion (`body`: a profile, with holes for a
     hollow section, swept along a direction, [SOLIDS.md](SOLIDS.md)) or as the solid its import kept (`solid`), or
     only the quantities its source states (`quantities`). A component read from a source model holds the type it is
     an instance of there (a column family's type) in `sourceType`, apart from its own ids in `source`. A component is
@@ -173,15 +174,18 @@ So every program that works on a project can add to it, whatever it reads of it.
     that does not insulate) is a component of kind `covering` and never enters a U-value; a layer that belongs to the
     thermal build-up goes into its item's construction. The storey's `floor` stays.
   - **A material's constituents** (`material.constituents`): what is mixed into it and is no layer of its own, the
-    reinforcement of reinforced concrete, by its mass per m³ of the whole or its share of the whole's mass. The
+    reinforcement of reinforced concrete, by its mass per m³ of the whole or its share of the whole's mass, or by a
+    share its source does not say is of the mass or the volume (`fraction`), or by none its source states. Where a
+    source names several materials of an item and none as the one the others are mixed into, the material is only its
+    constituents (`constituentsOnly`): its own name is no further material. The
     material's own values stay the whole's, so a U-value is unaffected; a reader that works out masses or
     environmental figures must read them, and reports them where it does not. A material read from a source model
     keeps the name it has there in `source.texts`, also when a person renames it.
   - **Amounts as installed** (`installed` on the building): an amount of one material, what it covers (items, kinds
     of component) and its evidence, as delivery notes give it. For each item and material, a calculation takes the
     amount from exactly one source, the first that applies: delivered, then the item's geometry, then a quantity its
-    source states, then what its method assumes; for a constituent, delivered, then the stated ratio times the item's
-    own volume, then assumed. An entry covers its material in every item it covers, whether or not the item states
+    source states, then what its method assumes; for a constituent, delivered, then reinforcement modelled as
+    components of the item of the same material, then the stated ratio times the item's own volume, then assumed. An entry covers its material in every item it covers, whether or not the item states
     it; its total is counted once, and a split per item is the method's, listed with its results. An item made of
     elements is counted by its elements. Two deliveries of one material covering one item are an error. So no amount
     is taken from two sources; where solids overlap, [SOLIDS.md](SOLIDS.md) "Limits" applies.

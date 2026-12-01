@@ -109,27 +109,44 @@
         "row": { "description": "The catalogue's row.", "type": "string" },
         "product": { "$ref": "#/$defs/product" },
         "constituents": {
-          "description": "Draft until spec 1.0. What the material holds that is mixed into it and is no layer of its own (`constituent`): the reinforcing steel of reinforced concrete, the fibres of a fibre board. Each is a material with its mass per m³ of the whole or its share of the whole's mass. The material's own values are those of the whole, its constituents included: its `density` is the whole's, and its `lambda` stays what a U-value is worked out with, so that a reader that does not know `constituents` reads the material as before and its U-value is unaffected. A constituent is not a part of an inhomogeneous layer (`layer.parts`), which lies beside the others through the layer and enters its U-value. A reader that works out masses or environmental figures from the material MUST read its constituents; one that does not know them and finds them reports that it left them out (VERSIONING.md). Only a constituent someone states is stored, with its evidence on the item that holds the material (a structural calculation's reinforcement ratio); a ratio a method assumes is that method's. Since 0.4.",
+          "description": "Draft until spec 1.0. What the material holds that is mixed into it and is no layer of its own (`constituent`): the reinforcing steel of reinforced concrete, the fibres of a fibre board. Each is a material with its mass per m³ of the whole or its share of the whole's mass. The material's own values are those of the whole, its constituents included: its `density` is the whole's, and its `lambda` stays what a U-value is worked out with, so that a reader that does not know `constituents` reads the material as before and its U-value is unaffected. A constituent is not a part of an inhomogeneous layer (`layer.parts`), which lies beside the others through the layer and enters its U-value. A reader that works out masses or environmental figures from the material MUST read its constituents; one that does not know them and finds them reports that it left them out (VERSIONING.md). Only a constituent someone states is stored, with its evidence on the item that holds the material (a structural calculation's reinforcement ratio); a ratio a method assumes is that method's. Where the source states several materials and none of them as the material the others are mixed into (an IFC material list, a constituent set), the material is only its constituents (`constituentsOnly`). Since 0.4.",
           "type": "array",
           "items": { "$ref": "#/$defs/constituent" }
+        },
+        "constituentsOnly": {
+          "description": "Draft until spec 1.0. The material is its `constituents` and nothing beside them: a source stated several materials for an item and none of them as the material the others are mixed into (an IFC material list, a material constituent set, a profile set of several materials). Every material the source named is a constituent, with the share it states, and the material's own `name` names the whole, not one more material: a reader that works out masses or environmental figures takes the constituents and nothing for the material's own name, so that nothing is counted twice. Its own values (`lambda`, `density`) are still the whole's, as a U-value takes them. Given with `constituents` only; left out, false. Since 0.4.",
+          "type": "boolean",
+          "default": false
         },
         "source": {
           "description": "Draft until spec 1.0. Where the material came from. A material read from a source model holds its name there in `source.texts`, the first text being that name, as a construction holds its type's name (`construction.source`); a person who renames the material changes `name` (and the `name` of an `installed` entry of it, building.json) and keeps `source`, so that what is kept about the material in the source model can still be written back to it under the name it has there (item-values.json, a `material` row). Since 0.4.",
           "$ref": "#/$defs/source"
         }
       },
+      "dependentRequired": { "constituentsOnly": ["constituents"] },
       "additionalProperties": true
     },
     "constituent": {
-      "description": "Draft until spec 1.0. A constituent of a material (`material.constituents`): the material it is and how much of the whole it is, as exactly one of `massPerVolume` (kg in each m³ of the whole: 160 kg/m³ of reinforcing steel in reinforced concrete) and `massFraction` (its share of the whole's mass, as a fraction). The shares of a material's constituents add up to at most 1, a mass per volume counting as its share of the whole's `density` where that is given. Since 0.4.",
+      "description": "Draft until spec 1.0. A constituent of a material (`material.constituents`): the material it is and how much of the whole it is, as at most one of `massPerVolume` (kg in each m³ of the whole: 160 kg/m³ of reinforcing steel in reinforced concrete), `massFraction` (its share of the whole's mass, as a fraction) and, since this draft, `fraction` (its share of the whole as its source states it, where the source does not say whether of the mass or of the volume). A constituent with none of them is one its source names without saying how much of the whole it is: a reader takes no amount of it from the building, and a method that needs one assumes it and lists it, as it does a ratio nobody stated (building.json `installed`). The shares of a material's constituents add up to at most 1 for each kind of share, a mass per volume counting as its share of the whole's `density` where that is given. A share is never computed by a writer from an assumption (a density nobody stated, a basis it guesses): it is stored as its source states it. Since 0.4.",
       "type": "object",
       "properties": {
         "material": { "$ref": "#/$defs/material" },
         "massPerVolume": { "description": "Its mass in each m³ of the whole, kg/m³.", "type": "number", "exclusiveMinimum": 0 },
-        "massFraction": { "description": "Its share of the whole's mass, as a fraction.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+        "massFraction": { "description": "Its share of the whole's mass, as a fraction.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "fraction": {
+          "description": "Its share of the whole as its source states it, as a fraction, where the source does not say whether it is a share of the mass or of the volume: an IFC material constituent's `Fraction` (\"of the total amount (volume or weight)\"). A method that takes it as one of them assumes so and lists it. Since 0.4.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
       },
       "required": ["material"],
-      "oneOf": [{ "required": ["massPerVolume"] }, { "required": ["massFraction"] }],
+      "oneOf": [
+        { "required": ["massPerVolume"] },
+        { "required": ["massFraction"] },
+        { "required": ["fraction"] },
+        { "not": { "anyOf": [{ "required": ["massPerVolume"] }, { "required": ["massFraction"] }, { "required": ["fraction"] }] } }
+      ],
       "additionalProperties": true
     },
     "layer": {
