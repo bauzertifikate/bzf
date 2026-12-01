@@ -117,18 +117,21 @@ impl Schemas {
 
 /// `value` with every `{"$conflict": {"values": [a, …]}}` replaced by `a`; a member settled by `null` left out.
 fn settled(value: Value) -> Value {
+    // A conflict: settled by the model's value where a re-import named it, else by the first.
+    fn first(value: &Value) -> Option<Value> {
+        let conflict = value.get("$conflict")?.as_object()?;
+        conflict.get("model").cloned().or_else(|| conflict.get("values")?.as_array()?.first().cloned())
+    }
+    // Settled by a removed value: the member or entry is left out.
+    let removed = |v: &Value| first(v).is_some_and(|f| f.is_null());
+    if let Some(f) = first(&value) {
+        return settled(f);
+    }
     match value {
-        Value::Object(mut map) => {
-            if let Some(Value::Object(conflict)) = map.remove("$conflict") {
-                let first = conflict.get("values").and_then(Value::as_array).and_then(|v| v.first().cloned());
-                return settled(first.unwrap_or(Value::Null));
-            }
-            let removed = |v: &Value| {
-                v.get("$conflict").and_then(|c| c["values"].as_array()).and_then(|a| a.first()) == Some(&Value::Null)
-            };
+        Value::Object(map) => {
             Value::Object(map.into_iter().filter(|(_, v)| !removed(v)).map(|(k, v)| (k, settled(v))).collect())
         }
-        Value::Array(items) => Value::Array(items.into_iter().map(settled).collect()),
+        Value::Array(items) => Value::Array(items.into_iter().filter(|v| !removed(v)).map(settled).collect()),
         other => other,
     }
 }
@@ -944,7 +947,9 @@ fn the_outcome_of_0_4_is_checked() {
         ]}),
         json!({"items": [{"item": ID, "state": "orphaned", "event": "dropped", "keys": ["k"]}],
             "orphaned": [{"item": ID, "keys": ["k"], "additions": {"material": {"constituents": []}}, "base": {},
-                "items": [{"into": ID, "list": "openings", "item": {"id": ID}}], "appliedTo": ID}]}),
+                "items": [{"into": ID, "list": "openings", "item": {"id": ID}}]}]}),
+        json!({"items": [{"item": ID, "state": "excluded", "event": "dropped"}, {"item": ID, "state": "live", "event": "matchedByName"}],
+            "orphaned": [{"item": ID, "keys": []}], "references": [{"item": ID, "field": "/construction", "to": ID}]}),
     ];
     for outcome in valid {
         let doc = import(outcome);
@@ -958,16 +963,34 @@ fn the_outcome_of_0_4_is_checked() {
         json!({"items": [{"item": ID, "state": "live", "from": ["S2"]}]}),
         json!({"keysCompared": "no"}),
         json!({"orphaned": [{"item": ID}]}),
-        json!({"orphaned": [{"item": ID, "keys": []}]}),
         json!({"orphaned": [{"item": ID, "keys": ["k"], "additions": []}]}),
+        json!({"references": [{"item": ID, "field": "host", "to": ID}]}),
+        json!({"references": [{"item": ID, "to": ID}]}),
         json!({"orphaned": [{"item": ID, "keys": ["k"], "items": [{"into": ID, "item": {}}]}]}),
-        json!({"orphaned": [{"item": ID, "keys": ["k"], "discarded": "yes"}]}),
         json!([]),
     ];
     for outcome in invalid {
         let doc = import(outcome);
         assert!(!s.errors("plan-import", &doc).is_empty(), "{doc} passed");
     }
+    // A person's settling of an orphan, recorded by the revision that does it.
+    let revision = |settled: Value| json!({"format": "bzf/1", "tree": {}, "settledOrphans": settled});
+    for ok in
+        [json!([{"import": ID, "item": ID, "appliedTo": ID}]), json!([{"import": ID, "item": ID, "discarded": true}])]
+    {
+        assert!(s.errors("revision", &revision(ok.clone())).is_empty(), "{ok}");
+    }
+    for bad in [
+        json!([{"import": ID, "item": ID}]),
+        json!([{"import": ID, "item": ID, "appliedTo": ID, "discarded": true}]),
+        json!([{"import": ID, "item": ID, "discarded": false}]),
+        json!([{"import": "imports/x.json", "item": ID, "discarded": true}]),
+    ] {
+        assert!(!s.errors("revision", &revision(bad.clone())).is_empty(), "{bad} passed");
+    }
+    // A re-import's conflict names the model's value; it is checked once settled by it.
+    let conflict = json!({"schema": "1.1", "planState": ID, "reader": {"$conflict": {"values": [3, "r 1"], "model": "r 1"}}, "kernel": "1", "buildings": []});
+    assert!(s.errors("plan-import", &conflict).is_empty());
 }
 
 /// A reader of edition 0.3.0 still reads what 0.4 writes: every document of the examples that the additions touch is

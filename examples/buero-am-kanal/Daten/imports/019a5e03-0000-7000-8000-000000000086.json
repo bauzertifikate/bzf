@@ -2925,11 +2925,6 @@
         "item": "019a5e03-0000-7000-8000-00000000001e",
         "state": "live",
         "event": "split",
-        "fields": [
-          "/label",
-          "/offset",
-          "/width"
-        ],
         "keys": [
           "2Pn1Bb2Cc3Dd4Ee5Ff6Gg2"
         ],

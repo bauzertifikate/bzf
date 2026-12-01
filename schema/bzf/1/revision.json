@@ -40,6 +40,22 @@
         "description": "Draft until spec 1.0. The variants this revision adopted, by their ids: it marks each variant adopted and applies its changes to the building document, and its `app` changes to the apps' own documents (variant.json; README, \"Variants\"). The building before a variant was adopted is the one in this revision's parent. Since 0.4.",
         "type": "array",
         "items": { "$ref": "common.json#/$defs/id" }
+      },
+      "settledOrphans": {
+        "description": "Draft until spec 1.0. What we had added to items the model dropped (plan-import.json `outcome.orphaned`) that this revision settled: the import that keeps it (its id, `imports/<id>.json`), the item, and either the item the additions were applied to (`appliedTo`, field by field; this revision's building holds them) or `discarded` (the history keeps them). An import document is never rewritten; a later re-import is given the orphans no revision settled. Since 0.4.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "import": { "$ref": "common.json#/$defs/id" },
+            "item": { "$ref": "common.json#/$defs/id" },
+            "appliedTo": { "$ref": "common.json#/$defs/id" },
+            "discarded": { "const": true }
+          },
+          "required": ["import", "item"],
+          "oneOf": [{ "required": ["appliedTo"] }, { "required": ["discarded"] }],
+          "additionalProperties": true
+        }
       }
     },
     "required": ["tree"]

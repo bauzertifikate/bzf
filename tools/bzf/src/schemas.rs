@@ -53,21 +53,25 @@ pub fn schema_of(path: &str) -> Option<&'static str> {
     }
 }
 
-/// `value` with every `{"$conflict": {"values": [a, …]}}` replaced by `a`: a document as the apps read it. A member
-/// whose conflict settles by `null` (a value one side removed) is left out.
+/// `value` with every `{"$conflict": {"values": [a, …]}}` replaced by `a`, or by its `model` where a re-import named
+/// the model's value: a document as the apps read it. A member or an array entry whose conflict settles by `null` (a
+/// value one side removed) is left out.
 pub fn settled(value: Value) -> Value {
+    // A conflict: settled by the model's value where a re-import named it, else by the first.
+    fn first(value: &Value) -> Option<Value> {
+        let conflict = value.get("$conflict")?.as_object()?;
+        conflict.get("model").cloned().or_else(|| conflict.get("values")?.as_array()?.first().cloned())
+    }
+    // Settled by a removed value: the member or entry is left out.
+    let removed = |v: &Value| first(v).is_some_and(|f| f.is_null());
+    if let Some(f) = first(&value) {
+        return settled(f);
+    }
     match value {
-        Value::Object(mut map) => {
-            if let Some(Value::Object(conflict)) = map.remove("$conflict") {
-                let first = conflict.get("values").and_then(Value::as_array).and_then(|v| v.first().cloned());
-                return settled(first.unwrap_or(Value::Null));
-            }
-            let removed = |v: &Value| {
-                v.get("$conflict").and_then(|c| c["values"].as_array()).and_then(|a| a.first()) == Some(&Value::Null)
-            };
+        Value::Object(map) => {
             Value::Object(map.into_iter().filter(|(_, v)| !removed(v)).map(|(k, v)| (k, settled(v))).collect())
         }
-        Value::Array(items) => Value::Array(items.into_iter().map(settled).collect()),
+        Value::Array(items) => Value::Array(items.into_iter().filter(|v| !removed(v)).map(settled).collect()),
         other => other,
     }
 }

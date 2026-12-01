@@ -140,8 +140,9 @@ So every program that works on a project can add to it, whatever it reads of it.
 - **Defaults are left out**, so a document read and written back keeps its bytes.
 - **Conflicts.** The store's merge keeps a value two writers changed differently as `{"$conflict": {"base", "values"}}`
   in place of the value. A document holding conflicts is validated as the apps read it: each conflict settled by its
-  first value. A re-import of a source model writes conflicts too, the model's value first (below, "Imports of a
-  source model"); `null` among the values stands for a removed value, and settled by it the field is left out.
+  first value. A re-import of a source model writes conflicts too, naming the model's value in `model` and putting
+  it first (below, "Imports of a source model"); a reader that knows `model` settles by it. `null` among the values
+  stands for a removed value: a member or an array entry settled by it is left out.
 - **Stated facts and their proof** (drafts since 0.4: their definitions in the stable `common.json` say "Draft until
   spec 1.0."). One building document feeds an energy balance and a
   life-cycle assessment from the same facts. A product names the datasets it is declared by (`product.declarations`,
@@ -270,26 +271,34 @@ So every program that works on a project can add to it, whatever it reads of it.
   facts we filled in and everything that refers to an item by its id survive:
   1. *Ids are carried by the model's keys.* The new import's items take the ids of the previous import's items that
      hold one of their keys (`source.ids`; one item may hold several, so the match is by the intersection of key
-     sets). One item whose keys spread over several is split, the part holding its first key keeps the id; several
-     whose keys are now one item's are merged, it takes the id of the largest. Both go into `lineage`. Where no key
-     matches, an item of the same kind and build-up lying where one of the previous import lay takes its id
-     (`matchedByPlace`). Keys are never compared across models: a plan state of another model, or one that names
-     none, is matched by place only (`outcome.keysCompared: false`).
+     sets), or the id of an item an earlier import had whose key returns. One item whose keys spread over several is
+     split, the part holding its first key keeps the id; several whose keys are now one item's are merged, it takes
+     the id of the largest. Both go into `lineage`; where keys regroup among several items on both sides, each pair
+     that shares most is the same item, and no lineage is written. Where no key matches, an item of the same kind and
+     build-up lying where one of the previous import lay takes its id (`matchedByPlace`); a storey, a part or a
+     construction of a name unique on both sides takes the id of that name's (`matchedByName`). Keys are never
+     compared across models: a plan state of another model, or one that names none, is merged only where a person
+     confirmed that it is the same building, and then matched by place and name only (`outcome.keysCompared:
+     false`).
   2. *The merge is three-way*, field by field: the previous import is the base, the building as it stands ours, the
-     new import theirs. What only one side changed is taken from it; what we filled in and the model never had stays;
-     an item we removed stays removed while the model has it. Where the model and we changed the same field
-     differently, it depends on the source: a model read from IFC makes the field a conflict with the model's value
-     first, so every reader calculates with the model's value until a person settles it; other sources (LoD2, a house
-     typed by its dimensions) keep our edit, which sits on top of them.
-  3. *Nothing of ours is dropped.* An item the model no longer has leaves the building; what we had added to it (the
-     fields we filled in or corrected, the items we drew in it) is kept in the import's `outcome.orphaned` and merged
-     on it again when its key returns, or applied to another item or discarded by a person (`appliedTo`,
-     `discarded`, the only change ever made to an import after it is written).
-  4. *What happened is written once,* in the new import's `outcome`: per item its state after the import (`live`,
-     `conflict`, `excluded`, `orphaned`, `gone`) and what happened (`new`, `changed`, `matchedByPlace`, `returned`,
-     `split`, `merged`, `settled`, `dropped`), with the fields concerned. An item not listed is live and unchanged.
-     What refers to an item from outside the building (a calculation's assignments) follows the carried ids, and
-     `lineage` for splits and merges.
+     new import theirs. What only one side changed is taken from it; what we filled in and the model never had stays.
+     Where the model and we changed the same field differently, it depends on the source: a model read from IFC makes
+     the field a conflict that names the model's value (`model`) and puts it first, so every reader calculates with
+     the model's value until a person settles it, and keeps every value of ours; other sources (LoD2, a house typed
+     by its dimensions) keep our edit, which sits on top of them. Evidence goes with the value it proves.
+  3. *An item we removed stays removed*, while the model has it, when the model drops it and when its key returns
+     (`excluded`).
+  4. *Nothing of ours is dropped.* An item the model no longer has leaves the building; what we had added to it (the
+     fields we filled in or corrected, the items we drew in it) is kept in the import's `outcome.orphaned`, carried
+     into each newer import's outcome, and merged on it again when its key returns. A person may apply it to another
+     item or discard it; the revision that does so records it (revision.json `settledOrphans`). An import document is
+     never rewritten: results name it by its hash. What we drew that refers to a dropped item otherwise (its
+     construction, the room it lies within) stays and is listed (`outcome.references`).
+  5. *What happened is written once,* in the new import's `outcome`: per item its state after the import (`live`,
+     `conflict`, `excluded`, `orphaned`, `gone`) and what happened (`new`, `changed`, `matchedByPlace`,
+     `matchedByName`, `returned`, `split`, `merged`, `settled`, `dropped`), with the fields concerned. An item not
+     listed is live and unchanged. What refers to an item from outside the building (a calculation's assignments)
+     follows the carried ids, and `lineage` for splits and merges.
 - **Variants** (a draft since 0.4). A variant, `variants/<id>.json`, is a named list of changes over a building in the
   roadmap's change ops: an alternative to compare, where a roadmap's steps follow one another in time. Three rules
   keep a building and its variants in step:

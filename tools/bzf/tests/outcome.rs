@@ -76,18 +76,40 @@ fn what_is_orphaned_is_listed_both_ways() {
         d["outcome"]["items"].as_array_mut().unwrap().pop();
     });
     assert!(has(&errors(&tree), "does not list it as orphaned"), "{:?}", errors(&tree));
-    // Discarded by a person: no longer listed, still valid.
+    // An orphan of an item that had no keys is valid: it returns only by a person's action.
+    let tree = with_outcome(|d| d["outcome"]["orphaned"][0]["keys"] = json!([]));
+    assert!(errors(&tree).is_empty(), "{:?}", errors(&tree));
+}
+
+/// An item we removed stays excluded when the model drops it: listed so, it is in no import of its own.
+#[test]
+fn an_excluded_item_the_model_dropped_is_in_no_import() {
     let tree = with_outcome(|d| {
-        d["outcome"]["items"].as_array_mut().unwrap().pop();
-        d["outcome"]["orphaned"][0]["discarded"] = json!(true);
+        let items = d["outcome"]["items"].as_array_mut().unwrap();
+        items.push(
+            json!({"item": COLUMN_S3, "state": "excluded", "event": "dropped", "keys": ["1Sa1Bb2Cc3Dd4Ee5Ff6Gg9"]}),
+        );
+        items.remove(3);
+        d["outcome"]["orphaned"] = json!([]);
     });
     assert!(errors(&tree).is_empty(), "{:?}", errors(&tree));
+}
+
+/// What we drew that names a dropped item is listed by references the project has.
+#[test]
+fn references_name_items_the_project_has() {
+    let window = "019a5e03-0000-7000-8000-000000000016";
+    let tree =
+        with_outcome(|d| d["outcome"]["references"] = json!([{"item": window, "field": "/host", "to": COLUMN_S3}]));
+    assert!(errors(&tree).is_empty(), "{:?}", errors(&tree));
+    let tree = with_outcome(|d| d["outcome"]["references"] = json!([{"item": window, "field": "/host", "to": OTHER}]));
+    assert!(has(&errors(&tree), &format!("names {OTHER}")), "{:?}", errors(&tree));
 }
 
 #[test]
 fn orphaned_keys_are_keys_an_earlier_import_of_the_model_held() {
     let tree = with_outcome(|d| d["outcome"]["orphaned"][0]["keys"] = json!(["3Xx1Bb2Cc3Dd4Ee5Ff6Gg9"]));
-    assert!(has(&errors(&tree), "by the key 3Xx1Bb2Cc3Dd4Ee5Ff6Gg9, which no earlier import of its model held"));
+    assert!(has(&errors(&tree), "by the key 3Xx1Bb2Cc3Dd4Ee5Ff6Gg9, which no earlier import held"));
     // Without the import of Index a they cannot be told; its column is then nowhere either.
     let mut tree = office();
     tree.remove(IMPORT_A);
@@ -97,7 +119,16 @@ fn orphaned_keys_are_keys_an_earlier_import_of_the_model_held() {
 }
 
 #[test]
-fn a_conflict_settled_by_a_removed_value_leaves_the_field_out() {
+fn a_conflict_settled_by_a_removed_value_leaves_the_member_or_entry_out() {
     let doc = json!({"uValue": {"$conflict": {"base": 1.3, "values": [null, 0.9]}}, "gValue": {"$conflict": {"values": [0.5, null]}}});
     assert_eq!(settled(doc), json!({"gValue": 0.5}));
+    let doc = json!({"classifications": [{"scheme": "a", "value": "1"}, {"$conflict": {"values": [null, {"scheme": "b", "value": "3"}], "model": null}}]});
+    assert_eq!(settled(doc), json!({"classifications": [{"scheme": "a", "value": "1"}]}));
+}
+
+/// A re-import's conflict is settled by the model's value it names, whatever the order of its values.
+#[test]
+fn a_re_import_s_conflict_settles_by_its_model() {
+    let doc = json!({"uValue": {"$conflict": {"base": 1.3, "values": [0.9, 1.1], "model": 1.1}}});
+    assert_eq!(settled(doc), json!({"uValue": 1.1}));
 }

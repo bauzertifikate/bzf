@@ -137,25 +137,30 @@ and means what it meant; a reader that does not merge imports ignores it. README
 
 - `plan-import.json` `outcome`: what the import did to the items of its model. `items`, each item whose state after
   the import is anything but live and unchanged: `item`, `state` (`live`, `conflict`, `excluded`, `orphaned`,
-  `gone`), `event` (`new`, `changed`, `matchedByPlace`, `returned`, `split`, `merged`, `settled`, `dropped`), the
-  `fields` concerned as JSON Pointers, its `keys`, and `from`, `formerKeys`, `candidates` where they apply.
-  `orphaned`, what we had added to items the model no longer has: `item`, `keys`, `additions` (only the fields we
-  filled in or corrected, nested as in the item), `base` (the model's values of them), `items` we drew in it as
-  variant-style `add`s (`into`, `list`, `item`), and a person's `discarded` or `appliedTo`, the only change made to an
-  import after it is written. `keysCompared: false` where the previous import is of another model, whose keys are
-  never compared.
+  `gone`), `event` (`new`, `changed`, `matchedByPlace`, `matchedByName`, `returned`, `split`, `merged`, `settled`,
+  `dropped`), the `fields` concerned as JSON Pointers, its `keys`, and `from`, `formerKeys`, `candidates` where they
+  apply. `orphaned`, what we had added to items the model no longer has: `item`, `keys` (empty for an item that had
+  none, which returns only by a person's action), `additions` (only the fields we filled in or corrected, nested as
+  in the item), `base` (the model's values of them), `items` we drew in it as variant-style `add`s (`into`, `list`,
+  `item`). `references` from what we drew to dropped items. `keysCompared: false` where the previous import is of
+  another model and a person confirmed it is the same building; keys are never compared across models.
+- An item we removed stays `excluded` when the model drops it and when its key returns; `gone` is never an item we
+  removed.
+- `revision.json` `settledOrphans`: a person's applying or discarding of an orphan is recorded by the revision that
+  does it. An import document is never rewritten.
 - `plan-import.json` `lineage`: an import that carries the previous import's ids writes only its splits and merges
   (the first part of a split keeps the id, a merge takes the largest item's).
-- The rule of the merge, by the source: a field the model and we changed differently is a conflict with the model's
-  value first for a model read from IFC, so every reader calculates with the model's value; our edit for other
-  sources.
+- The rule of the merge, by the source: a field the model and we changed differently is a conflict for a model read
+  from IFC, the model's value first and in `model`, every value of ours kept; our edit for other sources. Evidence
+  goes with the value it proves.
 - Note on the stable `common.json` `conflict`: its values are in canonical order as the store's merge writes them; a
-  conflict a re-import writes has the model's value first instead. `null` among the values now stands for a removed
-  value, and a field settled by it is left out (a reader of 0.3.0 settles it to `null`; the store's merge never wrote
-  one). `bzf check` settles conflicts this way.
+  conflict a re-import writes names the model's value in the new draft member `model` and puts it first. A reader
+  that knows `model` settles by it. `null` among the values stands for a removed value, and a member or array entry
+  settled by it is left out (a reader of 0.3.0 settles it to `null`; the store's merge never wrote one). `bzf check`
+  settles conflicts this way.
 - `bzf check`: an outcome names only items the project's imports or buildings have, each where its state puts it
-  (live, conflict, excluded in the import; orphaned, gone not), lists what is orphaned both ways, and keeps it by keys
-  an earlier import of the same model held (a note where no such import is there).
+  (live and conflict in the import; orphaned and gone not), lists what is orphaned both ways, and keeps it by keys an
+  earlier import of the same model held (not checked for another model; a note where no such import is there).
 - Example `buero-am-kanal`: the import of Index a, and the import of Index b with its outcome and lineage: a window's
   U-value a person took from the product and the model changed, held in the building as a conflict; a column the
   model dropped, its stated reinforcement kept as orphaned; a curtain-wall opening split into two fields. The
