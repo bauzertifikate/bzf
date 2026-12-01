@@ -1,8 +1,8 @@
 # The solids of a building
 
 A draft part of the spec (CC BY 4.0). A building document stores walls as lines with a build-up, slabs as outlines
-with a top, roof plates as outlines in a plane, openings as a place in a wall or a roof, and dormers by their outline
-and roof shape. This text says which solid each of
+with a top, roof plates as outlines in a plane, openings as a place in a wall or a roof, dormers by their outline
+and roof shape, and components (since 0.4) by an extrusion. This text says which solid each of
 them is, so that every program that draws, exports or measures a building from the same document works on the same
 bodies. It belongs to [`building.json`](schema/bzf/1/building.json) and is a draft as that schema is.
 
@@ -203,6 +203,64 @@ names. The dormer's roof stands over the walls of the part's storeys underneath 
 Where `host` names a roof plate (not made of elements), the outline, its corners put vertically onto the plate's plane,
 is cut out of that plate's solid. Where the outline reaches over the plate's edge, the cut is a notch.
 
+## Components
+
+A component (`components` on a storey or a part: a column, a beam, a footing, a member, a covering) whose `body` is
+an extrusion has one solid: the region its `profile` encloses, in the plane through `at` at right angles to
+`direction`, swept along `direction` (straight up where it is left out) from that plane by `length`.
+
+- **The profile's frame.** Its points are millimetres along two axes from `at`, u and v. Where `direction` is
+  vertical, up or down, u is the project's x-axis and v its y-axis, so that a column's or a pile's profile is drawn as
+  in plan. Otherwise u is horizontal, at right angles to `direction` and to its left seen from above, and v is the
+  cross product `direction` × u, which points upwards for a horizontal or rising direction: a beam's profile is drawn
+  as its section with its height along v. The frame is that of the direction as written, and it changes at the
+  vertical: `[1, 0, 1000]` turns it a quarter, `[1, 0, -1000]` mirrors it against `[0, 0, -1]`. A writer therefore
+  rounds the direction to integers first and works out the profile in that frame, and writes a direction it reads as
+  vertical as exactly vertical.
+- **The profile** is a simple ring: three corners or more, none twice, an area, and no edge meeting another but at
+  the corner they share. It is written counter-clockwise in (u, v); the region it encloses is the same whichever way
+  it runs. A hollow section has `holes`, each a simple ring wholly inside the profile, touching neither it nor another
+  hole, written clockwise; the region is the profile's less its holes. A profile or holes that break these rules, or
+  a `direction` of no length, give no solid, and `bzf check` reports them.
+- **Faces.** The solid's two ends are the profile, with its holes, at the start and at `length` along the
+  direction; its sides stand on the edges of the profile and of its holes and run along the direction. A sloping member's ends are therefore at right angles to it,
+  not plumb.
+- **Material.** A component of one `material` has its name on its solid.
+- **Layers.** A component with a `construction` has its solid whole, then a solid for each layer of the
+  construction: the same profile, the layers following one another along `direction` from the profile's plane in the
+  construction's order, each as thick as the layer. For a component the profile's side is the first layer's (where a
+  wall's first layer is its outside): a ceiling swept down from under its slab names its battens first. Its `length`
+  is the construction's thickness to within 0.5 mm; `bzf check` reports one that is not, and the layers' slices run
+  on their own thicknesses. A layer thinner than 0.5 mm has no solid. A layer's material is its material's name, else
+  the construction's name.
+- **No trimming.** A component's solid is never cut by walls, slabs, roofs or other components, nor does it cut
+  them: a column standing in a wall, or a curtain wall's mullion in the wall's plane, shares that volume with it, as
+  under "Limits".
+- **No envelope.** A component is never a surface of a building's envelope. An energy method takes the envelope from
+  walls, slabs, roof plates and openings; a column in an exterior wall lies within the wall's layers or is a thermal
+  bridge.
+
+Profiles are whole millimetres. A section a writer cannot give within 1 % of its area that way (a thin steel or
+aluminium section), a curved profile and an oblique extrusion (a direction not at right angles to the profile) are no
+`body`: such a component keeps its import's solid, or goes with its stated quantities.
+
+A component without a body, or with a body of another kind than `extrusion`, has no solid by these rules. Where it
+names the solid its import kept (`solid`), its solid is that one, which lies in the plan import and not in the
+building document (rule `imported`); otherwise it has none (`noBody`) and only its stated `quantities`.
+
+## Solids kept from an import
+
+A plan import keeps the solids a reader gave for its items exactly (plan-import.json `solids`), and an element, and
+since 0.4 a wall, slab, roof plate, opening or component, may name its own by `solid`. A kept solid is valid while the
+item's geometric fields (building.json lists them for each item) and everything that shapes its stored solid are as
+that import gave them: for a wall, the openings it hosts, its storey's level and height where it has no `bottom` and
+`top` of its own, and for a wall between parts its partner's openings; for a roof plate, the roof openings and
+dormers it hosts. A layered item's kept solid gives each layer its share of the volume by the layers' thicknesses,
+unless the import keeps a solid per layer, as elements have it. The solids of this
+text stay those of the stored geometry for every purpose but one: a program that measures a quantity of an item (the
+volume of a curved or gabled wall a model gave exactly, a stair's concrete) takes it from the item's kept solid while
+that is valid, else from the solids of this text, and says which.
+
 ## Items made of elements
 
 A wall, slab or roof plate whose elements carry plates is those plates. Each element's plate is one solid, made as a
@@ -217,6 +275,8 @@ its material. Such a wall has no solid of its own and its openings have none: th
 | `noBody` | A built wall without a construction, thickness, length or height, or cut back to nothing; a roof plate without a plane; an opening, roof opening or dormer without a body or outside its host | The rules leave nothing of it |
 | `noBuildUp` | A slab without a construction or with fewer than three corners | There is no thickness to give it |
 | `host` | An opening, roof opening or dormer whose host wall, roof plate or dormer wall has no solid of its own | Its host is made of elements, or has none |
+| `noBody` | A component without a body or `solid`, with a body of another kind, or with a profile or holes that break the rules | The rules give it no shape |
+| `imported` | A component without a body (or with one these rules leave nothing of) that names its import's solid | Its solid lies in the plan import |
 
 ## The expected solids
 
@@ -238,16 +298,20 @@ its material. Such a wall has no solid of its own and its openings have none: th
 - `tolerance`: how close an implementation has to come. `point` is a distance in millimetres, `volume` a share of
   the volume.
 - `solids`: every solid, in the building's order: each wall whole, then its layers, then its openings, then those of
-  its partner where it is a wall between parts; the storey's slabs; then the part's roof plates, roof openings and
-  dormers (each dormer's walls, roof and openings).
-  - `item`, `kind` (`wall`, `slab`, `roof`, `opening`), `part` and, except for part-level items (roof plates, roof
-    openings, dormers and dormer openings), `storey`: the item by id and where it stands. An opening in a wall between
+  its partner where it is a wall between parts; the storey's slabs; the storey's components, each whole and then its
+  layers; then the part's roof plates, roof openings and dormers (each dormer's walls, roof and openings), and the
+  part's components.
+  - `item`, `kind` (`wall`, `slab`, `roof`, `opening`, `component`), `part` and, except for part-level items (roof
+    plates, roof openings, dormers and dormer openings, a part's components), `storey`: the item by id and where it
+    stands. An opening in a wall between
     parts has a solid in each wall of the pair, the second with the partner's part and storey.
-  - `layer` and `material` on a layer's solid; `element` on an element's plate.
+  - `layer` and `material` on a layer's solid; `material` on a component of one material; `element` on an element's
+    plate.
   - `volume` in mm³, or `sheet` as `true` for a surface.
   - `faces`: the faces as lists of rings of `[x, y, z]`, in millimetres to the thousandth.
-- `without`: every wall, slab, roof plate and opening that has no solid, with the `rule` from the table above. A
-  roof opening is listed with `kind` `opening`, and a dormer that has no solid at all once, with `kind` `roof`.
+- `without`: every wall, slab, roof plate, opening and component that has no solid, with the `rule` from the table
+  above. A roof opening is listed with `kind` `opening`, and a dormer that has no solid at all once, with `kind`
+  `roof`.
 
 **Tolerance.** An implementation reproduces a file when it makes the same solids for the same items and leaves the
 same items without one, each solid's volume is within 0.1 % of the stated one, and every corner it makes lies within
@@ -265,17 +329,18 @@ millimetre, which is well inside the tolerance.
 
 Not covered by an example yet: an exterior wall running into an exterior wall that passes, a wall standing on a
 plate or rising through one, a square end at a very sharp corner, a window cut by the roof, items made of elements,
-surfaces, the rules `noBody` and `host`, a roof opening without a host (a surface on the roof as drawn), and `gable`,
-`hip` and `flat` dormers. The rules above are the specification for them; expected solids will follow with examples
+surfaces, the rules `noBody`, `host` and `imported`, a roof opening without a host (a surface on the roof as drawn),
+`gable`, `hip` and `flat` dormers, and components. The rules above are the specification for them; expected solids will follow with examples
 that hold such items. The reference implementation's own tests (`tools/solids/tests/rules.rs`) cover some of them: a
-roof opening without a host, dormers of all four kinds, and an opening in a wall between parts whose storeys stand at
-different levels.
+roof opening without a host, dormers of all four kinds, an opening in a wall between parts whose storeys stand at
+different levels, and components: extrusions up, down, across and sloping, a build-up sliced along one, and the
+components without a solid.
 
 ## A reference implementation
 
 [`tools/solids`](tools/solids/) is a Rust library, `bzf-solids`, that makes the solids of a building document by
 these rules. `solids` gives every solid of a building, `without` every wall, slab, roof plate and opening without one
-with its rule from the table above, and `file` writes both in the format of the expected solids. `bzf solids` prints
+(and, since 0.4, every component without one) with its rule from the table above, and `file` writes both in the format of the expected solids. `bzf solids` prints
 that file for a project or a building document (README, "The `bzf` program"). The library is licensed as the rest of
 the code in `tools/` is, Apache-2.0 OR MIT, and Bauzertifikate's own programs make their solids with it.
 

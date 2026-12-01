@@ -82,9 +82,19 @@
           "items": { "$ref": "common.json#/$defs/evidence" }
         },
         "systems": {
-          "description": "Its technical building systems (EPBD Art. 2(6)): heating, hot water, cooling, ventilation, built-in lighting, building automation, on-site generation and storage, and the charging points and meters that go with them.",
+          "description": "Its technical building systems (EPBD Art. 2(6)): heating, hot water, cooling, ventilation, built-in lighting, building automation, on-site generation and storage, and the charging points and meters that go with them. Each is on the building's plot and, where it generates, behind the building's meter; generation outside the plot that the building's owner holds a share in or draws from is no system of the building (`offSiteGeneration`).",
           "type": "array",
           "items": { "$ref": "#/$defs/system" }
+        },
+        "offSiteGeneration": {
+          "description": "Generation outside the building's plot that a life-cycle assessment takes into account (DIN SPEC 91606, renewable electricity from outside the plot): a PV array or a wind turbine the owner holds a share in, connected to the building by a private line or through the public grid (`offSite`). It is no system of the building: an energy balance (DIN/TS 18599, the GEG's own generation) takes nothing from it unless its own rules say so, and a reader that does not know this list reads nothing of it, as before. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/offSite" }
+        },
+        "installed": {
+          "description": "Amounts of materials as installed, stated for a set of items rather than item by item (`installed`): the reinforcing steel of the delivery notes, the pipes of a distribution as invoiced. For each item and each material it holds, a calculation takes the amount from exactly one source, the first that applies, so that no amount is taken from two sources (where solids overlap, SOLIDS.md \"Limits\" applies): an entry here covering the item and the material (delivered); else the item's geometry (a component's body, an item's kept solid while it is valid, the plates of an item made of elements, else the stored layers of a wall, slab, roof plate or dormer, a storey's `floor` build-up over the storey's floor area); else a quantity the source states for the item (`component.quantities`); else what the calculation's method assumes, listed with its results. An item made of elements whose elements carry plates has no amount of its own: it is its elements; an element without a plate has none either: its owner's layer counts. For a constituent of a material (common.json `constituent`, the reinforcing steel of a concrete) the second source is the stated constituent times the item's own volume of that material, by its geometry or a quantity its source states, never a delivered total (a `massFraction` needs the material's `density` too); without such a volume it is what the method assumes; there is no third. An entry covers its material in every item it covers, whether or not the item states that material (delivered reinforcing steel for concrete whose ratio nobody stated); its amount is the total for all those items together and is counted once; how a calculation splits it per item, for per-item figures or a table of values (item-values.json), is its method's, listed with its results. A calculation may show beside it what geometry or a ratio would have given, as a check. Two entries of one material covering the same item are an error, and a calculation counts neither of them and lists them. An entry that covers no item of the building (a delivery for the site's facilities) is listed and never counted. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/installed" }
         }
       },
       "required": ["schema", "id"],
@@ -114,6 +124,11 @@
           "description": "Dormers (Gauben) on the part's roof. Since 0.4.",
           "type": "array",
           "items": { "$ref": "#/$defs/dormer" }
+        },
+        "components": {
+          "description": "Components of the part that span storeys (`component`): a stair through several storeys, a column of a hall. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/component" }
         },
         "terrain": {
           "description": "The ground along stretches of its facades where it lies at another level than `ground`.",
@@ -194,7 +209,7 @@
         },
         "height": { "description": "Up to the next storey's level, mm.", "type": "integer", "default": 0 },
         "floor": {
-          "description": "The floor build-up on the slab (screed, insulation), a construction; its top is the finished floor.",
+          "description": "The floor build-up on the slab (screed, insulation), a construction; its top is the finished floor. A further floor build-up that does not insulate and every other covering are components of kind `covering` (since 0.4); a build-up that insulates goes into a construction, of the slab or of the storey, since a covering never enters a U-value.",
           "$ref": "common.json#/$defs/id"
         },
         "walls": { "type": "array", "items": { "$ref": "#/$defs/wall" } },
@@ -205,6 +220,11 @@
           "description": "The built parts as the plans give them (frame and cladding, a slab's plate), each pointing at its wall, slab or roof plate.",
           "type": "array",
           "items": { "$ref": "#/$defs/element" }
+        },
+        "components": {
+          "description": "The built parts of the storey that are no wall, slab, roof plate, opening or element (`component`): its columns, beams, footings, stairs, railings, a curtain wall's mullions and transoms, its coverings. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/component" }
         },
         "classifications": {
           "description": "Which class the storey belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
@@ -252,6 +272,14 @@
         "between": {
           "description": "The wall of an abutting building part this half-wall stands against: both walls name each other, and each holds its part of the wall between the parts on its own part's side of the shared line (half of one inner wall each, or each its own). Each half says `exterior: false`, so that a reader that does not know `between` takes it for an inner wall; a stretch of a half its partner does not cover faces outdoors. An opening between the parts is recorded once, in one half, and goes through both (SOLIDS.md). Since 0.4.",
           "$ref": "common.json#/$defs/id"
+        },
+        "facade": {
+          "description": "How the wall is built where it is more than a wall of layers: `curtainWall` (a curtain wall, Vorhang- or Pfosten-Riegel-Fassade). A curtain wall is a wall in every other respect, so that a reader that does not know `facade` reads a wall with windows: its glazed fields are its openings (`kind` `window`), each to the axes of the mullions and transoms around it, with the field's `uValue` (U_cw by EN ISO 12631: glass, its share of mullions and transoms and the glass edge's ψ) and the glass's `gValue`, so that the frames lie in the openings' region and not in the spandrel; its opaque spandrels are its `construction`; and its mullions and transoms are components of kind `member` whose `of` is the wall. Its envelope, solar gains and U-values follow from these as for any wall with windows, and it is never a kind of wall of its own. Any other value is kept. Since 0.4.",
+          "anyOf": [{ "enum": ["curtainWall"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`line`, `placement`, `bottom`, `top`, `kind`, and `construction` with its layers' thicknesses). A wall a model gave exactly (curved, gabled, stepped) keeps its true volume this way while the stored wall stays the simple one. A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
+          "type": "string"
         },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
@@ -418,6 +446,10 @@
         "top": { "description": "Its top, mm.", "type": "integer" },
         "construction": { "description": "Its build-up.", "$ref": "common.json#/$defs/id" },
         "elements": { "description": "Its elements, outside first.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`outline`, `holes`, `top`, and `construction` with its layers' thicknesses). A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
+          "type": "string"
+        },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "classifications": {
@@ -468,6 +500,10 @@
           ]
         },
         "product": { "$ref": "common.json#/$defs/product" },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`host`, `offset`, `sill`, `width`, `height`). A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
+          "type": "string"
+        },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "classifications": {
@@ -658,6 +694,10 @@
         "plate": { "$ref": "#/$defs/plate" },
         "construction": { "description": "Its build-up.", "$ref": "common.json#/$defs/id" },
         "elements": { "description": "Its elements, outside first.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`plate`, and `construction` with its layers' thicknesses). A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
+          "type": "string"
+        },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "classifications": {
@@ -716,7 +756,7 @@
         "of": { "description": "The wall, slab or roof plate it is part of.", "$ref": "common.json#/$defs/id" },
         "layer": { "description": "Which of their layers, outside first, by its index; where the layers have ids (common.json `layer`), the index still counts.", "type": "integer", "minimum": 0 },
         "plate": { "$ref": "#/$defs/plate" },
-        "solid": { "description": "The solid it came as, in its plan state's import: valid while the plate is unchanged.", "type": "string" },
+        "solid": { "description": "The solid it came as, in its plan state's import: valid while the plate is unchanged. Since 0.4 walls, slabs, roof plates, openings and components may name theirs the same way.", "type": "string" },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "classifications": {
@@ -901,7 +941,7 @@
         "id": { "$ref": "common.json#/$defs/id" },
         "label": { "$ref": "common.json#/$defs/label" },
         "kind": {
-          "description": "What it is.",
+          "description": "What it is. Since 0.4 also a `lift`, an `escalator` or a moving walk, and a `tank` (for fuel, water or a sprinkler system).",
           "anyOf": [
             {
               "enum": [
@@ -922,14 +962,17 @@
                 "chargingPoint",
                 "meter",
                 "automation",
-                "lighting"
+                "lighting",
+                "lift",
+                "escalator",
+                "tank"
               ]
             },
             { "$ref": "common.json#/$defs/newerValue" }
           ]
         },
         "type": {
-          "description": "Its type within its kind. Known values: a boiler `standard`, `lowTemperature` or `condensing`; a heat pump by its source, `outdoorAir`, `exhaustAir`, `ground` or `water`; an electric heater `storage` or `direct`; a thermal storage `hotWater`, `buffer` or `combined`; emitters `radiators`, `underfloor`, `wallOrCeiling` or `air`; a ventilation unit `exhaust` or `supplyAndExhaust`; a charging point `ac` or `dc`; a meter by what it measures (a carrier); automation `bacs`, `roomControl`, `indoorQualitySensors` or `indoorQualityControls`. Any other is kept.",
+          "description": "Its type within its kind. Known values: a boiler `standard`, `lowTemperature` or `condensing`; a heat pump by its source, `outdoorAir`, `exhaustAir`, `ground` or `water`; an electric heater `storage` or `direct`; a thermal storage `hotWater`, `buffer` or `combined`; emitters `radiators`, `underfloor`, `wallOrCeiling` or `air`; a ventilation unit `exhaust` or `supplyAndExhaust`; a charging point `ac` or `dc`; a meter by what it measures (a carrier); automation `bacs`, `roomControl`, `indoorQualitySensors` or `indoorQualityControls`; a lift `traction` or `hydraulic`; an escalator `escalator` or `movingWalk`; a tank by what it holds, `heatingOil`, `water`, `rainwater` or `sprinkler`. Any other is kept.",
           "type": "string"
         },
         "services": { "description": "The energy services it serves.", "type": "array", "items": { "$ref": "common.json#/$defs/service" } },
@@ -938,7 +981,7 @@
         "endOfLife": { "description": "The year it is expected to be replaced, where someone assessed it (EPBD Annex V: remaining lifespan).", "$ref": "common.json#/$defs/year" },
         "output": { "description": "Nominal output, kW: heat for a generator, cooling for a cooling unit, charging power for a charging point.", "type": "number", "minimum": 0 },
         "peakPower": { "description": "A PV array's peak power, kWp.", "type": "number", "minimum": 0 },
-        "volume": { "description": "A thermal storage's volume, litres (not m³).", "type": "number", "minimum": 0 },
+        "volume": { "description": "A thermal storage's or a tank's volume, litres (not m³).", "type": "number", "minimum": 0 },
         "energy": { "description": "A battery's usable capacity, kWh: an amount of energy, not a volume.", "type": "number", "minimum": 0 },
         "area": { "description": "Collector or module area, m².", "type": "number", "minimum": 0 },
         "flowTemperature": { "description": "The design supply temperature of a distribution or of emitters, °C: whether the heating can run at low temperature follows from it (EPBD Annex V).", "type": "number" },
@@ -972,12 +1015,22 @@
         "coverage": { "description": "The share of its services' demand it covers where several generators share it (a heat pump with a gas boiler for the peaks), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "perDwelling": { "description": "One like it in each dwelling (an Etagenheizung) rather than one for the building.", "type": "boolean", "default": false },
         "count": { "description": "How many alike it stands for: charging points, room devices.", "type": "integer", "minimum": 1, "default": 1 },
-        "feeds": { "description": "The systems it supplies.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
-        "serves": { "description": "What it serves: parts, storeys, spaces; all of the building where absent.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
-        "location": { "description": "The space or storey it stands in.", "$ref": "common.json#/$defs/id" },
-        "on": { "description": "The roof plate or wall it is mounted on: a PV array's or collectors' orientation and tilt follow from it.", "$ref": "common.json#/$defs/id" },
-        "product": { "$ref": "common.json#/$defs/product" },
-        "values": { "description": "Further product values as the data sheet gives them (efficiencies, COP or SCOP, standing loss), each by a name its reader knows; opaque to others.", "type": "object" },
+        "refrigerant": {
+          "description": "The refrigerant it holds, where it holds one (a heat pump, a cooling unit, an air conditioner): the substance by its designation (EN 378, ISO 817: `R290`, `R32`, `R410A`) and its charge, kg, as its type plate or data sheet states them. Since 0.4.",
+          "type": "object",
+          "properties": {
+            "substance": { "type": "string", "minLength": 1 },
+            "charge": { "description": "The charge, kg.", "type": "number", "exclusiveMinimum": 0 }
+          },
+          "required": ["substance"],
+          "additionalProperties": true
+        },
+        "usageCategory": { "description": "A lift's usage category of VDI 4707-1 (`1`, very low, to `5`, very high), as text. A category by another standard (EN ISO 25745-2 counts 1 to 6) is not written here. Since 0.4.", "type": "string", "minLength": 1 },
+        "efficiencyClass": { "description": "A lift's energy efficiency class of VDI 4707-1 (`A`, the best, to `G`), as stated. A class by another standard is not written here; an escalator has no class field yet. Since 0.4.", "type": "string", "minLength": 1 },
+        "ratedLoad": { "description": "A lift's rated load, kg. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
+        "speed": { "description": "A lift's or escalator's rated speed, m/s. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
+        "stops": { "description": "How many stops a lift serves. Since 0.4.", "type": "integer", "minimum": 2 },
+        "travel": { "description": "A lift's travel or an escalator's rise, mm: from the lowest stop to the highest. Since 0.4.", "type": "integer", "minimum": 0 },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "classifications": {
           "description": "Which class the system belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
@@ -992,6 +1045,182 @@
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "kind"],
+      "additionalProperties": true
+    },
+    "component": {
+      "description": "A component: a built part that is no wall, slab, roof plate, opening or layer of one, as a source model or a plan gives it: a column, a beam, a footing, a pile, a stair, a ramp, a railing, a curtain wall's mullion or transom (`member`), a plate, a covering (a suspended ceiling, a cladding, a lining, a further floor build-up). It lies in a storey's `components`, or in a part's where it spans storeys. Its shape is its `body` (an extrusion), or the solid its import kept (`solid`), or, where neither is known, only the quantities its source states (`quantities`); its build-up is a `material` or a `construction`, never both. A component is never an envelope surface: an energy balance takes its envelope from the walls, slabs, roof plates and openings, and a column in an exterior wall lies within the wall's layers or is a thermal bridge, never a face of its own. A reader that does not know components leaves them out: the envelope stays as it was, and a life-cycle assessment lacks them, which VERSIONING.md asks it to report. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "description": "Its name, as the source gives it: \"Stütze C12\".", "type": "string" },
+        "kind": {
+          "description": "What it is: `column`, `beam`, `footing`, `pile`, `stair` (a stair or a flight of one), `ramp`, `railing`, `member` (a curtain wall's mullion or transom, a frame's member), `plate` (a plate that is no slab and no roof: a landing, a cover), `covering` (a suspended ceiling, a rear-ventilated cladding, a lining or a floor build-up that does not insulate), `other`, or a newer kind. A layer that belongs to the thermal build-up of a wall, slab or roof (an inner insulating lining, a floor build-up with insulation) is no covering: it goes into that item's construction (a construction of its own for the rooms that have it), since a covering never enters a U-value.",
+          "anyOf": [
+            { "enum": ["column", "beam", "footing", "pile", "stair", "ramp", "railing", "member", "plate", "covering", "other"] },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "of": {
+          "description": "The wall, slab or roof plate of the same building it belongs to, where it belongs to one: a curtain wall's members (of the wall), a ceiling's suspended covering (of the slab above it), a wall's cladding (of the wall).",
+          "$ref": "common.json#/$defs/id"
+        },
+        "body": { "$ref": "#/$defs/body" },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`body`, and `construction` with its layers' thicknesses). A stair or a railing a model gave exactly keeps its true volume this way. A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from its `body` by SOLIDS.md, else from its `quantities`, and says which. Since 0.4.",
+          "type": "string"
+        },
+        "material": { "description": "Its material, where it is of one: a column's reinforced concrete, a member's aluminium.", "$ref": "common.json#/$defs/material" },
+        "construction": {
+          "description": "Its build-up, where it has layers (a covering of boards on battens): a construction of the building. Its layers lie through its body along the body's `direction`, the first at the profile (for a component, the profile's side is the first layer's, where a wall's first layer is its outside), and the body's `length` is their thickness, to within 0.5 mm.",
+          "$ref": "common.json#/$defs/id"
+        },
+        "quantities": {
+          "description": "The quantities its source states for it (`quantity`): an IFC model's base quantities, a schedule's line.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/quantity" }
+        },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the component belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`): a DIN 276 cost group a model states. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the component (common.json `evidence`): a reinforcement ratio by the structural calculation (`/material/constituents/0`), a stated quantity by a schedule (`/quantities/0`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "kind"],
+      "not": { "required": ["material", "construction"] },
+      "additionalProperties": true
+    },
+    "body": {
+      "description": "A component's shape as a fact: an extrusion, or a newer kind of body (an object with another `kind`, or a string), kept as it came and written back unchanged; a reader that does not know it takes the component's kept solid or its stated quantities. Since 0.4.",
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "description": "An extrusion: the region its `profile` encloses, in the plane through `at` at right angles to `direction`, swept along `direction` by `length`, as most columns, beams, footings, piles and members are. The profile's points are mm in its own frame (u, v) from `at`: where `direction` is vertical, up or down, u is the project's x and v its y, so that a column's or a pile's profile is drawn as in plan; otherwise u is horizontal, at right angles to `direction` and to its left seen from above, and v is `direction` × u, upwards for a horizontal beam. The profile is a simple ring (no edge meets another but at the corner they share), written counter-clockwise in (u, v); a reader takes the region it encloses, less its `holes`, whichever way each runs. The frame is that of the direction as written: a writer rounds the direction to integers first and works out the profile in that frame, and writes a direction it reads as vertical as exactly vertical. Profiles are whole millimetres: a section a writer cannot give within 1 % of its area that way (a thin steel or aluminium section), a curved profile and an oblique extrusion (a direction not at right angles to the profile) are no `body`; such a component keeps its import's solid (`solid`) or goes with its stated `quantities`. Its solid is SOLIDS.md's (\"Components\").",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "extrusion" },
+                "profile": { "description": "The section, mm, in the frame (u, v) from `at`.", "$ref": "common.json#/$defs/ring" },
+                "holes": {
+                  "description": "Holes through it, a hollow section's (a tube, a hollow mullion), mm in the same frame: each a simple ring wholly inside the profile, apart from it and from the others, written clockwise.",
+                  "type": "array",
+                  "items": { "$ref": "common.json#/$defs/ring" }
+                },
+                "at": { "description": "Where the profile's origin lies, mm: x, y and height above ±0,00.", "$ref": "common.json#/$defs/point3" },
+                "direction": {
+                  "description": "The direction it is swept in: x, y and height, any length but not zero (`[0, 0, -1]` for a pile from its head down). Straight up where left out.",
+                  "type": "array",
+                  "prefixItems": [{ "type": "integer" }, { "type": "integer" }, { "type": "integer" }],
+                  "items": false,
+                  "minItems": 3,
+                  "not": { "const": [0, 0, 0] },
+                  "default": [0, 0, 1]
+                },
+                "length": { "description": "How far it is swept, mm.", "type": "integer", "exclusiveMinimum": 0 }
+              },
+              "required": ["kind", "profile", "at", "length"],
+              "additionalProperties": true
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": { "kind": { "not": { "enum": ["extrusion"] } } },
+          "required": ["kind"],
+          "additionalProperties": true
+        },
+        { "type": "string" }
+      ]
+    },
+    "quantity": {
+      "description": "A quantity an item's source states for it, as an IFC model's base quantities, a schedule's line or a bill of quantities give it: which quantity, its value and its unit. It is a fact of the source: one the import took from the model needs no evidence entry, as the item's `source` says where it came from; one a person or another document adds or corrects is proven on the item (`evidence`, the field `/quantities/<index>`). A calculation takes a quantity from the item's geometry where it has some and may list the stated one beside it; it takes the stated one where the item has no geometry (building `installed` gives the order). Since 0.4.",
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "description": "Which quantity: `netVolume`, `grossVolume`, `netArea`, `grossArea`, `length`, `mass`, `count`, or another.",
+          "anyOf": [
+            { "enum": ["netVolume", "grossVolume", "netArea", "grossArea", "length", "mass", "count"] },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "value": { "type": "number", "minimum": 0 },
+        "unit": { "$ref": "#/$defs/unit" }
+      },
+      "required": ["quantity", "value", "unit"],
+      "additionalProperties": true
+    },
+    "unit": {
+      "description": "The unit of a stated quantity or an installed amount: `m3`, `m2`, `m`, `kg`, `t`, `piece`, or another, as a dataset's declared unit is written (common.json `datasetRef`). Since 0.4.",
+      "anyOf": [{ "enum": ["m3", "m2", "m", "kg", "t", "piece"] }, { "type": "string", "minLength": 1 }]
+    },
+    "offSite": {
+      "description": "A generating plant outside the building's plot (building `offSiteGeneration`): what it is, its size, who owns it and how its energy reaches the building. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "kind": {
+          "description": "What it is: `photovoltaic`, `wind`, or another.",
+          "anyOf": [{ "enum": ["photovoltaic", "wind"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "peakPower": { "description": "A PV array's peak power, kWp.", "type": "number", "minimum": 0 },
+        "output": { "description": "Nominal electrical output, kW.", "type": "number", "minimum": 0 },
+        "share": { "description": "The share of the plant the building's owner holds, or the building draws, as a fraction.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "ownership": {
+          "description": "Who owns it: `owned` (the building's owner), `coOwned` (the owner holds a share), `notOwned`, or another.",
+          "anyOf": [{ "enum": ["owned", "coOwned", "notOwned"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "connection": {
+          "description": "How its energy reaches the building: `direct` (by a private line of its own), `grid` (through the public grid only), or another.",
+          "anyOf": [{ "enum": ["direct", "grid"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "year": { "description": "The year it was installed.", "$ref": "common.json#/$defs/year" },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "classifications": { "type": "array", "items": { "$ref": "common.json#/$defs/classification" } },
+        "evidence": { "description": "What proves its values (common.json `evidence`): the contract of the share.", "type": "array", "items": { "$ref": "common.json#/$defs/evidence" } },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "kind"],
+      "additionalProperties": true
+    },
+    "installed": {
+      "description": "An amount of one material as installed, for the items it covers (building `installed`, where the order of the sources an amount is taken from is stated): what it is, how much, which items, and what proves it. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "material": { "description": "The material, by value, matched to the items' materials (main materials and constituents) by its `name`, byte for byte; it covers that material in every item it covers, whether or not the item states it. A writer that renames a material renames it here too.", "$ref": "common.json#/$defs/material" },
+        "amount": { "description": "How much, in `unit`.", "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "covers": {
+          "description": "The items it covers: those `items` names (walls, slabs, roof plates, elements, openings, components, dormers, systems, and storeys for their `floor` build-up, of this building), with the elements of an item made of elements, and every component of a kind `kinds` names. Left out or empty, it covers none.",
+          "type": "object",
+          "properties": {
+            "items": { "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+            "kinds": {
+              "description": "Kinds of component (`component.kind`).",
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          },
+          "additionalProperties": true
+        },
+        "evidence": {
+          "description": "What proves it (common.json `evidence`): the delivery notes (`delivered`), an invoice of quantities. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "material", "amount", "unit"],
       "additionalProperties": true
     },
     "override": {

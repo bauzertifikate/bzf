@@ -79,6 +79,9 @@ pub struct Part {
     /// Dormers on the part's roof.
     #[serde(default)]
     pub dormers: Vec<Dormer>,
+    /// Components that span storeys.
+    #[serde(default)]
+    pub components: Vec<Component>,
 }
 
 /// A storey.
@@ -104,6 +107,9 @@ pub struct Storey {
     /// The built parts as a source gives them, each pointing at its wall, slab or roof plate.
     #[serde(default)]
     pub elements: Vec<Element>,
+    /// Its components: columns, beams, footings, stairs, members, coverings.
+    #[serde(default)]
+    pub components: Vec<Component>,
 }
 
 /// A wall: a reference line in plan and where its layers lie relative to it.
@@ -311,6 +317,51 @@ pub struct Element {
     /// Its plate.
     #[serde(default)]
     pub plate: Option<Plate>,
+}
+
+/// A component: a built part that is no wall, slab, roof plate, opening or layer of one.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Component {
+    /// Its id.
+    pub id: Id,
+    /// Its shape; none where it has none, or one of a kind this crate does not know.
+    #[serde(default, deserialize_with = "lenient")]
+    pub body: Option<Body>,
+    /// Its material, where it is of one.
+    #[serde(default)]
+    pub material: Option<Material>,
+    /// Its build-up, where it has layers.
+    #[serde(default)]
+    pub construction: Option<Id>,
+    /// The key of the solid its import kept for it.
+    #[serde(default)]
+    pub solid: Option<String>,
+}
+
+/// A component's shape.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Body {
+    /// A profile in the plane through `at` at right angles to `direction`, swept along it by `length`.
+    Extrusion {
+        /// The section, mm, in its own frame from `at` (SOLIDS.md, "Components").
+        profile: Vec<Point>,
+        /// Holes through it, a hollow section's, in the same frame.
+        #[serde(default)]
+        holes: Vec<Vec<Point>>,
+        /// Where the profile's origin lies, mm.
+        at: [i64; 3],
+        /// The direction it is swept in; straight up where the document leaves it out.
+        #[serde(default = "up")]
+        direction: [i64; 3],
+        /// How far, mm.
+        length: i64,
+    },
+}
+
+fn up() -> [i64; 3] {
+    [0, 0, 1]
 }
 
 /// What an element is.

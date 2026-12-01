@@ -97,7 +97,7 @@
           "if": { "properties": { "row": { "const": "material" } }, "required": ["row"] },
           "then": {
             "properties": {
-              "name": { "description": "The material's name in the source model, as an item's `material.name` keeps it: \"Beton C30/37\".", "type": "string", "minLength": 1 }
+              "name": { "description": "The material's name in the source model: the first of its `material.source.texts` where it has them (since 0.4, kept when a person renames the material), else its `material.name`: \"Beton C30/37\".", "type": "string", "minLength": 1 }
             },
             "required": ["name"]
           }

@@ -99,7 +99,7 @@ canonical JSON, revisions, heads, merge, received files), how a document is name
 ([HASHES.md](HASHES.md)), the project as one `.bzf` file, the envelope of results and issued documents (which
 revision, which kernel version, to whom), signatures over a result ([SIGNATURES.md](SIGNATURES.md), a draft), and
 the rules that turn a building document's
-walls, slabs, roof plates and openings into solids ([SOLIDS.md](SOLIDS.md), a draft; the solids themselves are
+walls, slabs, roof plates, openings and components into solids ([SOLIDS.md](SOLIDS.md), a draft; the solids themselves are
 derived and never stored). Not in it: our kernel and the builders that
 derive figures from the model (envelope, areas, quantities, U-values, the DIN/TS 18599 balance are never stored in
 the model), the
@@ -153,6 +153,45 @@ So every program that works on a project can add to it, whatever it reads of it.
   programme gives it before the rooms are drawn. A construction read from a source model's type keeps the type's ids
   and name in its `source`. Only what is stated is stored: a value a program proposes stays in
   that program's own document until a person confirms it, and a class or a dataset a method chooses is the method's.
+- **The inventory beyond layered items** (drafts since 0.4; the definitions in the stable `common.json` say "Draft
+  until spec 1.0."). So that the stored building is complete enough for a life-cycle assessment while an energy
+  balance still reads its simple envelope, one building has two derivations: the envelope from walls, slabs, roof
+  plates and openings, as before; and an inventory of everything built.
+  - **Components** (`components` on a storey, or on a part for what spans storeys): columns, beams, footings, piles,
+    stairs, ramps, railings, members, plates, coverings. Each has a `kind`, may belong to a wall, slab or roof plate
+    (`of`), has a `material` or a `construction`, and its shape as an extrusion (`body`: a profile, with holes for a
+    hollow section, swept along a direction, [SOLIDS.md](SOLIDS.md)) or as the solid its import kept (`solid`), or
+    only the quantities its source states (`quantities`). A component is never an envelope surface.
+  - **A curtain wall** is a wall with `facade: "curtainWall"`: its glazed fields, each to the axes of the members
+    around it with the field's U-value, are its openings, its spandrels its construction, its mullions and transoms
+    components of kind `member` of the wall. A reader that does not know `facade` reads a wall with windows, which is
+    right for the envelope. A covering (a suspended ceiling, a rear-ventilated cladding, a lining or floor build-up
+    that does not insulate) is a component of kind `covering` and never enters a U-value; a layer that belongs to the
+    thermal build-up goes into its item's construction. The storey's `floor` stays.
+  - **A material's constituents** (`material.constituents`): what is mixed into it and is no layer of its own, the
+    reinforcement of reinforced concrete, by its mass per m³ of the whole or its share of the whole's mass. The
+    material's own values stay the whole's, so a U-value is unaffected; a reader that works out masses or
+    environmental figures must read them, and reports them where it does not. A material read from a source model
+    keeps the name it has there in `source.texts`, also when a person renames it.
+  - **Amounts as installed** (`installed` on the building): an amount of one material, what it covers (items, kinds
+    of component) and its evidence, as delivery notes give it. For each item and material, a calculation takes the
+    amount from exactly one source, the first that applies: delivered, then the item's geometry, then a quantity its
+    source states, then what its method assumes; for a constituent, delivered, then the stated ratio times the item's
+    own volume, then assumed. An entry covers its material in every item it covers, whether or not the item states
+    it; its total is counted once, and a split per item is the method's, listed with its results. An item made of
+    elements is counted by its elements. Two deliveries of one material covering one item are an error. So no amount
+    is taken from two sources; where solids overlap, [SOLIDS.md](SOLIDS.md) "Limits" applies.
+  - **Building services** for a life-cycle assessment: lifts, escalators and tanks; a lift's usage category and
+    efficiency class (VDI 4707-1), rated load, speed, stops and travel; the refrigerant any system holds, with its
+    charge. `systems` hold what is on the plot, behind the building's meter. Generation outside the plot that the
+    owner holds a share in or draws from (DIN SPEC 91606) is no system of the building: it goes into
+    `offSiteGeneration`, with its ownership and connection, which no energy balance credits and no older reader reads.
+  - **Kept solids.** Walls, slabs, roof plates, openings and components, like elements before them, may name the
+    exact solid their plan state's import kept (`solid`). It is valid while the item's geometric fields, and what
+    shapes its stored solid from outside it (a wall's openings and storey, a roof plate's roof openings and dormers),
+    are as that import gave them; a quantity is then measured from it, else from the stored geometry, and every other
+    derivation works on the stored geometry. Profiles are whole millimetres: a section that cannot be given within 1 %
+    of its area, a curved profile and an oblique extrusion are kept as a solid or go with stated quantities.
 - **Facts, not results.** The model stores facts about the building, as entered or received. What a method works out
   from them is never stored in it, by any app: areas, quantities, the U-value of a layered construction, an energy
   balance, a life-cycle assessment, a roadmap's figures, a rating. A value that a product's data sheet states (a
@@ -234,7 +273,8 @@ So every program that works on a project can add to it, whatever it reads of it.
   2. A variant is open (`status` left out), adopted or dropped; these are stored. Whether an open variant is
      **broken** is not stored but derived: it is broken where a change names an item that is not in its base state
      (a `set` or `remove` whose target is gone, an `add` into an item that is gone, an `add` of an item its base
-     state already holds, as after a sibling variant was adopted, an item in `affects` that is gone), or where its
+     state already holds, as after a sibling variant was adopted, an item in `affects` that is gone, an item of its
+     state that names by `of` or `host` an item the variant removed, since 0.4; nothing is removed along with it), or where its
      base has no state (a declined step, a dropped or broken variant). A reader derives no figures
      for a broken variant, says why, and keeps it as it is; it is open again once the item returns or a person
      re-points or removes the change. A broken variant is no error of the document; a `base` that is not in the
@@ -334,7 +374,7 @@ bzf verify examples/haus-am-hang/Ergebnisse/Energieberatung/Energieausweis/ergeb
 
 | Command | What it does |
 |---|---|
-| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Ends with 1 if a rule is broken |
+| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount, a component's profile that is no simple ring, two deliveries of one material for one item, a kept solid its import does not hold), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Ends with 1 if a rule is broken |
 | `bzf pack [--history \| --share] <folder> <file.bzf>` | Writes the folder as one `.bzf` file: a snapshot without the store, `--history` with it, `--share` only what may leave the organisation |
 | `bzf unpack <file.bzf> <folder>` | Unpacks into a folder that is new or empty, refusing what the rules for reading refuse |
 | `bzf hash <document.json>` | The hash that results and issues name the document by ([HASHES.md](HASHES.md)) |
@@ -367,8 +407,10 @@ ids, a product's declarations, evidence.
 building document only: the wall between the two parts with a door through it, a roof window, a light dome on the
 Anbau's flat roof and a shed dormer. [`examples/buero-am-kanal/`](examples/buero-am-kanal/) is a fictional office
 of 2027 read from an IFC model: two plan states of one model (bid and design), a joined wall that holds two of the
-model's elements, two variants (the second over the first), and a life-cycle result with figures for the building and
-each variant and its table of values per item. People,
+model's elements, its inventory (precast columns with a stated reinforcement ratio, footings and a ground slab under
+one delivery of reinforcing steel, a stair kept as its import's exact solid, a suspended ceiling, a roof pavilion
+with a curtain wall, a lift, a heat pump with its refrigerant), two variants (the second over the first), and a
+life-cycle result with figures for the building and each variant and its table of values per item. People,
 projects and records in the examples are fictional. Referenced photographs, plans, invoices and issued PDFs are not
 included.
 

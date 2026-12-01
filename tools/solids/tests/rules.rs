@@ -636,3 +636,159 @@ fn a_dormer_whose_outline_is_no_rectangle_has_no_solid() {
     assert_eq!(left.len(), 1);
     assert_eq!((left[0].id.0.as_str(), left[0].kind, left[0].rule), ("d", Kind::Roof, Rule::NoBody));
 }
+
+/// A component's extrusion (SOLIDS.md, "Components"): its profile in plan where it runs straight up or down, across a
+/// horizontal or sloping direction otherwise; a build-up sliced along it; and the components without a solid.
+#[test]
+fn components_are_their_extrusions_and_their_layers_slice_them() {
+    let column = json!({ "id": "c", "kind": "column", "material": { "name": "Stahlbeton" },
+        "body": { "kind": "extrusion", "profile": [[0, 0], [300, 0], [300, 300], [0, 300]], "at": [1000, 2000, 0], "length": 2800 } });
+    // A pile from its head down, its profile written clockwise: the region it encloses counts.
+    let pile = json!({ "id": "p", "kind": "pile",
+        "body": { "kind": "extrusion", "profile": [[0, 0], [0, 400], [400, 400], [400, 0]], "at": [0, 0, -500], "direction": [0, 0, -1], "length": 6000 } });
+    // A beam along y, its profile across it: u runs along -x, v upwards.
+    let beam = json!({ "id": "b", "kind": "beam",
+        "body": { "kind": "extrusion", "profile": [[-100, -400], [100, -400], [100, 0], [-100, 0]], "at": [3000, 0, 2800], "direction": [0, 5, 0], "length": 5000 } });
+    // A stringer rising at 30° along x.
+    let stringer = json!({ "id": "s", "kind": "stair",
+        "body": { "kind": "extrusion", "profile": [[0, 0], [60, 0], [60, 250], [0, 250]], "at": [0, 0, 0], "direction": [1732, 0, 1000], "length": 4000 } });
+    // A ceiling of two layers hung under a slab, swept downwards from the slab: battens first, then the boards.
+    let covering = json!({ "id": "k", "kind": "covering", "construction": "ceiling", "of": "slab",
+        "body": { "kind": "extrusion", "profile": [[0, 0], [4000, 0], [4000, 3000], [0, 3000]], "at": [0, 0, 2600], "direction": [0, 0, -1], "length": 40 } });
+    let none =
+        json!({ "id": "n", "kind": "railing", "quantities": [{ "quantity": "length", "value": 12.5, "unit": "m" }] });
+    let kept = json!({ "id": "i", "kind": "stair", "solid": "i" });
+    let crossed = json!({ "id": "x", "kind": "plate",
+        "body": { "kind": "extrusion", "profile": [[0, 0], [1000, 1000], [1000, 0], [0, 1000]], "at": [0, 0, 0], "length": 10 } });
+    let newer = json!({ "id": "v", "kind": "beam", "body": { "kind": "sweep", "path": [] } });
+    // A hollow mullion: a 50 × 150 tube with walls of 3 mm.
+    let tube = json!({ "id": "h", "kind": "member",
+        "body": { "kind": "extrusion", "profile": [[0, 0], [50, 0], [50, 150], [0, 150]],
+            "holes": [[[3, 3], [3, 147], [47, 147], [47, 3]]], "at": [0, 0, 0], "length": 3000 } });
+    let storeys = json!([{ "id": "eg", "level": 0, "height": 2800,
+        "components": [column, pile, beam, stringer, covering, none, kept, crossed, newer, tube] }]);
+    let mut b = building(
+        storeys,
+        json!({ "components": [{ "id": "t", "kind": "column",
+        "body": { "kind": "extrusion", "profile": [[0, 0], [200, 0], [200, 200]], "at": [0, 0, 0], "length": 6000 } }] }),
+    );
+    b.constructions.push(
+        serde_json::from_value(json!({ "id": "ceiling", "name": "Abhangdecke", "layers": [
+            { "material": { "name": "Lattung" }, "thickness": 0.025 },
+            { "material": { "name": "Gipskarton" }, "thickness": 0.015 }
+        ] }))
+        .unwrap(),
+    );
+    let out = all(&b);
+    let of = |id: &str| -> Vec<&Solid> { out.iter().filter(|s| s.kind == Kind::Component && s.id.0 == id).collect() };
+
+    let c = of("c");
+    assert_eq!(c.len(), 1);
+    assert_eq!(c[0].material.as_deref(), Some("Stahlbeton"));
+    assert_eq!(c[0].storey, Some(0));
+    assert!(close(c[0].volume(), 300.0 * 300.0 * 2800.0));
+    assert_eq!(heights(c[0]), (0.0, 2800.0));
+    let xs: Vec<f64> = c[0].faces.iter().flat_map(|f| &f.rings).flatten().map(|p| p[0]).collect();
+    assert!(xs.iter().all(|x| (1000.0..=1300.0).contains(x)), "drawn as in plan: {xs:?}");
+
+    let p = of("p");
+    assert!(close(p[0].volume(), 400.0 * 400.0 * 6000.0));
+    assert_eq!(heights(p[0]), (-6500.0, -500.0));
+
+    let beam = of("b");
+    assert!(close(beam[0].volume(), 200.0 * 400.0 * 5000.0));
+    assert_eq!(heights(beam[0]), (2400.0, 2800.0));
+    let ys: Vec<f64> = beam[0].faces.iter().flat_map(|f| &f.rings).flatten().map(|p| p[1]).collect();
+    assert!(ys.iter().all(|y| (-1e-6..=5000.0 + 1e-6).contains(y)));
+
+    let s = of("s");
+    assert!(close(s[0].volume(), 60.0 * 250.0 * 4000.0));
+    let (low, high) = heights(s[0]);
+    assert!((high - low - (2000.0 + 250.0 * 1732.0 / 2000.0)).abs() < 1.0, "{low} {high}");
+
+    // The whole covering, then a slice per layer from its top down, which together fill it.
+    let k = of("k");
+    assert_eq!(k.len(), 3);
+    assert_eq!((k[0].layer, k[1].layer, k[2].layer), (None, Some(0), Some(1)));
+    // Swept down from under the slab, the first layer (the battens) lies at the profile, the boards below them.
+    assert_eq!(k[1].material.as_deref(), Some("Lattung"));
+    assert_eq!(heights(k[1]), (2575.0, 2600.0));
+    assert_eq!(heights(k[2]), (2560.0, 2575.0));
+    assert!(close(k[1].volume() + k[2].volume(), k[0].volume()));
+
+    let h = of("h");
+    assert!(close(h[0].volume(), (50.0 * 150.0 - 44.0 * 144.0) * 3000.0));
+    assert_eq!(h[0].faces.len(), 2 + 4 + 4);
+
+    // A part's component stands in no storey.
+    assert_eq!(of("t")[0].storey, None);
+    assert!(close(of("t")[0].volume(), 200.0 * 200.0 / 2.0 * 6000.0));
+
+    let rules: Vec<(String, Rule)> = without(&b, &out).into_iter().map(|w| (w.id.0, w.rule)).collect();
+    assert_eq!(
+        rules,
+        vec![
+            ("n".into(), Rule::NoBody),
+            ("i".into(), Rule::Imported),
+            ("x".into(), Rule::NoBody),
+            ("v".into(), Rule::NoBody)
+        ]
+    );
+    assert!(of("x").is_empty() && of("v").is_empty());
+}
+
+/// A ring is simple where it has three corners or more, none twice, an area, and no edge meets another but at the
+/// corner they share.
+#[test]
+fn which_profiles_are_simple() {
+    use bzf_solids::simple;
+    assert!(simple(&[[0, 0], [10, 0], [0, 10]]));
+    assert!(simple(&[[0, 0], [10, 0], [10, 10], [5, 3], [0, 10]]));
+    assert!(simple(&[[0, 0], [0, 10], [10, 10], [10, 0]]));
+    assert!(!simple(&[[0, 0], [10, 0]]));
+    assert!(!simple(&[[0, 0], [10, 0], [20, 0]]));
+    assert!(!simple(&[[0, 0], [10, 0], [10, 10], [0, 0], [0, 5]]));
+    assert!(!simple(&[[0, 0], [10, 10], [10, 0], [0, 10]]));
+    assert!(!simple(&[[0, 0], [10, 0], [10, 10], [10, 5], [0, 10]]));
+    assert!(!simple(&[[0, 0], [10, 0], [5, 0], [5, 10]]));
+    assert!(!simple(&[[0, 0], [10, 0], [10, 10], [0, 10], [5, 0]]));
+}
+
+/// A hollow section's holes lie wholly inside its profile, apart from it and from one another.
+#[test]
+fn which_sections_have_a_solid() {
+    use bzf_solids::section;
+    let square = [[0, 0], [100, 0], [100, 100], [0, 100]];
+    assert!(section(&square, &[]));
+    assert!(section(&square, &[vec![[10, 10], [40, 10], [40, 40]], vec![[60, 60], [90, 60], [90, 90]]]));
+    assert!(!section(&square, &[vec![[10, 10], [140, 10], [140, 40]]]));
+    assert!(!section(&square, &[vec![[0, 10], [40, 10], [40, 40]]]));
+    assert!(!section(&square, &[vec![[200, 200], [240, 200], [240, 240]]]));
+    assert!(!section(&square, &[vec![[10, 10], [90, 10], [90, 90], [10, 90]], vec![[20, 20], [30, 20], [30, 30]]]));
+    assert!(!section(&square, &[vec![[10, 10], [50, 10], [50, 50]], vec![[50, 10], [80, 10], [80, 50]]]));
+}
+
+/// The profile's frame is that of the direction as written: just off the vertical it turns, and downwards it mirrors,
+/// so an asymmetric section (an angle) lies otherwise than on an exactly vertical direction.
+#[test]
+fn the_frame_is_that_of_the_direction_as_written() {
+    use bzf_solids::frame;
+    let near = |a: [f64; 3], b: [f64; 3]| (0..3).all(|k| (a[k] - b[k]).abs() < 1e-3);
+    let (u, v, _) = frame([0, 0, -1]).unwrap();
+    assert!(near(u, [1.0, 0.0, 0.0]) && near(v, [0.0, 1.0, 0.0]));
+    let (u, v, _) = frame([1, 0, 1000]).unwrap();
+    assert!(near(u, [0.0, 1.0, 0.0]) && near(v, [-1.0, 0.0, 0.0]), "a quarter turn: {u:?} {v:?}");
+    let (u, v, _) = frame([1, 0, -1000]).unwrap();
+    assert!(near(u, [0.0, 1.0, 0.0]) && near(v, [1.0, 0.0, 0.0]), "mirrored: {u:?} {v:?}");
+    // An angle 100 × 50 swept down: written exactly vertical its long leg lies along x, just off the vertical along y.
+    let angle = |direction: [i64; 3]| {
+        let pile = json!({ "id": "a", "kind": "pile", "body": { "kind": "extrusion",
+            "profile": [[0, 0], [100, 0], [100, 10], [10, 10], [10, 50], [0, 50]], "at": [0, 0, 0], "direction": direction, "length": 1000 } });
+        let b = building(json!([{ "id": "eg", "level": 0, "components": [pile] }]), json!({}));
+        let out = all(&b);
+        let xs: Vec<f64> = out[0].faces.iter().flat_map(|f| &f.rings).flatten().map(|p| p[0]).collect();
+        xs.iter().fold(f64::MIN, |a, b| a.max(*b)) - xs.iter().fold(f64::MAX, |a, b| a.min(*b))
+    };
+    assert!((angle([0, 0, -1]) - 100.0).abs() < 1e-6);
+    assert!(angle([1, 0, -1000]) < 51.0);
+}

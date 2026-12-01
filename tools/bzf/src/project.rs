@@ -233,9 +233,11 @@ type Host<'a> = ([[f64; 2]; 2], f64, Vec<&'a Value>);
 /// it is part of, an unpaired `between` wall, one that says `exterior`, two openings of a pair over the same stretch, a
 /// roof opening or dormer naming a missing host plate, a dormer whose outline is no rectangle, or a dormer whose `top`
 /// contradicts its `kind` and `eaves`; and what a building document says against itself about evidence, layer ids,
-/// stated spaces and classifications ([`crate::facts::contradictions`]).
+/// stated spaces and classifications ([`crate::facts::contradictions`]), and about its inventory: components, constituents,
+/// amounts as installed and kept solids ([`crate::inventory::contradictions`]).
 pub fn inconsistent(documents: &BTreeMap<String, Value>) -> Vec<String> {
     let mut found = crate::facts::contradictions(documents);
+    found.extend(crate::inventory::contradictions(documents));
     for (path, doc) in documents.iter().filter(|(path, _)| schema_of(path).is_some()) {
         each(doc, &mut |value| {
             let layers = value.get("layers").and_then(Value::as_array).into_iter().flatten();
@@ -479,6 +481,7 @@ pub fn check(tree: &Tree, schemas: &Schemas) -> Report {
     report.errors.extend(later_state(&documents));
     report.errors.extend(inconsistent(&documents));
     report.notes.extend(crate::facts::notes(&documents));
+    report.notes.extend(crate::inventory::notes(&documents));
     report.errors.extend(variant::errors(&documents));
     report.notes.extend(variant::notes(&documents, &BUILDING_OPS, &[]));
 

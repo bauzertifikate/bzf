@@ -199,11 +199,52 @@ fn derive(
             broken.push(format!("it affects {item}, which is not in its base state"));
         }
     }
+    broken.extend(dangling(variant, documents, &ids));
     match (broken.is_empty(), unknown) {
         (false, _) => (State::Broken(broken), None),
         (true, Some(why)) => (State::Unknown(why), None),
         (true, None) => (State::Open, Some(ids)),
     }
+}
+
+/// The references by `of` and `host` that the state `ids` of `variant` leaves without their item: a component or
+/// element `of` a slab the variant removed, an opening whose `host` it removed. Each makes the variant broken, never an
+/// error, and nothing is removed along with it. The references are the building's, with what the variant's own changes
+/// add and set.
+fn dangling(variant: &Value, documents: &BTreeMap<String, Value>, ids: &HashSet<String>) -> Vec<String> {
+    let mut refs: BTreeMap<(String, &'static str), String> = BTreeMap::new();
+    let collect = |value: &Value, refs: &mut BTreeMap<(String, &'static str), String>| {
+        each(value, &mut |v| {
+            let Some(id) = v.get("id").and_then(Value::as_str) else { return };
+            for field in ["of", "host"] {
+                if let Some(target) = v.get(field).and_then(Value::as_str) {
+                    refs.insert((id.to_string(), field), target.to_string());
+                }
+            }
+        });
+    };
+    if let Some(doc) = building(documents, variant["building"].as_str().unwrap_or_default()) {
+        collect(doc, &mut refs);
+    }
+    for change in variant["changes"].as_array().into_iter().flatten() {
+        match change["op"].as_str() {
+            Some("add") => collect(&change["item"], &mut refs),
+            Some("set") => {
+                let (target, field) = (change["target"].as_str().unwrap_or_default(), change["field"].as_str());
+                for known in ["of", "host"].into_iter().filter(|f| field == Some(*f)) {
+                    match change["value"].as_str() {
+                        Some(value) => refs.insert((target.to_string(), known), value.to_string()),
+                        None => refs.remove(&(target.to_string(), known)),
+                    };
+                }
+            }
+            _ => {}
+        }
+    }
+    (refs.into_iter())
+        .filter(|((item, _), target)| ids.contains(item) && !ids.contains(target))
+        .map(|((item, field), target)| format!("{item} names {target} in `{field}`, which is not in its state"))
+        .collect()
 }
 
 /// What a reader can tell of the variant `id` of a project (README, "Variants"). `ops` are the kinds of change it

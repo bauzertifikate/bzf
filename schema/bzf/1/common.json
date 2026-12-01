@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bauzertifikate.de/schema/bzf/1/common.json",
   "title": "bzf common definitions",
-  "description": "What the documents of a bzf project share: ids, hashes, times, dates, versions, points, open values, sources, constructions and their layers, products and the datasets they are declared by, identifiers, classifications, evidence, addresses, carriers, services, money and document classes. Lengths in plan are integer millimetres in the project's frame, heights are millimetres relative to its ±0,00, layer thicknesses are metres. Every object keeps the fields a reader doesn't know (additionalProperties: true), and every closed set of values is open: one of the known values, or any other string or object a newer writer wrote, which a reader keeps and writes back unchanged.",
+  "description": "What the documents of a bzf project share: ids, hashes, times, dates, versions, points, open values, sources, materials and their constituents, constructions and their layers, products and the datasets they are declared by, identifiers, classifications, evidence, addresses, carriers, services, money and document classes. Lengths in plan are integer millimetres in the project's frame, heights are millimetres relative to its ±0,00, layer thicknesses are metres. Every object keeps the fields a reader doesn't know (additionalProperties: true), and every closed set of values is open: one of the known values, or any other string or object a newer writer wrote, which a reader keeps and writes back unchanged.",
   "x-bzf-status": "stable",
   "$defs": {
     "id": {
@@ -107,8 +107,29 @@
         },
         "catalogue": { "description": "The catalogue it came from, by name and edition: \"DIN 4108-4:2020-11\".", "type": "string" },
         "row": { "description": "The catalogue's row.", "type": "string" },
-        "product": { "$ref": "#/$defs/product" }
+        "product": { "$ref": "#/$defs/product" },
+        "constituents": {
+          "description": "Draft until spec 1.0. What the material holds that is mixed into it and is no layer of its own (`constituent`): the reinforcing steel of reinforced concrete, the fibres of a fibre board. Each is a material with its mass per m³ of the whole or its share of the whole's mass. The material's own values are those of the whole, its constituents included: its `density` is the whole's, and its `lambda` stays what a U-value is worked out with, so that a reader that does not know `constituents` reads the material as before and its U-value is unaffected. A constituent is not a part of an inhomogeneous layer (`layer.parts`), which lies beside the others through the layer and enters its U-value. A reader that works out masses or environmental figures from the material MUST read its constituents; one that does not know them and finds them reports that it left them out (VERSIONING.md). Only a constituent someone states is stored, with its evidence on the item that holds the material (a structural calculation's reinforcement ratio); a ratio a method assumes is that method's. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/constituent" }
+        },
+        "source": {
+          "description": "Draft until spec 1.0. Where the material came from. A material read from a source model holds its name there in `source.texts`, the first text being that name, as a construction holds its type's name (`construction.source`); a person who renames the material changes `name` (and the `name` of an `installed` entry of it, building.json) and keeps `source`, so that what is kept about the material in the source model can still be written back to it under the name it has there (item-values.json, a `material` row). Since 0.4.",
+          "$ref": "#/$defs/source"
+        }
       },
+      "additionalProperties": true
+    },
+    "constituent": {
+      "description": "Draft until spec 1.0. A constituent of a material (`material.constituents`): the material it is and how much of the whole it is, as exactly one of `massPerVolume` (kg in each m³ of the whole: 160 kg/m³ of reinforcing steel in reinforced concrete) and `massFraction` (its share of the whole's mass, as a fraction). The shares of a material's constituents add up to at most 1, a mass per volume counting as its share of the whole's `density` where that is given. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "material": { "$ref": "#/$defs/material" },
+        "massPerVolume": { "description": "Its mass in each m³ of the whole, kg/m³.", "type": "number", "exclusiveMinimum": 0 },
+        "massFraction": { "description": "Its share of the whole's mass, as a fraction.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      },
+      "required": ["material"],
+      "oneOf": [{ "required": ["massPerVolume"] }, { "required": ["massFraction"] }],
       "additionalProperties": true
     },
     "layer": {

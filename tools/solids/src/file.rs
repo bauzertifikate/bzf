@@ -22,6 +22,8 @@ pub enum Rule {
     NoBuildUp,
     /// An opening whose wall has no solid of its own.
     Host,
+    /// A component without a body whose solid its import kept: its solid is that one, in the plan import.
+    Imported,
 }
 
 impl Rule {
@@ -32,6 +34,7 @@ impl Rule {
             Rule::NoBody => "noBody",
             Rule::NoBuildUp => "noBuildUp",
             Rule::Host => "host",
+            Rule::Imported => "imported",
         }
     }
 }
@@ -41,7 +44,7 @@ impl Rule {
 pub struct Without {
     /// The item.
     pub id: Id,
-    /// A wall, a slab, a roof plate or an opening.
+    /// A wall, a slab, a roof plate, an opening or a component.
     pub kind: Kind,
     /// The part, by its index in the building.
     pub part: usize,
@@ -51,7 +54,7 @@ pub struct Without {
     pub rule: Rule,
 }
 
-/// Every wall, slab, roof plate and opening of `b` that has none of `made` ([`solids`]), in the building's order, with
+/// Every wall, slab, roof plate, opening and component of `b` that has none of `made` ([`solids`]), in the building's order, with
 /// the rule that leaves it without.
 pub fn without(b: &Building, made: &[Solid]) -> Vec<Without> {
     let covered: BTreeSet<&Id> = made.iter().flat_map(|s| [Some(&s.id), s.element.as_ref()]).flatten().collect();
@@ -71,6 +74,9 @@ pub fn without(b: &Building, made: &[Solid]) -> Vec<Without> {
             for o in st.openings.iter().filter(|o| !covered.contains(&o.id)) {
                 let whole = made.iter().any(|s| s.kind == Kind::Wall && s.id == o.host && s.element.is_none());
                 line(&o.id, Kind::Opening, if whole { Rule::NoBody } else { Rule::Host });
+            }
+            for c in st.components.iter().filter(|c| !covered.contains(&c.id)) {
+                line(&c.id, Kind::Component, if c.solid.is_some() { Rule::Imported } else { Rule::NoBody });
             }
         }
         for r in part.roofs.iter().filter(|r| !has(&r.id, &r.elements)) {
@@ -102,6 +108,10 @@ pub fn without(b: &Building, made: &[Solid]) -> Vec<Without> {
                 let rule = if has_wall { Rule::NoBody } else { Rule::Host };
                 out.push(Without { id: o.id.clone(), kind: Kind::Opening, part: pi, storey: None, rule });
             }
+        }
+        for c in part.components.iter().filter(|c| !covered.contains(&c.id)) {
+            let rule = if c.solid.is_some() { Rule::Imported } else { Rule::NoBody };
+            out.push(Without { id: c.id.clone(), kind: Kind::Component, part: pi, storey: None, rule });
         }
     }
     out
@@ -147,6 +157,7 @@ fn kind(k: Kind) -> &'static str {
         Kind::Slab => "slab",
         Kind::Roof => "roof",
         Kind::Opening => "opening",
+        Kind::Component => "component",
     }
 }
 

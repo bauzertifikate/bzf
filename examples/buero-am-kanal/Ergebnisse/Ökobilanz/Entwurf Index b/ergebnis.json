@@ -10,39 +10,40 @@
   "figures": [
     {
       "state": "current",
-      "lifeCycleGwp": 373.2,
+      "lifeCycleGwp": 396.3,
       "lifeCycleGwpStages": {
-        "A1-A3": 373.2
+        "A1-A3": 396.3
       },
-      "area": 228.0,
+      "area": 247.9,
       "areaKind": "netFloorArea",
       "areaKindNational": "de:NGF"
     },
     {
       "state": "019a5e03-0000-7000-8000-000000000040",
-      "lifeCycleGwp": 344.4,
+      "lifeCycleGwp": 360.0,
       "lifeCycleGwpStages": {
-        "A1-A3": 344.4
+        "A1-A3": 360.0
       },
-      "area": 228.0,
+      "area": 247.9,
       "areaKind": "netFloorArea",
       "areaKindNational": "de:NGF"
     },
     {
       "state": "019a5e03-0000-7000-8000-000000000042",
-      "lifeCycleGwp": 355.1,
+      "lifeCycleGwp": 369.8,
       "lifeCycleGwpStages": {
-        "A1-A3": 355.1
+        "A1-A3": 369.8
       },
-      "area": 228.0,
+      "area": 247.9,
       "areaKind": "netFloorArea",
       "areaKindNational": "de:NGF"
     }
   ],
   "inputs": {
-    "buildings/019a5e03-0000-7000-8000-000000000002.json": "bf3b6b94797db07f52185d3e08966c446f6ac3f3e30d3ed91988d6a39b8639e4",
-    "project.json": "85f74a7917a1a29ef830cef0e8f219dee131d97b4394dd08b858c0b790f45689",
+    "buildings/019a5e03-0000-7000-8000-000000000002.json": "d409056eb041dfbe09fae9901a2f12cd62e6e96197f654201de947ba1d715377",
+    "imports/019a5e03-0000-7000-8000-000000000086.json": "43c4742518dc757a4f4e1419e24b0ea5e2f9306c00b19381773085b528df118b",
     "plans/019a5e03-0000-7000-8000-000000000011.json": "f3559f20239b81a1e7a4d0d4883eadb8755589670d9e762ffeafdc392bd3df65",
+    "project.json": "85f74a7917a1a29ef830cef0e8f219dee131d97b4394dd08b858c0b790f45689",
     "variants/019a5e03-0000-7000-8000-000000000040.json": "d3a75801b2f30d574e5eec9de81491e192b16f53bf127ec23f106d291ddc9edf",
     "variants/019a5e03-0000-7000-8000-000000000042.json": "2070ccf00a438fc4b5902003f36ff4f77b6ce222ea279b11d2637effd2e635b7"
   },
@@ -53,6 +54,11 @@
       "label": "Nur Herstellung (Module A1 bis A3)"
     },
     {
+      "id": "scope",
+      "value": "KG 300",
+      "label": "Baukonstruktion (KG 300); technische Anlagen (KG 400) nicht bilanziert"
+    },
+    {
       "id": "assumption-set",
       "value": "Beispielannahmen 2026.1",
       "label": "Annahmen für fehlende Mengen"
@@ -60,7 +66,7 @@
   ],
   "assumptions": [
     {
-      "quantity": "Bewehrungsgrad der Außenwände",
+      "quantity": "Bewehrungsgrad der Wände aus Stahlbeton",
       "value": "100 kg/m³",
       "item": "019a5e03-0000-7000-8000-000000000005"
     },
@@ -70,9 +76,19 @@
       "item": "019a5e03-0000-7000-8000-000000000006"
     },
     {
-      "quantity": "Bewehrungsgrad der Bodenplatte",
+      "quantity": "Bewehrungsgrad der Treppe",
       "value": "120 kg/m³",
-      "item": "019a5e03-0000-7000-8000-000000000007"
+      "item": "019a5e03-0000-7000-8000-000000000074"
+    },
+    {
+      "quantity": "Aufteilung der gelieferten Bewehrung auf Bodenplatte und Fundamente",
+      "value": "nach Betonvolumen",
+      "item": "019a5e03-0000-7000-8000-000000000085"
+    },
+    {
+      "quantity": "Glasfläche der Felder der Pfosten-Riegel-Fassade",
+      "value": "Feld bis zu den Achsen abzüglich je 25 mm Pfosten und Riegel",
+      "item": "019a5e03-0000-7000-8000-000000000019"
     },
     {
       "quantity": "Rechenwerte der Baustoffe",
@@ -80,6 +96,6 @@
     }
   ],
   "files": {
-    "bauteilwerte.json": "cdd7273e08217b2b0e95cd752948084c9da9e762ecd8036da7f372c3cdcb8464"
+    "bauteilwerte.json": "51c488cc3ba4ec0218fb0d729f4f2f0dac1cc3b038e7ed8faf326e3c80d33929"
   }
 }

@@ -1,0 +1,626 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+//! The inventory of a building beyond its layered items (since 0.4): components and their bodies, a material's
+//! constituents, amounts as installed, and the solids an import kept for its items (building.json `component`,
+//! `installed`, an item's `solid`; common.json `constituent`). Two rules a reader derives from several fields are each
+//! one function here: whether an item's kept solid counts ([`Inventory::kept`]) and where an amount of a material in an
+//! item comes from ([`Inventory::amount`]). What a building document says against itself about them is
+//! [`contradictions`], what a reader should know without it being an error is [`notes`].
+//!
+//! An [`Inventory`] indexes a building once (its items by id, what each delivery covers, the items of the imports of its
+//! plan states), so that checking it grows with the number of its items and deliveries, not with their product.
+
+use crate::schemas::settled;
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
+/// What an item of a building document is, as far as its kept solid and its amounts go.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// A wall of a storey.
+    Wall,
+    /// A slab of a storey.
+    Slab,
+    /// A roof plate of a part.
+    Roof,
+    /// An opening in a wall.
+    Opening,
+    /// An element (a wall's layer, a slab's or roof's plate); its `solid` is of 0.3.
+    Element,
+    /// A component of a storey or a part.
+    Component,
+    /// A storey's `floor` build-up, by the storey's id.
+    Floor,
+    /// A dormer of a part.
+    Dormer,
+    /// A technical building system.
+    System,
+}
+
+impl Kind {
+    /// The fields of an item of this kind whose values its kept solid holds for, besides what shapes its stored solid
+    /// from outside it ([`Inventory::kept`]): while they are as its import gave them, the solid is valid (building.json,
+    /// each item's `solid`). A field naming a construction holds for that construction's layers' thicknesses too.
+    pub fn geometric_fields(self) -> &'static [&'static str] {
+        match self {
+            Kind::Wall => &["line", "placement", "bottom", "top", "kind", "construction"],
+            Kind::Slab => &["outline", "holes", "top", "construction"],
+            Kind::Roof => &["plate", "construction"],
+            Kind::Opening => &["host", "offset", "sill", "width", "height"],
+            Kind::Element => &["plate"],
+            Kind::Component => &["body", "construction"],
+            Kind::Floor | Kind::Dormer | Kind::System => &[],
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Kind::Wall => "wall",
+            Kind::Slab => "slab",
+            Kind::Roof => "roof plate",
+            Kind::Opening => "opening",
+            Kind::Element => "element",
+            Kind::Component => "component",
+            Kind::Floor => "floor build-up of storey",
+            Kind::Dormer => "dormer",
+            Kind::System => "system",
+        }
+    }
+}
+
+/// An item of a building document, with the storey and part it lies in.
+#[derive(Clone, Copy, Debug)]
+pub struct Item<'a> {
+    /// What it is.
+    pub kind: Kind,
+    /// The item (for a floor build-up, its storey).
+    pub value: &'a Value,
+    /// The storey it lies in, where it lies in one.
+    pub storey: Option<&'a Value>,
+    /// The part it lies in, where it lies in one.
+    pub part: Option<&'a Value>,
+}
+
+impl<'a> Item<'a> {
+    /// Its id.
+    pub fn id(&self) -> &'a str {
+        self.value["id"].as_str().unwrap_or_default()
+    }
+}
+
+fn list<'a>(value: &'a Value, key: &str) -> impl Iterator<Item = &'a Value> {
+    value[key].as_array().into_iter().flatten()
+}
+
+/// Every item of `building` with its kind, part by part and storey by storey, then its systems.
+pub fn items(building: &Value) -> Vec<Item<'_>> {
+    let mut out = Vec::new();
+    for part in list(building, "parts") {
+        for storey in list(part, "storeys") {
+            let at = |kind, value| Item { kind, value, storey: Some(storey), part: Some(part) };
+            for (key, kind) in [
+                ("walls", Kind::Wall),
+                ("slabs", Kind::Slab),
+                ("openings", Kind::Opening),
+                ("elements", Kind::Element),
+                ("components", Kind::Component),
+            ] {
+                out.extend(list(storey, key).map(|value| at(kind, value)));
+            }
+            if storey["floor"].is_string() {
+                out.push(at(Kind::Floor, storey));
+            }
+        }
+        let at = |kind, value| Item { kind, value, storey: None, part: Some(part) };
+        out.extend(list(part, "roofs").map(|value| at(Kind::Roof, value)));
+        out.extend(list(part, "dormers").map(|value| at(Kind::Dormer, value)));
+        out.extend(list(part, "components").map(|value| at(Kind::Component, value)));
+    }
+    out.extend(list(building, "systems").map(|value| Item { kind: Kind::System, value, storey: None, part: None }));
+    out
+}
+
+/// The construction `id` of `building`.
+fn construction<'a>(building: &'a Value, id: &str) -> Option<&'a Value> {
+    list(building, "constructions").find(|c| c["id"].as_str() == Some(id))
+}
+
+/// What can be told of an item's kept solid (its `solid`, a key into its plan state's import).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Kept {
+    /// The import holds it, and the item and what shapes its stored solid are as the import gave them: a quantity is
+    /// measured from it.
+    Valid,
+    /// The item names no plan state (`source.planState`), so no import can hold its solid.
+    NoPlanState,
+    /// The project holds no import of the item's plan state, so the solid can be neither read nor held to the fields.
+    NoImport,
+    /// The import of its plan state holds no solid by this key.
+    NotInImport,
+    /// The import holds the solid but no item with this item's id, so the solid cannot be held to its fields.
+    NotImported,
+    /// These have changed since the import (its own geometric fields, or `openings`, `storey`, `partner's openings`,
+    /// `roof openings`, `dormers`): the solid no longer counts, and a quantity is measured from the stored geometry.
+    Changed(Vec<&'static str>),
+}
+
+/// Where the amount of one material in one item comes from (building.json `installed`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Amount {
+    /// The item holds no amount of its own: an item made of elements with plates is its elements, an element without a
+    /// plate is counted in its owner's layer.
+    Elsewhere,
+    /// One installed entry covers the item and the material, by its id: its total, counted once for all it covers.
+    Delivered(String),
+    /// Several installed entries cover the item and the material, by their ids: none of them counts, an error.
+    Twice(Vec<String>),
+    /// The item's geometry: a component's body or its kept solid while valid, an element's plate, the stored layers
+    /// of a wall, slab, roof plate or dormer, a storey's floor build-up.
+    Geometry,
+    /// A quantity the item's source states (`component.quantities`).
+    Stated,
+    /// A constituent the item's material states, times the item's own volume of that material.
+    Ratio,
+    /// Nothing in the building: what the calculation's method assumes, listed with its results, or open.
+    Open,
+}
+
+/// The items of an import, by id, each with the building document it lies in.
+struct Imported<'a> {
+    doc: &'a Value,
+    items: HashMap<&'a str, (&'a Value, Item<'a>)>,
+}
+
+/// A building document indexed once for its inventory.
+pub struct Inventory<'a> {
+    building: &'a Value,
+    items: Vec<Item<'a>>,
+    by_id: HashMap<&'a str, usize>,
+    /// The elements of each item made of elements, and whether any of them carries a plate.
+    elements: HashMap<&'a str, (Vec<&'a str>, bool)>,
+    /// What each installed entry covers, in the building's order of entries.
+    covers: Vec<(&'a Value, BTreeSet<&'a str>)>,
+    /// The entries covering each item, by the item's id and the entry's material.
+    delivered: HashMap<(&'a str, &'a str), Vec<&'a str>>,
+    /// The imports of each plan state.
+    imports: HashMap<&'a str, Vec<Imported<'a>>>,
+}
+
+impl<'a> Inventory<'a> {
+    /// `building` among `documents` (paths under `Daten/`), indexed.
+    pub fn new(documents: &'a BTreeMap<String, Value>, building: &'a Value) -> Inventory<'a> {
+        let items = items(building);
+        let mut by_id = HashMap::new();
+        for (n, item) in items.iter().enumerate() {
+            by_id.entry(item.id()).or_insert(n);
+        }
+        let mut elements: HashMap<&str, (Vec<&str>, bool)> = HashMap::new();
+        for item in items.iter().filter(|i| i.kind == Kind::Element) {
+            if let Some(of) = item.value["of"].as_str() {
+                let entry = elements.entry(of).or_default();
+                entry.0.push(item.id());
+                entry.1 |= item.value["plate"].is_object();
+            }
+        }
+        let mut covers = Vec::new();
+        let mut delivered: HashMap<(&str, &str), Vec<&str>> = HashMap::new();
+        for entry in list(building, "installed") {
+            let kinds: Vec<&str> = list(&entry["covers"], "kinds").filter_map(Value::as_str).collect();
+            let mut set: BTreeSet<&str> = list(&entry["covers"], "items").filter_map(Value::as_str).collect();
+            let components = items.iter().filter(|i| i.kind == Kind::Component);
+            set.extend(
+                components.filter(|c| c.value["kind"].as_str().is_some_and(|k| kinds.contains(&k))).map(|c| c.id()),
+            );
+            let owners: Vec<&str> = set.iter().copied().collect();
+            for owner in owners {
+                set.extend(elements.get(owner).into_iter().flat_map(|(ids, _)| ids.iter().copied()));
+            }
+            if let Some(material) = entry["material"]["name"].as_str() {
+                for id in &set {
+                    delivered.entry((id, material)).or_default().push(entry["id"].as_str().unwrap_or_default());
+                }
+            }
+            covers.push((entry, set));
+        }
+        let mut imports: HashMap<&str, Vec<Imported>> = HashMap::new();
+        for doc in documents.iter().filter(|(path, _)| path.starts_with("imports/")).map(|(_, doc)| doc) {
+            let Some(plan) = doc["planState"].as_str() else { continue };
+            let mut found = HashMap::new();
+            for b in list(doc, "buildings") {
+                for item in self::items(b) {
+                    found.entry(item.id()).or_insert((b, item));
+                }
+            }
+            imports.entry(plan).or_default().push(Imported { doc, items: found });
+        }
+        Inventory { building, items, by_id, elements, covers, delivered, imports }
+    }
+
+    /// Its items.
+    pub fn items(&self) -> &[Item<'a>] {
+        &self.items
+    }
+
+    /// The item `id`.
+    pub fn item(&self, id: &str) -> Option<Item<'a>> {
+        self.by_id.get(id).map(|n| self.items[*n])
+    }
+
+    /// What each installed entry covers: the items `covers.items` names, the elements of those made of elements, and
+    /// every component of a kind `covers.kinds` names.
+    pub fn covers(&self) -> &[(&'a Value, BTreeSet<&'a str>)] {
+        &self.covers
+    }
+
+    /// What can be told of the kept solid of `item`: none where it names no solid. Every case of building.json's rule,
+    /// in one place. Besides the item's own geometric fields ([`Kind::geometric_fields`]), what shapes its stored solid
+    /// from outside it must be as imported too: for a wall, the openings it hosts, its storey's level and height where
+    /// it has no `bottom` or `top` of its own, and for a wall between parts its partner's openings; for a roof plate,
+    /// the roof openings and dormers it hosts.
+    pub fn kept(&self, item: &Item) -> Option<Kept> {
+        let key = item.value["solid"].as_str()?;
+        let Some(plan) = item.value["source"]["planState"].as_str() else { return Some(Kept::NoPlanState) };
+        let Some(imports) = self.imports.get(plan) else { return Some(Kept::NoImport) };
+        let Some(import) = imports.iter().find(|i| i.doc["solids"].get(key).is_some()) else {
+            return Some(Kept::NotInImport);
+        };
+        let Some((their_building, theirs)) = import.items.get(item.id()) else { return Some(Kept::NotImported) };
+        let thicknesses = |b: &Value, id: &Value| -> Option<Vec<Value>> {
+            let layers = construction(b, id.as_str()?)?["layers"].as_array()?;
+            Some(layers.iter().map(|l| l["thickness"].clone()).collect())
+        };
+        let (ours, theirs_v) = (item.value, theirs.value);
+        let mut changed: Vec<&'static str> = (item.kind.geometric_fields().iter().copied())
+            .filter(|field| {
+                ours.get(*field) != theirs_v.get(*field)
+                    || (*field == "construction"
+                        && thicknesses(self.building, &ours[*field]) != thicknesses(their_building, &theirs_v[*field]))
+            })
+            .collect();
+        // What it hosts, by id with the fields that shape the hosting item's solid.
+        let hosted = |within: Option<&Value>, key: &str, host: &str, fields: &[&str]| -> BTreeMap<String, Vec<Value>> {
+            (within.into_iter().flat_map(|w| list(w, key)))
+                .filter(|o| o["host"].as_str() == Some(host))
+                .map(|o| (o["id"].to_string(), fields.iter().map(|f| o[*f].clone()).collect()))
+                .collect()
+        };
+        let id = item.id();
+        match item.kind {
+            Kind::Wall => {
+                const OPENING: [&str; 4] = ["offset", "sill", "width", "height"];
+                if hosted(item.storey, "openings", id, &OPENING) != hosted(theirs.storey, "openings", id, &OPENING) {
+                    changed.push("openings");
+                }
+                let own = ours.get("bottom").is_some() && ours.get("top").is_some();
+                let level = |s: Option<&Value>| s.map(|s| (s["level"].clone(), s["height"].clone()));
+                if !own && level(item.storey) != level(theirs.storey) {
+                    changed.push("storey");
+                }
+                if let Some(partner) = ours["between"].as_str() {
+                    let ours_p = self.item(partner).map(|p| hosted(p.storey, "openings", partner, &OPENING));
+                    let theirs_p =
+                        import.items.get(partner).map(|(_, p)| hosted(p.storey, "openings", partner, &OPENING));
+                    if ours_p != theirs_p {
+                        changed.push("partner's openings");
+                    }
+                }
+            }
+            Kind::Roof => {
+                const OPENING: [&str; 4] = ["at", "width", "height", "angle"];
+                const DORMER: [&str; 9] = [
+                    "kind",
+                    "outline",
+                    "bottom",
+                    "eaves",
+                    "top",
+                    "hipRun",
+                    "frontConstruction",
+                    "cheekConstruction",
+                    "roofConstruction",
+                ];
+                if hosted(item.part, "roofOpenings", id, &OPENING) != hosted(theirs.part, "roofOpenings", id, &OPENING)
+                {
+                    changed.push("roof openings");
+                }
+                if hosted(item.part, "dormers", id, &DORMER) != hosted(theirs.part, "dormers", id, &DORMER) {
+                    changed.push("dormers");
+                }
+            }
+            _ => {}
+        }
+        Some(if changed.is_empty() { Kept::Valid } else { Kept::Changed(changed) })
+    }
+
+    /// The main materials of `item`: a component's material, and the layers' materials (and those of their parts) of
+    /// the constructions it names, for an element the one layer of its owner's construction it is.
+    fn materials(&self, item: &Item<'a>) -> Vec<&'a Value> {
+        let v = item.value;
+        let mut out: Vec<&Value> = v.get("material").into_iter().collect();
+        let mut layers_of = |id: Option<&str>, only: Option<usize>| {
+            let layers = id.and_then(|id| construction(self.building, id)).and_then(|c| c["layers"].as_array());
+            for (_, layer) in layers.into_iter().flatten().enumerate().filter(|(i, _)| only.is_none_or(|l| l == *i)) {
+                out.push(&layer["material"]);
+                out.extend(list(layer, "parts").map(|p| &p["material"]));
+            }
+        };
+        match item.kind {
+            Kind::Element => {
+                let owner = v["of"].as_str().and_then(|of| self.item(of));
+                if let Some(owner) = owner {
+                    layers_of(owner.value["construction"].as_str(), v["layer"].as_u64().map(|l| l as usize));
+                }
+            }
+            Kind::Floor => layers_of(v["floor"].as_str(), None),
+            Kind::Dormer => {
+                for key in ["frontConstruction", "cheekConstruction", "roofConstruction"] {
+                    layers_of(v[key].as_str(), None);
+                }
+            }
+            _ => layers_of(v["construction"].as_str(), None),
+        }
+        out
+    }
+
+    /// Whether `item` holds no amount of its own: an item made of elements with plates, or an element without a plate.
+    fn elsewhere(&self, item: &Item) -> bool {
+        match item.kind {
+            Kind::Wall | Kind::Slab | Kind::Roof => self.elements.get(item.id()).is_some_and(|(_, plated)| *plated),
+            Kind::Element => !item.value["plate"].is_object(),
+            _ => false,
+        }
+    }
+
+    /// Where `item`'s own amount of a main material comes from, deliveries aside: its geometry, a quantity its source
+    /// states, or nothing.
+    fn own(&self, item: &Item) -> Amount {
+        let geometry = match item.kind {
+            Kind::Component => item.value["body"]["kind"] == "extrusion" || self.kept(item) == Some(Kept::Valid),
+            Kind::Wall | Kind::Slab | Kind::Roof | Kind::Element | Kind::Floor | Kind::Dormer => true,
+            Kind::Opening | Kind::System => false,
+        };
+        if geometry {
+            Amount::Geometry
+        } else if item.value["quantities"].as_array().is_some_and(|q| !q.is_empty()) {
+            Amount::Stated
+        } else {
+            Amount::Open
+        }
+    }
+
+    /// Where the amount of the material named `material` in `item` comes from: the first source that applies of those
+    /// building.json `installed` orders. A name the item holds as a main material is in that role; one it holds only
+    /// as a constituent is in that role. Main material: delivered, geometry, stated, assumed (`Open`). Constituent:
+    /// delivered, the stated ratio times the item's own volume of its main material (by geometry or a stated
+    /// quantity, never a delivered total; a fraction needs the main material's density), assumed. An item made of
+    /// elements, and an element without a plate, hold no amount of their own. Every case of that rule, in one place.
+    pub fn amount(&self, item: &Item, material: &str) -> Amount {
+        if self.elsewhere(item) {
+            return Amount::Elsewhere;
+        }
+        match self.delivered.get(&(item.id(), material)).map(Vec::as_slice) {
+            Some([one]) => return Amount::Delivered(one.to_string()),
+            Some(many) if many.len() > 1 => return Amount::Twice(many.iter().map(|s| s.to_string()).collect()),
+            _ => {}
+        }
+        let mains = self.materials(item);
+        if mains.iter().any(|m| m["name"].as_str() == Some(material)) {
+            return self.own(item);
+        }
+        for main in &mains {
+            for c in list(main, "constituents").filter(|c| c["material"]["name"].as_str() == Some(material)) {
+                let name = main["name"].as_str().unwrap_or_default();
+                let delivered = self.delivered.contains_key(&(item.id(), name));
+                let volume = !delivered && matches!(self.own(item), Amount::Geometry | Amount::Stated);
+                let mass = c["massPerVolume"].is_number() || main["density"].as_f64().is_some_and(|d| d > 0.0);
+                if volume && mass {
+                    return Amount::Ratio;
+                }
+            }
+        }
+        Amount::Open
+    }
+
+    /// The names of every material the building holds, main or constituent, its deliveries left out.
+    fn names(&self) -> HashSet<&'a str> {
+        fn walk<'a>(value: &'a Value, out: &mut HashSet<&'a str>) {
+            match value {
+                Value::Object(map) => {
+                    if let Some(name) = map.get("material").and_then(|m| m["name"].as_str()) {
+                        out.insert(name);
+                    }
+                    map.iter().filter(|(k, _)| *k != "installed").for_each(|(_, v)| walk(v, out));
+                }
+                Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
+                _ => {}
+            }
+        }
+        let mut out = HashSet::new();
+        walk(self.building, &mut out);
+        out
+    }
+}
+
+fn points(value: &Value) -> Option<Vec<[i64; 2]>> {
+    value.as_array()?.iter().map(|p| Some([p[0].as_i64()?, p[1].as_i64()?])).collect()
+}
+
+/// Calls `f` with every object in `value` that holds `constituents`: a material, wherever it is.
+fn with_constituents<'a>(value: &'a Value, f: &mut impl FnMut(&'a Value)) {
+    match value {
+        Value::Object(map) => {
+            if map.get("constituents").is_some_and(Value::is_array) {
+                f(value);
+            }
+            map.values().for_each(|v| with_constituents(v, f));
+        }
+        Value::Array(items) => items.iter().for_each(|v| with_constituents(v, f)),
+        _ => {}
+    }
+}
+
+/// What the building documents among `documents` say against themselves about their inventory: a component's `of`
+/// naming no wall, slab or roof plate of the building, or its `construction` none of its constructions; an extrusion
+/// whose profile is no simple ring or whose holes do not lie apart inside it; a component's layers more than 0.5 mm
+/// thicker or thinner than its body is long; a material's constituents more than the whole; an installed entry
+/// covering an id that is no item of the building, and two of one material covering one item; an item's kept solid
+/// without a plan state, or one its plan state's import does not hold (an element's, valid under 0.3, is only noted:
+/// [`notes`]).
+pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
+    let mut found = Vec::new();
+    for (path, doc) in documents.iter().filter(|(path, _)| path.starts_with("buildings/")) {
+        let doc = settled(doc.clone());
+        let inventory = Inventory::new(documents, &doc);
+        let hosts: HashSet<&str> = (inventory.items().iter())
+            .filter(|i| matches!(i.kind, Kind::Wall | Kind::Slab | Kind::Roof))
+            .map(Item::id)
+            .collect();
+        for item in inventory.items() {
+            let id = item.id();
+            if item.kind == Kind::Component {
+                let v = item.value;
+                if let Some(of) = v["of"].as_str().filter(|of| !hosts.contains(of)) {
+                    found.push(format!(
+                        "{path}: component {id} is of {of}, which is no wall, slab or roof plate of its building"
+                    ));
+                }
+                let layers = v["construction"].as_str().map(|c| (c, construction(&doc, c)));
+                if let Some((c, None)) = layers {
+                    found.push(format!(
+                        "{path}: component {id} names the construction {c}, which its building does not have"
+                    ));
+                }
+                let body = &v["body"];
+                if body["kind"] == "extrusion" {
+                    let holes: Option<Vec<Vec<[i64; 2]>>> =
+                        body["holes"].as_array().map_or(Some(Vec::new()), |holes| holes.iter().map(points).collect());
+                    let section = points(&body["profile"]).zip(holes);
+                    if !section.is_some_and(|(profile, holes)| bzf_solids::section(&profile, &holes)) {
+                        found.push(format!(
+                            "{path}: component {id} has a profile that is no simple ring, or holes that do not lie apart \
+                             inside it"
+                        ));
+                    }
+                    if let (Some((_, Some(c))), Some(length)) = (layers, body["length"].as_f64()) {
+                        let thick: f64 =
+                            list(c, "layers").filter_map(|l| l["thickness"].as_f64()).sum::<f64>() * 1000.0;
+                        if (thick - length).abs() > 0.5 {
+                            found.push(format!(
+                                "{path}: component {id} is {length:.1} mm long, its construction's layers {thick:.1} mm thick"
+                            ));
+                        }
+                    }
+                }
+            }
+            if item.kind != Kind::Element {
+                let solid = item.value["solid"].as_str().unwrap_or_default();
+                match inventory.kept(item) {
+                    Some(Kept::NoPlanState) => found.push(format!(
+                        "{path}: {} {id} names a kept solid but no plan state (source.planState) whose import holds it",
+                        item.kind.name()
+                    )),
+                    Some(Kept::NotInImport) => found.push(format!(
+                        "{path}: {} {id} names the solid {solid}, which the import of its plan state does not hold",
+                        item.kind.name()
+                    )),
+                    _ => {}
+                }
+            }
+        }
+
+        with_constituents(&doc, &mut |material| {
+            let density = material["density"].as_f64().filter(|d| *d > 0.0);
+            let share: f64 = list(material, "constituents")
+                .map(|c| {
+                    c["massFraction"].as_f64().or_else(|| Some(c["massPerVolume"].as_f64()? / density?)).unwrap_or(0.0)
+                })
+                .sum();
+            if share > 1.0 + 1e-9 {
+                let name = material["name"].as_str().unwrap_or_default();
+                found.push(format!(
+                    "{path}: the constituents of {name} are {share:.3} of its mass, more than the whole"
+                ));
+            }
+        });
+
+        for (entry, _) in inventory.covers() {
+            let entry_id = entry["id"].as_str().unwrap_or_default();
+            for id in list(&entry["covers"], "items").filter_map(Value::as_str) {
+                if inventory.item(id).is_none() {
+                    found.push(format!("{path}: installed {entry_id} covers {id}, which is no item of its building"));
+                }
+            }
+        }
+        // Two entries of one material covering one item: the rule's own case of `amount`, asked only where it can be.
+        let mut twice: BTreeSet<(&str, &str)> = BTreeSet::new();
+        for ((id, material), entries) in &inventory.delivered {
+            if entries.len() > 1 {
+                twice.insert((id, material));
+            }
+        }
+        for (id, material) in twice {
+            let Some(item) = inventory.item(id) else { continue };
+            if let Amount::Twice(ids) = inventory.amount(&item, material) {
+                found.push(format!(
+                    "{path}: {} {id} is covered by {} installed entries of {material} ({}): none of them counts",
+                    item.kind.name(),
+                    ids.len(),
+                    ids.join(", ")
+                ));
+            }
+        }
+    }
+    found
+}
+
+/// What a reader should know of the inventory of the building documents among `documents`, without it being an error:
+/// an installed entry that covers no item, or whose material is the name of no material of its building; an item's
+/// kept solid that cannot be read or held to its fields or that no longer counts; and an element's kept solid its
+/// import does not hold or that names no plan state (valid since 0.3).
+pub fn notes(documents: &BTreeMap<String, Value>) -> Vec<String> {
+    let mut found = Vec::new();
+    for (path, doc) in documents.iter().filter(|(path, _)| path.starts_with("buildings/")) {
+        let doc = settled(doc.clone());
+        let inventory = Inventory::new(documents, &doc);
+        let names = inventory.names();
+        for (entry, set) in inventory.covers() {
+            let entry_id = entry["id"].as_str().unwrap_or_default();
+            if set.is_empty() {
+                found.push(format!("{path}: installed {entry_id} covers no item: listed, never counted"));
+            }
+            let material = entry["material"]["name"].as_str().unwrap_or_default();
+            if !set.is_empty() && !names.contains(material) {
+                found.push(format!(
+                    "{path}: installed {entry_id} is of {material}, the name of no material of its building: it is \
+                     matched by name, so check it is the items' material"
+                ));
+            }
+        }
+        for item in inventory.items() {
+            let (id, name) = (item.id(), item.kind.name());
+            let note = match inventory.kept(item) {
+                None | Some(Kept::Valid) => continue,
+                // Without a plan state or not in its import: an error ([`contradictions`]), but for an element, whose
+                // `solid` is of 0.3.
+                Some(Kept::NoPlanState | Kept::NotInImport) if item.kind != Kind::Element => continue,
+                Some(Kept::NoPlanState) => "names a kept solid but no plan state whose import holds it".to_string(),
+                Some(Kept::NotInImport) => format!(
+                    "names the solid {}, which the import of its plan state does not hold",
+                    item.value["solid"].as_str().unwrap_or_default()
+                ),
+                Some(Kept::NoImport) => {
+                    "names a kept solid, but the import of its plan state is not here: measured from the stored geometry"
+                        .to_string()
+                }
+                Some(Kept::NotImported) => {
+                    "names a kept solid, but its import holds no item with its id: measured from the stored geometry"
+                        .to_string()
+                }
+                Some(Kept::Changed(fields)) => format!(
+                    "has changed since its import ({}): its kept solid no longer counts, measured from the stored geometry",
+                    fields.join(", ")
+                ),
+            };
+            found.push(format!("{path}: {name} {id} {note}"));
+        }
+    }
+    found
+}

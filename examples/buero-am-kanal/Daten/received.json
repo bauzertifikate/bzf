@@ -1,0 +1,48 @@
+{
+  "files": [
+    {
+      "id": "019a5e03-0000-7000-8000-000000000087",
+      "name": "Statik Positionsplan Stützen.pdf",
+      "folder": "Dokumente",
+      "sha256": "c23eafcb3838a71a6f21d36a2c3b0ce98743782e4d4d46f93e69e670c868ff2c",
+      "size": 482113,
+      "received": "2026-11-20T10:15:00+01:00",
+      "type": "other",
+      "from": "Tragwerksplanung (Beispiel)"
+    },
+    {
+      "id": "019a5e03-0000-7000-8000-000000000088",
+      "name": "Lieferscheine Bewehrung Gründung.pdf",
+      "folder": "Dokumente",
+      "sha256": "89ba496a7f1b233a4be7380d237403d8c92a478bed2c3c56ffc2a0424e6bad4e",
+      "size": 211004,
+      "received": "2026-11-26T08:40:00+01:00",
+      "type": "other",
+      "from": "Rohbau (Beispiel)"
+    },
+    {
+      "id": "019a5e03-0000-7000-8000-000000000089",
+      "name": "Datenblatt Wärmepumpe.pdf",
+      "folder": "Dokumente",
+      "sha256": "538c98b680b5b5755f1e8375d8e16aef94f61cac2e113958ea4154fdbfde6293",
+      "size": 1203311,
+      "received": "2026-11-24T14:02:00+01:00",
+      "type": "datasheet",
+      "about": [
+        "019a5e03-0000-7000-8000-000000000083"
+      ]
+    },
+    {
+      "id": "019a5e03-0000-7000-8000-00000000008a",
+      "name": "Aufzug VDI 4707.pdf",
+      "folder": "Dokumente",
+      "sha256": "32414ac08ce5a1f50a45723cce62860851e72497a0c9a8056fa521f32807061b",
+      "size": 98112,
+      "received": "2026-11-24T14:05:00+01:00",
+      "type": "datasheet",
+      "about": [
+        "019a5e03-0000-7000-8000-000000000082"
+      ]
+    }
+  ]
+}

@@ -71,9 +71,11 @@ fn the_example_office_is_valid_and_its_variants_open() {
 #[test]
 fn a_variant_whose_target_is_gone_is_broken_not_refused() {
     let schemas = Schemas::new();
-    // The slab the first variant changes is no longer in the building.
+    // The slab the first variant changes is no longer in the building, nor the ceiling hung from it.
     let tree = changed(office(), BUILDING, |b| {
-        b["parts"][0]["storeys"][0]["slabs"].as_array_mut().unwrap().retain(|s| s["id"] != SLAB)
+        let storey = &mut b["parts"][0]["storeys"][0];
+        storey["slabs"].as_array_mut().unwrap().retain(|s| s["id"] != SLAB);
+        storey["components"].as_array_mut().unwrap().retain(|c| c["of"] != SLAB);
     });
     let report = check(&tree, &schemas);
     assert!(report.errors.is_empty(), "{:?}", report.errors);
@@ -239,6 +241,38 @@ fn what_breaks_a_variants_rule_is_an_error() {
     assert!(has(&found, &format!("figures for the variant {DECK}, and variants/{DECK}.json")), "{found:?}");
 }
 
+/// A variant whose state leaves an item naming another it removed (a ceiling `of` a removed slab, a window whose
+/// `host` is gone) is broken, a note: nothing is removed along with it. Re-pointed or removed too, it is open again.
+#[test]
+fn a_variant_leaving_a_reference_without_its_item_is_broken() {
+    let schemas = Schemas::new();
+    const CEILING: &str = "019a5e03-0000-7000-8000-000000000075";
+    const WINDOW: &str = "019a5e03-0000-7000-8000-000000000016";
+    let remove = |targets: &[&str]| {
+        let changes: Vec<Value> = targets.iter().map(|t| json!({"op": "remove", "target": t})).collect();
+        changed(office(), &variant_path(DECK), move |v| v["changes"] = json!(changes))
+    };
+    let tree = remove(&[SLAB]);
+    let report = check(&tree, &schemas);
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+    let note = format!("{CEILING} names {SLAB} in `of`, which is not in its state");
+    assert!(has(&report.notes, &note), "{:?}", report.notes);
+    assert!(matches!(variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]), State::Broken(_)));
+    // Removed along with it by the variant itself: open.
+    let tree = remove(&[CEILING, SLAB]);
+    assert_eq!(variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]), State::Open);
+    // Re-pointed by the variant: open.
+    let tree = changed(remove(&[SLAB]), &variant_path(DECK), |v| {
+        v["changes"].as_array_mut().unwrap().push(json!({"op": "set", "target": CEILING, "field": "of",
+            "value": "019a5e03-0000-7000-8000-000000000020"}))
+    });
+    assert_eq!(variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]), State::Open);
+    // A window whose wall the variant removes.
+    let tree = remove(&[SOUTH]);
+    let found = format!("{:?}", variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]));
+    assert!(found.contains(&format!("{WINDOW} names {SOUTH} in `host`")), "{found}");
+}
+
 /// The table beside a result is named by the record's hash: a change to it, or its absence, is an error, as is what it
 /// says against its record and the project.
 #[test]
@@ -265,7 +299,11 @@ fn the_way_back_is_the_table_its_result_names() {
 
     // Invalid against its schema.
     assert!(has(&errors(&with_table(|t| t["rows"][0]["share"] = json!(2))), "as item-values"));
-    // What it says against its record and the project.
+    // What it says against its record and the project. The rows by what they are: the wall type's and the first
+    // material's.
+    let rows = json_of(&office(), TABLE)["rows"].as_array().unwrap().clone();
+    let wall_type = rows.iter().position(|r| r["construction"] == "019a5e03-0000-7000-8000-000000000005").unwrap();
+    let material = rows.iter().position(|r| r["row"] == "material").unwrap();
     let cases: [(&dyn Fn(&mut Value), &str); 12] = [
         (&|t| t["stage"] = json!("bid"), "its stage is \"bid\", its result's \"design\""),
         (&|t| t["model"]["project"] = json!("0aaaaaaaaaaaaaaaaaaaaa"), "its model is not the model of its plan state"),
@@ -287,7 +325,7 @@ fn the_way_back_is_the_table_its_result_names() {
             "has the key 0aaaaaaaaaaaaaaaaaaaab, which is none of its source ids",
         ),
         (
-            &|t| t["rows"][9]["keys"] = json!(["0aaaaaaaaaaaaaaaaaaaab"]),
+            &|t| t["rows"][wall_type]["keys"] = json!(["0aaaaaaaaaaaaaaaaaaaab"]),
             "a row (type) of 019a5e03-0000-7000-8000-000000000005 has the key 0aaaaaaaaaaaaaaaaaaaab",
         ),
         (
@@ -305,7 +343,7 @@ fn the_way_back_is_the_table_its_result_names() {
                 for row in t["rows"].as_array_mut().unwrap() {
                     row["values"].as_object_mut().map(|v| v.remove("bzf:dataset"));
                 }
-                t["rows"][12]["values"]["bzf:dataset"] = json!({"varies": true, "kind": "choice"});
+                t["rows"][material]["values"]["bzf:dataset"] = json!({"varies": true, "kind": "choice"});
             },
             "says bzf:dataset varies, and no type or element row carries it",
         ),

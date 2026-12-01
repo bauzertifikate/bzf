@@ -38,7 +38,7 @@
           "items": { "$ref": "#/$defs/lineage" }
         },
         "solids": {
-          "description": "The solids its buildings' elements came as, by the key an element's `solid` names (Aufmaß: the element's id). A volume is measured from its solid while the element's plate is unchanged: a wall layer cut by the roof across its thickness holds less than its plate times its thickness.",
+          "description": "The solids its buildings' items came as, by the key an item's `solid` names (Aufmaß: the item's id): an element's, and since 0.4 a wall's, a slab's, a roof plate's, an opening's or a component's. A volume is measured from an item's solid while the item's geometric fields are as this import gave them (building.json, each item's `solid`): a wall layer cut by the roof across its thickness holds less than its plate times its thickness, and a curved wall more than the straight one stored for it.",
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/solid" }
         }

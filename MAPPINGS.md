@@ -127,6 +127,27 @@ Both calculations read the same building document; each keeps its own choices in
 | A product's EPD or other declaration, by its dataset | `product.declarations` (`datasetRef`) | stored |
 | The dataset the calculation takes for a layer or item | the calculation's own document, holding on to the layer by `layer.id` | not in the model |
 | How a quantity or value is proven (EN 15978's grades: design figure, measured, delivered) | `evidence` on the item, per field | stored |
+| Every material of the structure and finishes (QNG: KG 300, all layers; the cut-off needs a quantity for each) | the layers of walls, slabs and roof plates, and `components` (columns, beams, footings, piles, stairs, ramps, railings, members, plates, coverings) with their `body` or kept `solid` | stored (quantities derived) |
+| A curtain wall's glazing, spandrels and frame | a wall with `facade: "curtainWall"`: openings, its construction, components of kind `member` | stored |
+| Reinforcement of concrete, a ratio the structural engineer states | `material.constituents` (`massPerVolume`), its evidence on the item; a ratio nobody stated is the calculation's assumption | stored, or not in the model |
+| Quantities as installed, from delivery notes (DIN SPEC 91606 Annex A) | `installed` on the building, with evidence `delivered`; the order of an amount's sources in `building.json` | stored |
+| A quantity the source model states for an element (IFC base quantities) | `components[].quantities` | stored |
+| The exact volume of an element the model gave (a curved or gabled wall) | the item's `solid`, kept in the plan import | stored in the import |
+| Lifts for B6 (usage category and efficiency class of VDI 4707-1, rated load, speed), escalators, tanks | `systems` of kind `lift`, `escalator`, `tank` with their fields | stored |
+| F-gases: substance and charge per plant (B1) | `refrigerant` on any system | stored |
+| PV outside the plot: ownership and a direct connection (DIN SPEC 91606 Annex A) | `offSiteGeneration` on the building, with `ownership` and `connection`; never a system, so no energy balance credits it | stored |
+| A material's name in the source model, for the way back | `material.source.texts`, kept when the material is renamed | stored |
+
+From an IFC model, a reader takes `IfcColumn`, `IfcBeam`, `IfcFooting`, `IfcPile`, `IfcStair` (or its flights),
+`IfcRamp`, `IfcRailing`, `IfcMember`, `IfcPlate` and `IfcCovering` as components of those kinds (a covering of type
+`FLOORING` as the storey's `floor` where it is the first, else as a component; a covering that insulates, as an
+`INSULATION` lining, as a layer of its item's construction, since a covering never enters a U-value); an `IfcCurtainWall` as a wall with
+`facade`, its panels as openings to the members' axes and its members; an `IfcExtrudedAreaSolid` as an extrusion
+`body` (an `IfcArbitraryProfileDefWithVoids` with its holes) where its section can be given in whole millimetres within
+1 % of its area and its `ExtrudedDirection` is at right angles to the profile, and otherwise (a thin section, a curved
+profile such as `IfcCircleProfileDef`, an oblique extrusion), like any other representation, as a kept solid; an
+`IfcMaterialConstituentSet` as a material with its constituents; the `Qto_…BaseQuantities` as `quantities`; an
+`IfcTransportElement` of type `ELEVATOR` or `ESCALATOR` as a lift or an escalator, and an `IfcTank` as a tank.
 
 ## The way back into a source model and IFC
 

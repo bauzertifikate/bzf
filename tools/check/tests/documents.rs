@@ -602,6 +602,175 @@ fn the_facts_of_0_4_are_checked() {
     }
 }
 
+/// A building of one storey holding `extra` (components, walls, slabs) and a construction `ID`, with `top` at its
+/// top level (installed, systems).
+fn inventory(storey: Value, top: Value) -> Value {
+    let mut storey_doc = json!({"id": ID, "level": 0});
+    storey_doc.as_object_mut().unwrap().extend(storey.as_object().unwrap().clone());
+    let mut doc = json!({"schema": "1.2", "id": ID, "parts": [{"id": ID, "storeys": [storey_doc]}],
+        "constructions": [{"id": ID, "layers": [{"material": {"name": "Gipskarton"}, "thickness": 0.0125}]}]});
+    doc.as_object_mut().unwrap().extend(top.as_object().unwrap().clone());
+    doc
+}
+
+/// The inventory beyond layered items of 0.4: components and their bodies, curtain walls, constituents, a material's
+/// source name, amounts as installed, building services, the kept solid on every item.
+#[test]
+fn the_inventory_of_0_4_is_checked() {
+    let s = Schemas::new();
+    let extrusion = json!({"kind": "extrusion", "profile": [[0, 0], [300, 0], [300, 300], [0, 300]], "at": [0, 0, 0], "length": 3000});
+    let component = |extra: Value| {
+        let mut c = json!({"id": ID, "kind": "column"});
+        c.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        inventory(json!({"components": [c]}), json!({}))
+    };
+    let constituent =
+        |c: Value| component(json!({"material": {"name": "Stahlbeton", "density": 2400, "constituents": [c]}}));
+    let system = |extra: Value| {
+        let mut sys = json!({"id": ID});
+        sys.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        inventory(json!({}), json!({"systems": [sys]}))
+    };
+    let installed = |extra: Value| {
+        let mut e = json!({"id": ID, "material": {"name": "Betonstahl B500B"}, "amount": 84200, "unit": "kg"});
+        e.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        inventory(json!({}), json!({"installed": [e]}))
+    };
+    let valid = [
+        // Every known kind, and a newer one; a component with nothing but its kind.
+        component(json!({})),
+        component(json!({"kind": "de:fertigteilbalkon"})),
+        component(json!({"body": extrusion, "material": {"name": "Stahlbeton C30/37"}, "of": ID, "solid": ID,
+            "quantities": [{"quantity": "netVolume", "value": 0.27, "unit": "m3"}, {"quantity": "weight", "value": 1, "unit": "lb"}],
+            "classifications": [{"scheme": "de:din276:2018-12", "value": "343"}],
+            "evidence": [{"fields": ["/quantities/0"], "kind": "document"}], "phase": "new", "year": 2027,
+            "product": {"name": "Fertigteilstütze"}, "source": {"kind": "ifc", "ids": ["2O2Fr$t4X7Zf8NOew3FLOH"]}})),
+        // A body swept down, across or of a newer kind; a hollow section; a body as a string.
+        component(json!({"body": {"kind": "extrusion", "profile": [[0, 0], [400, 0], [400, 400]], "at": [0, 0, -500],
+            "direction": [0, 0, -1], "length": 6000}})),
+        component(
+            json!({"kind": "member", "body": {"kind": "extrusion", "profile": [[0, 0], [50, 0], [50, 150], [0, 150]],
+            "holes": [[[3, 3], [3, 147], [47, 147], [47, 3]]], "at": [0, 0, 0], "direction": [1, 0, 0], "length": 7900}}),
+        ),
+        component(json!({"body": {"kind": "sweep", "path": []}})),
+        component(json!({"body": "Revolve"})),
+        component(json!({"kind": "covering", "construction": ID, "of": ID,
+            "body": {"kind": "extrusion", "profile": [[0, 0], [1000, 0], [1000, 1000]], "at": [0, 0, 2600], "length": 13}})),
+        // Components on a part.
+        json!({"schema": "1.2", "id": ID, "parts": [{"id": ID, "components": [{"id": ID, "kind": "stair", "solid": ID}]}]}),
+        // A curtain wall, and a newer facade; kept solids on walls, slabs, openings and roof plates.
+        inventory(
+            json!({"walls": [{"id": ID, "line": [[0, 0], [8000, 0]], "facade": "curtainWall", "construction": ID, "solid": ID},
+                                   {"id": ID, "line": [[0, 0], [1, 0]], "facade": "de:doppelfassade"}],
+                         "slabs": [{"id": ID, "outline": [[0, 0], [1, 0], [1, 1]], "top": 0, "solid": ID}],
+                         "openings": [{"id": ID, "host": ID, "offset": 0, "width": 1, "height": 1, "solid": ID}]}),
+            json!({}),
+        ),
+        json!({"schema": "1.2", "id": ID, "parts": [{"id": ID, "roofs": [{"id": ID, "solid": ID,
+            "plate": {"plane": {"points": [[0, 0, 0], [1, 0, 0], [0, 1, 0]]}, "outline": [[0, 0], [1, 0], [1, 1]]}}]}]}),
+        // Constituents by mass per volume or by fraction; a material's source name.
+        constituent(json!({"material": {"name": "Betonstahl B500B"}, "massPerVolume": 160})),
+        constituent(json!({"material": {"name": "Stahlfasern"}, "massFraction": 0.02})),
+        component(
+            json!({"material": {"name": "Akustikplatte", "source": {"kind": "ifc", "texts": ["MF-Akustik 15 mm"]}}}),
+        ),
+        // Installed amounts, covering items and kinds, or nothing.
+        installed(json!({"covers": {"items": [ID], "kinds": ["column", "beam"]},
+            "evidence": [{"kind": "delivered", "file": HASH, "note": "Lieferscheine"}]})),
+        installed(json!({"unit": "lfm"})),
+        // A lift, an escalator, a tank, a refrigerant, a PV array's ownership and connection, and newer values.
+        system(
+            json!({"kind": "lift", "type": "traction", "usageCategory": "2", "efficiencyClass": "B", "ratedLoad": 630,
+            "speed": 1.0, "stops": 5, "travel": 14000}),
+        ),
+        system(json!({"kind": "escalator", "speed": 0.5, "travel": 4500})),
+        system(json!({"kind": "tank", "type": "heatingOil", "volume": 6000})),
+        system(json!({"kind": "heatPump", "refrigerant": {"substance": "R290", "charge": 2.4}})),
+        system(json!({"kind": "coolingUnit", "refrigerant": {"substance": "R32"}})),
+        // Generation outside the plot, in a list of its own; known and newer values.
+        inventory(
+            json!({}),
+            json!({"offSiteGeneration": [{"id": ID, "kind": "photovoltaic", "peakPower": 20, "share": 0.01,
+            "ownership": "coOwned", "connection": "grid", "year": 2027}]}),
+        ),
+        inventory(
+            json!({}),
+            json!({"offSiteGeneration": [{"id": ID, "kind": "wind", "output": 3000, "ownership": "de:genossenschaft",
+            "connection": "direct"}]}),
+        ),
+    ];
+    for doc in valid {
+        let errors = s.errors("building", &doc);
+        assert!(errors.is_empty(), "{doc}: {errors:?}");
+    }
+    let invalid = [
+        // A component has an id and a kind, and a material or a construction, never both.
+        inventory(json!({"components": [{"kind": "column"}]}), json!({})),
+        inventory(json!({"components": [{"id": ID}]}), json!({})),
+        component(json!({"material": {"name": "Beton"}, "construction": ID})),
+        component(json!({"of": "Wand 1"})),
+        // An extrusion has its profile, place and length; a direction of some length; integer millimetres.
+        component(json!({"body": {"kind": "extrusion", "profile": [[0, 0], [1, 0], [1, 1]], "at": [0, 0, 0]}})),
+        component(json!({"body": {"kind": "extrusion", "at": [0, 0, 0], "length": 1}})),
+        component(json!({"body": {"kind": "extrusion", "profile": [[0, 0], [1, 0]], "at": [0, 0, 0], "length": 1}})),
+        component(
+            json!({"body": {"kind": "extrusion", "profile": [[0, 0], [1, 0], [1, 1]], "at": [0, 0, 0], "length": 0}}),
+        ),
+        component(
+            json!({"body": {"kind": "extrusion", "profile": [[0, 0], [1, 0], [1, 1]], "at": [0, 0, 0], "length": 1.5}}),
+        ),
+        component(
+            json!({"body": {"kind": "extrusion", "profile": [[0, 0], [1, 0], [1, 1]], "at": [0, 0], "length": 1}}),
+        ),
+        component(
+            json!({"body": {"kind": "extrusion", "profile": [[0, 0], [1, 0], [1, 1]], "at": [0, 0, 0], "length": 1,
+            "direction": [0, 0, 0]}}),
+        ),
+        component(
+            json!({"body": {"kind": "extrusion", "profile": [[0, 0], [1, 0], [1, 1]], "at": [0, 0, 0], "length": 1,
+            "direction": [0.5, 0, 1]}}),
+        ),
+        component(
+            json!({"body": {"kind": "extrusion", "profile": [[0, 0], [1, 0], [1, 1]], "at": [0, 0, 0], "length": 1,
+            "holes": [[[0, 0], [1, 0]]]}}),
+        ),
+        component(json!({"body": {"profile": [[0, 0], [1, 0], [1, 1]], "at": [0, 0, 0], "length": 1}})),
+        // A quantity has its kind, value and unit.
+        component(json!({"quantities": [{"quantity": "netVolume", "value": 0.27}]})),
+        component(json!({"quantities": [{"quantity": "netVolume", "value": -1, "unit": "m3"}]})),
+        component(json!({"quantities": [{"value": 1, "unit": "m3"}]})),
+        // A constituent is exactly one of a mass per volume and a fraction, and has its material.
+        constituent(json!({"material": {"name": "Betonstahl"}})),
+        constituent(json!({"material": {"name": "Betonstahl"}, "massPerVolume": 160, "massFraction": 0.06})),
+        constituent(json!({"massPerVolume": 160})),
+        constituent(json!({"material": {"name": "Betonstahl"}, "massFraction": 1.2})),
+        constituent(json!({"material": {"name": "Betonstahl"}, "massPerVolume": 0})),
+        // An installed amount has its material, amount and unit; covers names ids.
+        inventory(json!({}), json!({"installed": [{"id": ID, "amount": 1, "unit": "kg"}]})),
+        installed(json!({"amount": 0})),
+        installed(json!({"unit": ""})),
+        installed(json!({"covers": {"items": ["Bodenplatte"]}})),
+        installed(json!({"covers": {"kinds": [""]}})),
+        // The new system fields.
+        system(json!({"kind": "lift", "stops": 1})),
+        system(json!({"kind": "lift", "travel": 3.5})),
+        system(json!({"kind": "lift", "ratedLoad": 0})),
+        system(json!({"kind": "heatPump", "refrigerant": {"charge": 2.4}})),
+        system(json!({"kind": "heatPump", "refrigerant": {"substance": "R290", "charge": 0}})),
+        system(json!({"kind": "lift", "usageCategory": 2})),
+        // Generation outside the plot has an id and a kind; its share is a fraction.
+        inventory(json!({}), json!({"offSiteGeneration": [{"id": ID}]})),
+        inventory(json!({}), json!({"offSiteGeneration": [{"kind": "photovoltaic"}]})),
+        inventory(json!({}), json!({"offSiteGeneration": [{"id": ID, "kind": "photovoltaic", "share": 1.5}]})),
+        inventory(json!({}), json!({"offSiteGeneration": {"id": ID, "kind": "photovoltaic"}})),
+        // A kept solid is a key.
+        inventory(json!({"walls": [{"id": ID, "line": [[0, 0], [1, 0]], "solid": 1}]}), json!({})),
+    ];
+    for doc in invalid {
+        assert!(!s.errors("building", &doc).is_empty(), "{doc} passed");
+    }
+}
+
 /// A plan state of the model `project`, with `extra` fields.
 fn plan_state(extra: Value) -> Value {
     let mut state = json!({"schema": "1.1", "id": ID, "files": [{"hash": HASH, "name": "Index b.ifc"}]});
@@ -769,6 +938,7 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         ("consumption", "haus-am-hang/Daten/consumption/019a5e00-0000-7000-8000-00000000002e.json"),
         ("building", "werkstatt-am-bach/Daten/buildings/019a5e01-0000-7000-8000-000000000002.json"),
         ("building", "anbau-mit-gaube/Daten/buildings/019a5e02-0000-7000-8000-000000000002.json"),
+        ("building", "buero-am-kanal/Daten/buildings/019a5e03-0000-7000-8000-000000000002.json"),
         ("plan-state", "buero-am-kanal/Daten/plans/019a5e03-0000-7000-8000-000000000011.json"),
         ("result", "buero-am-kanal/Ergebnisse/Ökobilanz/Entwurf Index b/ergebnis.json"),
     ];
@@ -797,6 +967,14 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         "\"stage\"",
         "\"model\"",
         "\"files\"",
+        "\"components\"",
+        "\"facade\"",
+        "\"constituents\"",
+        "\"installed\"",
+        "\"refrigerant\"",
+        "\"usageCategory\"",
+        "\"offSiteGeneration\"",
+        "\"solid\"",
     ] {
         assert!(text.contains(field), "no {field} in the examples");
     }

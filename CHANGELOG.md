@@ -128,6 +128,139 @@ Migration:
 - A result record of 0.3.0 has no `files`; a reader of 0.3.0 neither checks the files a newer record names nor packs
   them into a share. A writer that needs its tables to travel packs with a program of 0.4.
 
+### The inventory beyond layered items (drafts)
+
+Additions that make the stored building complete enough for a life-cycle assessment while a DIN/TS 18599 energy
+balance still reads its simple envelope: components, curtain walls, coverings, a material's constituents, amounts as
+installed, building services, and the exact solids an import keeps for its items. All are optional: every document
+valid under 0.3.0 stays valid and means what it meant (but for the newly typed names under "Migration"), and a reader of 0.3.0
+validates and keeps documents that use them. All are drafts until specification 1.0; those in the stable
+`common.json` say so at the start of their description ("Draft until spec 1.0.").
+
+- `building.json` `$defs/component`, and `components` on a storey and on a part (for what spans storeys): `kind`
+  (`column`, `beam`, `footing`, `pile`, `stair`, `ramp`, `railing`, `member`, `plate`, `covering`, `other`, or a newer
+  kind), `of` (the wall, slab or roof plate it belongs to), `body`, `solid`, a `material` or a `construction` (never
+  both), `quantities`, `product`, `phase`, `year`, `classifications`, `evidence`, `source`. A component is never an
+  envelope surface: an energy balance takes its envelope from walls, slabs, roof plates and openings.
+- `building.json` `$defs/body`: an extrusion (`profile`, a simple ring with optional `holes` for a hollow section, in a
+  frame from `at`; `direction`, straight up where left out; `length`), or a newer kind of body, kept as it came. The
+  frame is that of the direction as written. Profiles are whole millimetres; a section that cannot be given within 1 %
+  of its area, a curved profile and an oblique extrusion are no body: the component keeps its import's solid or goes
+  with its stated quantities. With a construction, its layers lie along the direction from the profile (the first
+  layer at the profile) and its length is their thickness, to within 0.5 mm.
+- `building.json` `$defs/quantity`: a quantity an item's source states (`quantity`, `value`, `unit`), as an IFC
+  model's base quantities give it.
+- `building.json` `wall.facade`: `curtainWall`. A curtain wall is a wall with its glazed fields as openings, each to
+  the axes of the members around it with the field's U-value (U_cw, EN ISO 12631), its spandrels as its construction
+  and its mullions and transoms as components of kind `member` of the wall; no new kind of wall. A covering that does
+  not insulate (a suspended ceiling, a rear-ventilated cladding, a lining, a further floor build-up) is a component of
+  kind `covering` and never enters a U-value; a layer that belongs to the thermal build-up goes into its item's
+  construction. `storey.floor` stays.
+- `common.json` `material.constituents` (`$defs/constituent`): what a material holds mixed in, each a material with
+  exactly one of `massPerVolume` (kg per m³ of the whole) and `massFraction`. The material's own values stay the
+  whole's, its `lambda` too, so a U-value is unaffected; a reader that works out masses or environmental figures
+  must read them, and reports them where it does not. It is not a layer's `parts`.
+- `common.json` `material.source`: a material read from a source model keeps its name there as the first of
+  `source.texts`, also when a person renames it (`name`, and the `name` of an `installed` entry of it).
+  `item-values.json` keys a `material` row by that name.
+- `building.json` `installed` (`$defs/installed`): an amount of one material as installed (`material`, `amount`,
+  `unit`), what it `covers` (`items`, and `kinds` of component) and its `evidence`. Its description states the order
+  of an amount's sources: for each item and material exactly one, the first that applies, delivered (an `installed`
+  entry), then the item's geometry, then a quantity its source states, then what the method assumes; for a
+  constituent delivered, then the stated ratio times the item's own volume of its main material (never a delivered
+  total), then assumed. An entry covers its material, matched by name, in every item it covers, whether or not the
+  item states that material; its total is counted once, and a split per item is the method's, listed with its
+  results. An item made of elements with plates is counted by its elements, and a delivery for it covers them; an
+  element without a plate is counted in its owner's layer. A storey's `floor` build-up and a dormer are items too.
+  Two entries of one material covering one item are an error, and neither counts; an entry that covers no item is
+  listed and never counted.
+- `building.json` systems: kinds `lift`, `escalator` and `tank`; a lift's `usageCategory` and `efficiencyClass` (VDI
+  4707-1 only; nothing by another standard is written there, and an escalator has no class field yet), `ratedLoad`,
+  `speed`, `stops`, `travel`; `refrigerant` (`substance`, `charge`) on any system. `systems` hold what is on the plot,
+  behind the building's meter.
+- `building.json` `offSiteGeneration` (`$defs/offSite`): generation outside the plot that the owner holds a share in
+  or draws from (DIN SPEC 91606): `kind`, `peakPower`, `output`, `share`, `ownership`, `connection` (`direct`,
+  `grid`). It is no system of the building, so no energy balance credits it and no older reader reads it.
+- `building.json` `solid` on walls, slabs, roof plates, openings and components, as elements have it: the key of the
+  exact solid their plan state's import kept, valid while the item's geometric fields (listed per item) and what
+  shapes its stored solid from outside it (a wall's openings, its storey's level and height where it has no own
+  bottom and top, a partner's openings; a roof plate's roof openings and dormers) are as that import gave them. A
+  layered item's kept solid gives each layer its share by thickness. A quantity is then measured from it, else from the stored geometry; every other derivation works
+  on the stored geometry. `plan-import.json` `solids` holds them.
+- `SOLIDS.md` "Components" and "Solids kept from an import", and `bzf-solids`: an extrusion's solid (its frame, its
+  holes, a slice per layer), components in the expected-solids format (`kind` `component`, the rule `imported` for a
+  component whose solid lies in its import), and `bzf_solids::section`, the rule for a profile with holes.
+- Variants (README, "Variants"): a variant whose state leaves an item naming, by `of` or `host`, an item the variant
+  removed (a ceiling of a removed slab, a window of a removed wall) is broken, a note; nothing is removed along with
+  it.
+- Deferred: a component's type id (design Q3, a column family's type key) is not placed yet. Put into the component's
+  `source.ids`, it would collide with the way back's rule that every key of an item is on its element rows; it comes
+  with a field of its own, with the type rows of `item-values.json` checked against it.
+
+What `bzf check` reports:
+
+- Errors:
+  - a component whose `of` names no wall, slab or roof plate of its building, or whose `construction` names none of
+    its constructions;
+  - an extrusion whose profile is no simple ring, or whose holes do not lie apart inside it;
+  - a component with a construction whose body is not as long as the construction is thick;
+  - a material whose constituents are more than the whole (their fractions, a mass per volume counting as its share
+    of the material's `density`, add up to more than 1);
+  - an installed entry covering an id that is no wall, slab, roof plate, element, opening, component, dormer, system
+    or storey with a floor build-up of its building, and two installed entries of one material covering the same item
+    (systems included);
+  - a wall, slab, roof plate, opening or component whose kept solid names no plan state, or that the import of its
+    plan state does not hold.
+- Notes:
+  - an installed entry that covers no item, or whose material is the name of no material of its building (it is
+    matched by name);
+  - a variant whose state leaves a reference by `of` or `host` without its item: broken;
+  - a kept solid whose item has changed since its import (which fields), whose import is not here, or whose import
+    holds no item with its id: the quantity is measured from the stored geometry;
+  - an element's kept solid without a plan state or not in its import (valid since 0.3, so not an error).
+- The library has the rule for a kept solid (`bzf::inventory::Inventory::kept`) and for the source of an amount
+  (`bzf::inventory::Inventory::amount`), each one function with every case, over a building indexed once, so that a
+  check grows with the number of items and deliveries, not with their product.
+
+Examples:
+
+- The office ([`examples/buero-am-kanal/`](examples/buero-am-kanal/)) uses every addition: precast columns of
+  reinforced concrete with a reinforcement ratio stated by the structural calculation, footings and the ground slab
+  under one delivery of reinforcing steel, a stair kept as its import's exact solid with its stated volume, a suspended
+  ceiling of the roof deck with a renamed material that keeps its name in the model, a roof pavilion with a curtain
+  wall (three glazed fields to the members' axes, a spandrel panel construction, hollow mullions and transoms), a
+  lift, a heat pump with its refrigerant, a PV array on the roof and a share in a solar park outside the plot. Its plan import of Index b keeps the stair's and the
+  ground slab's solids, and `received.json` lists the documents its evidence names. Its life-cycle result (A1 to A3)
+  and table of values per item were worked out again from the extended building: the figures changed (for the
+  building as it stands from 373.2 to 396.3 kg CO₂-eq/m² over a larger area), and they follow from it with made-up
+  factors (`9.9.xx`): delivered steel replaces the assumed ratio of the ground slab, the stated ratio that of the
+  columns, and the assumed ratios of the walls, decks and stair are listed. Its building is now validated against the
+  unchanged 0.3.0 schemas too.
+
+Migration:
+
+- A writer that uses one of the additions writes building `1.2` and plan import `1.1`.
+- A reader that does not know `components` leaves them out: the envelope is as before, and a life-cycle assessment
+  lacks them, which it reports (VERSIONING.md). One that does not know `facade` reads a curtain wall as a wall with
+  windows, which is right for the envelope and its solar gains. One that does not know `constituents` reads the
+  material whole: right for a U-value, short of the constituents for masses and environmental figures, which a
+  calculation of those reports. One that does not know `installed` takes amounts from geometry, stated quantities or
+  its assumptions, as before. A system of a kind it does not know is kept, as every newer value is. One that does not
+  know an item's `solid` measures from the stored geometry, as for every item before 0.4.
+- A writer that renames a material read from a source model keeps its `source`, so that the way back still finds it
+  under its name in the model.
+- Newly typed names. A 0.3 document whose writer kept an unknown field of one of these names, of another shape than
+  0.4 gives it, is not valid from 0.4; no writer is known to have written one:
+  - in `building.json`: `components` (storey and part), `installed`, `offSiteGeneration`, `facade`, `solid` (wall,
+    slab, roof plate, opening), and on systems `refrigerant`, `usageCategory`, `efficiencyClass`, `ratedLoad`,
+    `speed`, `stops`, `travel`;
+  - in `common.json`, a stable schema, on every material: `constituents` and `source`. This narrowing of a stable
+    schema is made under the "Draft until spec 1.0." marking ruled for 0.4; `material.source` is the likeliest to
+    have been kept as a plain text ("Herstellerangabe") by a 0.3 writer.
+- A reader that does not know `offSiteGeneration` reads nothing of it, which is right for an energy balance.
+- A variant that a reader of cc24569 took for open may now be broken, where its state leaves a reference by `of` or
+  `host` without its item.
+
 ### Walls between parts, roof openings and dormers (drafts)
 
 Three additions to `building.json`, all optional. Every document valid under 0.3.0 stays valid and means what it

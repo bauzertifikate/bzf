@@ -23,6 +23,7 @@
 #![warn(missing_docs)]
 
 mod column;
+mod component;
 pub mod document;
 mod dormer;
 mod file;
@@ -31,8 +32,10 @@ mod mesh;
 mod over;
 mod roof;
 
+pub use component::{extrusion, frame, section, simple};
 pub use document::{
-    Building, Dormer, DormerKind, DormerOpening, DormerSide, Id, Part, Plate, Point, Roof, RoofOpening, Storey, Wall,
+    Body, Building, Component, Dormer, DormerKind, DormerOpening, DormerSide, Id, Part, Plate, Point, Roof,
+    RoofOpening, Storey, Wall,
 };
 pub use file::{Rule, Without, file, without};
 pub use footprint::{Footprint, footprint};
@@ -68,6 +71,8 @@ pub enum Kind {
     Roof,
     /// What an opening takes out of its wall.
     Opening,
+    /// A component, or a layer of one (since 0.4).
+    Component,
 }
 
 /// An item's solid, or a part of it.
@@ -132,7 +137,8 @@ pub enum Why {
 
 /// Every solid of `b`, and the walls and slabs that have none. Part by part and storey by storey: each built wall
 /// whole, then its layers, then what its openings take out of it and, for a wall between two parts, what its partner's
-/// openings take out of it; the storey's slabs; then the part's roof plates and its elements' plates. A separation line
+/// openings take out of it; the storey's slabs; the storey's components, each whole and then its layers; then the
+/// part's roof plates, roof openings, dormers and components, and its elements' plates. A separation line
 /// has no solid; an item made of elements with plates is those plates.
 pub fn solids(b: &Building) -> (Vec<Solid>, Vec<Left>) {
     let mut out = Vec::new();
@@ -156,6 +162,7 @@ pub fn solids(b: &Building) -> (Vec<Solid>, Vec<Left>) {
                 let faces = prism(&rings, slab.top as f64 - thickness, slab.top as f64);
                 out.push(here.solid(Kind::Slab, &slab.id, faces));
             }
+            component::solids(b, &st.components, pi, Some(k), &mut out);
         }
         let cutouts = dormer::plate_cutouts(part, &plated);
         for roof in part.roofs.iter().filter(|r| !plated(&r.elements)) {
@@ -168,6 +175,7 @@ pub fn solids(b: &Building) -> (Vec<Solid>, Vec<Left>) {
         }
         dormer::roof_openings(part, pi, &plated, &mut out);
         dormer::dormers(b, part, pi, &plated, &mut out);
+        component::solids(b, &part.components, pi, None, &mut out);
         // Every element's plate, once.
         let mut used: BTreeSet<&Id> = BTreeSet::new();
         for (k, st) in part.storeys.iter().enumerate() {
