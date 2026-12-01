@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### The glazing's own U-value (draft)
+
+- `building.json`: `glazingUValue` on an opening, a roof opening and a dormer's opening, W/(m²·K), optional: the
+  glazing's own thermal transmittance U_g, the glass's value in the middle of the pane (EN 673), without the frame
+  and the glass edge. It is never read in place of `uValue`, which stays the opening's value as a whole, frame
+  included. A method may work that value out from it with the frame's value and the glass edge's ψ by its own rules
+  (EN ISO 10077-1, for a curtain wall's field EN ISO 12631), and says so. Checked as the other transmittances are
+  (above zero); no other rule. `wall.facade` says that a pane's own value is the field's `glazingUValue`, never its
+  `uValue`. A model often states only this value (a curtain wall's glass panel, a window's glazing set), which a
+  reader so far could only drop or note.
+- Every document valid before stays valid and means what it meant. A reader that does not know the field (0.3.0, or
+  0.4 before it) keeps it and reads the opening by its `uValue` as before; since the field never stands in for
+  `uValue`, nothing such a reader works out changes. The format has no field for the frame's own value U_f, the
+  frame's share or the glass edge's ψ; `frame` names the frame's material only.
+- The office (`examples/buero-am-kanal`): its three curtain-wall fields state U_g 0.7 beside their U_cw 1.3, which
+  stays. The life-cycle result names the building by its new hash; its figures are unchanged. MAPPINGS (a row, and
+  the IFC properties a reader takes for it) and README say the same.
+
 ### A curtain wall's fields at its edge (draft)
 
 - `building.json` `wall.facade`: a field at a curtain wall's edge runs to the edge, not to the axis of the perimeter

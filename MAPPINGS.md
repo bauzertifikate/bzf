@@ -133,6 +133,7 @@ Both calculations read the same building document; each keeps its own choices in
 | The lighting's control by daylight, presence detection, constant light, the daylit area switched apart (DIN/TS 18599-4:2025-10 Tabellen 26 and 29, 5.4.6, 5.2.2) | `lightingControl` on a lighting system | stored |
 | Sun and glare protection for the daylight of facade windows (DIN/TS 18599-4:2025-10 Tabelle 16; roof lights 5.5.3) | `shading`, `shadingControl` (`daylightTracking` is the automatic class, `manual` and `motorised` glare protection) and `lightRedirecting` on openings, roof openings and dormer openings | stored (the class derived) |
 | Solar-control glazing, which the reference building takes into account (GModG 2027 Anlage 2 Nr. 1.14) | `solarControl` on openings, roof openings and dormer openings | stored |
+| The glazing's own U_g (EN 673), from which a method may work out a window's U_w (EN ISO 10077-1) or a curtain wall's field's U_cw (EN ISO 12631) with the frame's U_f and the glass edge's ψ | `glazingUValue` on openings, roof openings and dormer openings, never read as their `uValue`; U_f, the frame's share and ψ are not in the format | stored (U_w, U_cw derived) |
 | An air handling unit's heating and cooling coils (DIN/TS 18599-3:2025-10 Tabelle 7; DIN/TS 18599-7:2025-10 5.4.5) | `heatingCoil`, `coolingCoil` on a ventilation unit, what heats or cools them by `feeds`; `airflow`, `heatRecovery`, `specificFanPower` as before | stored |
 | Its humidifier and humidity requirement (DIN/TS 18599-3:2025-10 7.2, Tabelle 7; DIN/TS 18599-7:2025-10 Tabellen 20 and 41, the steam generator) | `humidification`, `humidityRequirement` on a ventilation unit; a steam humidifier's generator the system of type `steam` feeding it, by its carrier | stored |
 | The unit's demand control (DIN/TS 18599-7:2025-10 Tabelle 12, the classes of DIN EN 16798-3:2017-11) and a variable air volume (DIN/TS 18599-3:2025-10 5.5) | `airflowControl`, `variableAirflow` on a ventilation unit | stored |
@@ -164,7 +165,9 @@ From an IFC model, a reader takes `IfcColumn`, `IfcBeam`, `IfcFooting`, `IfcPile
 `IfcRamp`, `IfcRailing`, `IfcMember`, `IfcPlate` and `IfcCovering` as components of those kinds (a covering of type
 `FLOORING` as the storey's `floor` where it is the first, else as a component; a covering that insulates, as an
 `INSULATION` lining, as a layer of its item's construction, since a covering never enters a U-value); an `IfcCurtainWall` as a wall with
-`facade`, its panels as openings to the members' axes (to the wall's edge where nothing lies beyond) and its members; an `IfcExtrudedAreaSolid` as an extrusion
+`facade`, its panels as openings to the members' axes (to the wall's edge where nothing lies beyond) and its members, a
+glass panel's `Pset_PlateCommon.ThermalTransmittance` as its field's `glazingUValue`, never its `uValue`; a window's or
+door's `Pset_DoorWindowGlazingType.ThermalTransmittanceWinter` (the glazing's own, IFC2X3 and IFC4) as its `glazingUValue`; an `IfcExtrudedAreaSolid` as an extrusion
 `body` (an `IfcArbitraryProfileDefWithVoids` with its holes) where its section can be given in whole millimetres within
 1 % of its area and its `ExtrudedDirection` is at right angles to the profile, and otherwise (a thin section, a curved
 profile such as `IfcCircleProfileDef`, an oblique extrusion), like any other representation, as a kept solid; an

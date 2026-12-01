@@ -274,7 +274,7 @@
           "$ref": "common.json#/$defs/id"
         },
         "facade": {
-          "description": "How the wall is built where it is more than a wall of layers: `curtainWall` (a curtain wall, Vorhang- or Pfosten-Riegel-Fassade). A curtain wall is a wall in every other respect, so that a reader that does not know `facade` reads a wall with windows: its glazed fields are its openings (`kind` `window`), each to the axes of the mullions and transoms around it and to the curtain wall's edge where no field or spandrel lies beyond (so that a perimeter member lies in the field at the edge), with the field's `uValue` (U_cw by EN ISO 12631: glass, its share of mullions and transoms and the glass edge's ψ) and the glass's `gValue`, so that the frames lie in the openings' region and not in the spandrel, and the fields and spandrels tile the wall; its opaque spandrels are its `construction`; and its mullions and transoms are components of kind `member` whose `of` is the wall. Its envelope, solar gains and U-values follow from these as for any wall with windows, and it is never a kind of wall of its own. Any other value is kept. Since 0.4.",
+          "description": "How the wall is built where it is more than a wall of layers: `curtainWall` (a curtain wall, Vorhang- or Pfosten-Riegel-Fassade). A curtain wall is a wall in every other respect, so that a reader that does not know `facade` reads a wall with windows: its glazed fields are its openings (`kind` `window`), each to the axes of the mullions and transoms around it and to the curtain wall's edge where no field or spandrel lies beyond (so that a perimeter member lies in the field at the edge), with the field's `uValue` (U_cw by EN ISO 12631: glass, its share of mullions and transoms and the glass edge's ψ; a pane's own value is its `glazingUValue`, never its `uValue`) and the glass's `gValue`, so that the frames lie in the openings' region and not in the spandrel, and the fields and spandrels tile the wall; its opaque spandrels are its `construction`; and its mullions and transoms are components of kind `member` whose `of` is the wall. Its envelope, solar gains and U-values follow from these as for any wall with windows, and it is never a kind of wall of its own. Any other value is kept. Since 0.4.",
           "anyOf": [{ "enum": ["curtainWall"] }, { "$ref": "common.json#/$defs/newerValue" }]
         },
         "solid": {
@@ -492,6 +492,7 @@
           "default": "window"
         },
         "uValue": { "description": "Its thermal transmittance as a whole, frame included (Uw, Ud), W/(m²·K), from the product or as assessed.", "type": "number", "exclusiveMinimum": 0 },
+        "glazingUValue": { "description": "The glazing's own thermal transmittance U_g, W/(m²·K): the glass's value in the middle of the pane (EN 673), without the frame and the glass edge, from the product or as its source states it. It is never read in place of `uValue`, which is the opening's value as a whole; a method may work that value out from it with the frame's value and the glass edge's ψ by its own rules (EN ISO 10077-1, for a curtain wall's field EN ISO 12631), and says so with what it took for them. Absent, it is not stated. A reader that does not know it keeps it and reads the opening by its `uValue` as before. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
         "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "lightTransmittance": { "description": "The glazing's light transmittance τv (τD65), as a fraction: the daylight it lets in (EPBD Annex I 5(d), natural lighting).", "type": "number", "minimum": 0, "maximum": 1 },
         "glazing": {
@@ -558,6 +559,7 @@
           "default": "roofWindow"
         },
         "uValue": { "description": "Its thermal transmittance as a whole, frame included (Uw), W/(m²·K), as installed or from the product.", "type": "number", "exclusiveMinimum": 0 },
+        "glazingUValue": { "description": "The glazing's own thermal transmittance U_g, W/(m²·K): the glass's value in the middle of the pane (EN 673), without the frame and the glass edge, from the product or as its source states it. It is never read in place of `uValue`, which is the opening's value as a whole; a method may work that value out from it with the frame's value and the glass edge's ψ by its own rules (EN ISO 10077-1, for a curtain wall's field EN ISO 12631), and says so with what it took for them. Absent, it is not stated. A reader that does not know it keeps it and reads the opening by its `uValue` as before. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
         "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "lightTransmittance": { "description": "The glazing's light transmittance τv (τD65), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "glazing": {
@@ -684,6 +686,7 @@
           "default": "window"
         },
         "uValue": { "description": "Its thermal transmittance as a whole, frame included (Uw, Ud), W/(m²·K), from the product or as assessed.", "type": "number", "exclusiveMinimum": 0 },
+        "glazingUValue": { "description": "The glazing's own thermal transmittance U_g, W/(m²·K): the glass's value in the middle of the pane (EN 673), without the frame and the glass edge, from the product or as its source states it. It is never read in place of `uValue`, which is the opening's value as a whole; a method may work that value out from it with the frame's value and the glass edge's ψ by its own rules (EN ISO 10077-1, for a curtain wall's field EN ISO 12631), and says so with what it took for them. Absent, it is not stated. A reader that does not know it keeps it and reads the opening by its `uValue` as before. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
         "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "lightTransmittance": { "description": "The glazing's light transmittance τv (τD65), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "glazing": {

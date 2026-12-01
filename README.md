@@ -26,7 +26,7 @@ maps the building data to EPBD and iSFP information requirements. The EPBD datas
 | [`result.json`](schema/bzf/1/result.json) | A result record `Ergebnisse/<app>/<title>/ergebnis.json`: the figures a method worked out, the documents they were made from, the program and kernel version, its settings and what the method assumed | draft |
 | [`project.json`](schema/bzf/1/project.json) | The root document: the frame (north, origin, CRS, NHN datum), buildings, plan states | stable |
 | [`common.json`](schema/bzf/1/common.json) | Ids, hashes, times, dates, versions, points, open values, sources, constructions, products, identifiers, addresses, carriers, services, money, document classes, conflicts | stable |
-| [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls (also the wall between two parts), spaces, slabs, openings (with Uw, g, glazing), roofs, roof openings, dormers, elements, neighbours; its technical building systems | draft |
+| [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls (also the wall between two parts), spaces, slabs, openings (with Uw, the glazing's own Ug, g, glazing), roofs, roof openings, dormers, elements, neighbours; its technical building systems | draft |
 | [`plan-state.json`](schema/bzf/1/plan-state.json) | A plan state `plans/<id>.json`: its files by hash with their transforms, the stage of the work it is for and the source model it is a version of | draft |
 | [`plan-import.json`](schema/bzf/1/plan-import.json) | An import's result `imports/<id>.json`, with its lineage, the solids its elements came as and what it did to the items of its model (`outcome`) | draft |
 | [`roadmap.json`](schema/bzf/1/roadmap.json) | A renovation roadmap `roadmaps/<id>.json` (renovation passport, iSFP): steps, measures and their changes to the building, targets, assumptions | draft |
@@ -168,7 +168,7 @@ So every program that works on a project can add to it, whatever it reads of it.
     an instance of there (a column family's type) in `sourceType`, apart from its own ids in `source`. A component is
     never an envelope surface.
   - **A curtain wall** is a wall with `facade: "curtainWall"`: its glazed fields, each to the axes of the members
-    around it (to the wall's edge where nothing lies beyond) with the field's U-value, are its openings, its
+    around it (to the wall's edge where nothing lies beyond) with the field's U-value (the pane's own as `glazingUValue`), are its openings, its
     spandrels its construction, its mullions and transoms components of kind `member` of the wall. A reader that does not know `facade` reads a wall with windows, which is
     right for the envelope. A covering (a suspended ceiling, a rear-ventilated cladding, a lining or floor build-up
     that does not insulate) is a component of kind `covering` and never enters a U-value; a layer that belongs to the

@@ -686,6 +686,9 @@ fn the_zone_facts_of_0_4_are_checked() {
         opening(json!({"shading": "internalBlinds", "shadingControl": "motorised", "lightRedirecting": false})),
         opening(json!({"shading": "rollerShutter", "shadingControl": "manual", "solarControl": false})),
         opening(json!({"shadingControl": "byWeatherStation"})),
+        // The glazing's own U-value on every kind of opening, beside the opening's or alone.
+        opening(json!({"uValue": 1.3, "glazingUValue": 0.7})),
+        opening(json!({"glazingUValue": 1.1})),
     ];
     for doc in valid {
         let errors = s.errors("building", &doc);
@@ -716,6 +719,8 @@ fn the_zone_facts_of_0_4_are_checked() {
         opening(json!({"shadingControl": true})),
         opening(json!({"lightRedirecting": "ja"})),
         opening(json!({"solarControl": "ja"})),
+        opening(json!({"glazingUValue": 0})),
+        opening(json!({"glazingUValue": "0,7"})),
     ];
     for doc in invalid {
         assert!(!s.errors("building", &doc).is_empty(), "{doc} passed");
@@ -1217,6 +1222,7 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         "\"shadingControl\"",
         "\"lightRedirecting\"",
         "\"solarControl\"",
+        "\"glazingUValue\"",
         "\"instantaneousElectronic\"",
         "\"ledBand\"",
     ] {
