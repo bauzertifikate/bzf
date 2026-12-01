@@ -2,6 +2,132 @@
 
 ## Unreleased
 
+### Facts, stages, variants and the way back into the source model (drafts)
+
+Additions that let one building document feed a DIN/TS 18599 energy balance and a life-cycle assessment from the same
+facts, say what a delivery of a source model is for, compare variants, and carry a result's values back into the
+source model. All are optional: every document valid under 0.3.0 stays valid and means what it meant, and a reader
+of 0.3.0 validates and keeps documents that use them. All are drafts until specification 1.0. Those in the stable
+`common.json` say so at the start of their description ("Draft until spec 1.0.", as `revision.json` does); so do the
+earlier unreleased additions there (`layer.parts`, `air`, `airOpenings`, `material.mu`, `money.source`), and the
+new `revision.json` `appliedVariants`.
+
+Facts:
+
+- `common.json` `$defs/datasetRef`: a dataset of environmental data, named so that a calculation can be reproduced
+  from it: `database` (`de:oekobaudat`, `de:qng-rechenwerte`, `ibu`, `epd-norge`, `eco-platform`, `ec3`, or any
+  other; a database a national authority runs carries its country, a programme operator stays bare), exactly one of
+  `uuid` and `code` (both text, never numbers), `version`, `release`, `standard`, `unit` and `amount` (what it is
+  declared for), `url` and `file` (the received file it came as).
+- `common.json` `product.declarations`: the product's own declarations (EPDs and others), each a `datasetRef`. They
+  are facts of the product; which dataset a calculation takes for an item is that calculation's choice and is never
+  stored in the building document. `product.epd` stays, read as an untyped reference.
+- `common.json` `layer.id`: a layer's id, the stable target for what is kept about the layer elsewhere (a life-cycle
+  assessment's dataset for it). A writer of 0.4 SHOULD give one to every layer and keeps it while the layer stays,
+  also when it inserts, removes or reorders other layers. Like every id it is given to nothing else. Where an
+  element names a layer, its index still counts.
+- `common.json` `construction.source`: a construction read from a source model's type holds the type's ids in
+  `source.ids` and its name in `source.texts`.
+- `common.json` `$defs/evidence` and `$defs/evidenceKind`, and `evidence` on every item of a building document and on
+  a construction: what proves values of the item, `{fields, kind, file, note}`, the fields as JSON Pointers into the
+  item. Kinds: `model`, `document`, `delivered`, `measured`, `product`, `statement`, or a newer one. A value that is
+  proposed or assumed never enters a building document: the program that proposed it keeps it until a person
+  confirms it.
+- `common.json` `$defs/classification`, and `classifications` on every item of a building document and on a
+  construction: a class the source or the planner states, `{scheme, value}`, the shape of `identifier`. Known
+  schemes: `de:din276` (a cost group), `de:din18599-10` (a use profile, on a space), `de:bwz` (the
+  Bauwerkszuordnung), each with the edition of its vocabulary after a further colon. For `de:din18599-10` the edition
+  is required (`de:din18599-10:2025-10`): the editions number the profiles differently, and a reader that finds none
+  takes no profile from it. For the others it SHOULD be written. A class a method works out is never stored. A space's
+  DIN 277 use stays its `use` and is not written again as a classification.
+- `building.json` the stated space: a space with neither outline nor seed, with its net floor area (`area`, m²) and
+  its uses, as a room programme gives the rooms before they are drawn; with `within`, inside a drawn or bounded
+  space of the same storey, whose area holds it. How a calculation takes it is a reading of its method, stated with
+  its results.
+
+Stages, variants and the way back:
+
+- `plan-state.json`: `stage`, what a delivery is for (`concept`, `permit`, `tender`, `bid`, `design`,
+  `construction`, `asBuilt`, or a national stage with its country, `de:hoai-lph-5`), and `model`, the source model
+  it is a version of (`scheme`, the model's own `project` id such as an IFC project's GlobalId, `application`). A
+  stage is not a `phase`. A model's ids are scoped by the model: ids from a source are compared only within one
+  model. `$defs/stage` and `$defs/model` are shared by the documents below.
+- New schema `variant.json`, `variants/<id>.json`, class `building`: a named list of changes over a building in the
+  roadmap's change ops (`set`, `add`, `remove`, `app`), with `building`, an optional `base` (a roadmap step or another
+  variant), `changes`, `affects` and `status` (`open`, the default, `adopted`, `dropped`). Its state is its base state
+  with its changes applied, never written into the building. Whether an open variant is broken is derived, not
+  stored. `revision.json` `appliedVariants` names the variants a revision adopted, as `appliedSteps` names steps; a
+  writer that does not know the app of a variant's `app` change does not adopt it. README, "Variants".
+- New schema `item-values.json`, a table of values per item beside a result record,
+  `Ergebnisse/<app>/<title>/bauteilwerte.json` (or `bauteilwerte.<name>.json`), class `building`: `model`,
+  `planState`, `revision`, `stage`, `state`; rows per `element` (our item, its keys in the model, and `share`, how a
+  row of an item holding several keys got its amounts: `whole`, `own`, `byVolume`), per `type` (our construction, the
+  type's keys or name) and per `material` (its name, the elements using it); values as `{value, unit, kind}` with kind
+  `fact`, `choice` or `result`, a fact's `evidence` kind, a dataset's structured `dataset`, or `varies` on a material
+  row; and a `mapping` to a target's parameter or property. README, "Values back into the source model"; MAPPINGS.md,
+  "The way back into a source model and IFC".
+- `result.json`: `stage`, the stage its figures are for; `planState`, the plan state that stage is from; `files`, the
+  files written beside the record by name and hash, so that the record's staleness and signatures cover them.
+  Figures may be for a variant's state (`state` = its id): the definition of `figures[].state` in `common.json` is
+  unchanged, as it already takes any text. HASHES.md says which hash `files` takes.
+
+What `bzf check` reports:
+
+- Errors:
+  - an evidence entry naming a field its item does not have;
+  - a layer id given to more than one layer of a building document, or the id of something else in it;
+  - a `within` that names no drawn or bounded space of the same storey;
+  - a DIN 277 classification on a space;
+  - a `de:din18599-10` classification without its edition;
+  - a variant whose building or base the project does not have, whose base is of another building or leads back to
+    it;
+  - a result with figures for a variant that does not name the variant, the variants it rests on or their roadmap
+    among its inputs; a result whose stage is not that of the plan state it names, or whose plan state is not here;
+  - a file a result record names that is not there or has another hash;
+  - a table whose model, stage, revision or state is not its record's or its plan state's, whose plan state is not
+    here or names no model; a key on two element rows; an item with several element rows that do not each say how
+    they got their amounts; a `varies` on a row that is no material's, or one no type or element row carries; while
+    its result is current, a row naming an item or construction that is not in the project, and for the state
+    `current` a key that is none of its item's or construction's `source.ids`, or a key of an item on none of its rows.
+- Notes:
+  - a space with neither outline, seed nor area, which no reader can place;
+  - a received file that evidence or a declaration names and `received.json` does not list;
+  - each variant's state: open, broken and why, adopted, dropped, or one this program cannot derive;
+  - a table its record does not name, rows of items the model never had, a newer plan state of the table's model.
+- The library has the rule for a variant's state (`bzf::variant::state`). `bzf pack --share` passes on the files a
+  result record names.
+
+Examples:
+
+- The example workshop ([`examples/werkstatt-am-bach/`](examples/werkstatt-am-bach/)) uses every fact: its rooms
+  bounded by its walls with their DIN 277 use and use profile of the 2025-10 edition, a master's office stated by
+  its area within the east workshop room, cost groups on the exterior walls, ids on every layer, the roof
+  insulation's product with two declarations (their identifiers made up and saying so), and evidence for the
+  office's area, the south window's measured size, the roof's year and the insulation's conductivity. It is still
+  validated against the unchanged 0.3.0 schemas, and its solids are unchanged.
+- New example project [`examples/buero-am-kanal/`](examples/buero-am-kanal/): a fictional office read from an IFC
+  model, with two plan states of one model, layer ids, two variants (one over the other), and a life-cycle result
+  (A1 to A3) with its table, whose figures follow from the building with made-up factors and dataset codes
+  (`9.9.xx`, marked as made up). Its plan state and result are validated against the unchanged 0.3.0 schemas too.
+
+Migration:
+
+- A writer that uses one of the additions writes the next minor version of the document's schema: building `1.2`,
+  plan state and result record `1.1`. A variant and a table are `1.0`.
+- A space with neither outline nor seed was valid under 0.3.0 and had no meaning; it still is valid. With an `area`
+  it is now a stated space; without one, `bzf check` notes that no reader can place it.
+- A drawn or bounded space (with `outline` or `seed`) may not carry an `area`: its area follows from its outline. A
+  0.3 document whose writer kept an unknown `area` on such a space is not valid from 0.4; no writer is known to have
+  written one.
+- A reader that does not read stated spaces leaves them out and reads the storey's other spaces, and the rooms its
+  walls enclose, as if they were not there. A writer that draws the rooms a stated space stood for removes it.
+- A writer that knows the dataset behind a product's `epd` writes it in `declarations`, and keeps `epd` as it found
+  it.
+- A writer that reorders a construction's layers keeps their ids and rewrites the indices elements name them by
+  (`element.layer`), as before.
+- A result record of 0.3.0 has no `files`; a reader of 0.3.0 neither checks the files a newer record names nor packs
+  them into a share. A writer that needs its tables to travel packs with a program of 0.4.
+
 ### Walls between parts, roof openings and dormers (drafts)
 
 Three additions to `building.json`, all optional. Every document valid under 0.3.0 stays valid and means what it

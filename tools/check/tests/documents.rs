@@ -10,6 +10,7 @@
 
 use bzf::canonical::{canonical, hash};
 use bzf::project::{dangling, inconsistent, later_state, not_as_calculated, not_current as stale, not_the_roadmaps};
+use bzf::{variant, way_back};
 use jsonschema::{Draft, Registry, Validator};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -20,7 +21,7 @@ const BASE: &str = "https://bauzertifikate.de/schema/bzf/1/";
 
 /// The schemas with their status and, for the documents under `Daten/` and the result records, their class; the
 /// stable ones first.
-const SCHEMAS: [(&str, &str, Option<&str>); 14] = [
+const SCHEMAS: [(&str, &str, Option<&str>); 16] = [
     ("bzf", "stable", None),
     ("revision", "stable", None),
     ("received", "stable", Some("building")),
@@ -35,6 +36,8 @@ const SCHEMAS: [(&str, &str, Option<&str>); 14] = [
     ("costs", "draft", Some("commercial")),
     ("party", "draft", Some("party")),
     ("result", "draft", Some("building")),
+    ("variant", "draft", Some("building")),
+    ("item-values", "draft", Some("building")),
 ];
 
 /// The schema of a document under `Daten/` by its path, as a reader finds it; none for the apps' own documents.
@@ -42,7 +45,8 @@ fn schema_of(path: &str) -> Option<&'static str> {
     let folders =
         [("buildings/", "building"), ("plans/", "plan-state"), ("imports/", "plan-import"), ("roadmaps/", "roadmap")]
             .into_iter()
-            .chain([("costs/", "costs"), ("consumption/", "consumption"), ("parties/", "party")]);
+            .chain([("costs/", "costs"), ("consumption/", "consumption"), ("parties/", "party")])
+            .chain([("variants/", "variant")]);
     match path {
         "project.json" => Some("project"),
         "received.json" => Some("received"),
@@ -487,6 +491,256 @@ fn the_additions_of_0_4_are_checked() {
     }
 }
 
+/// A building with one storey holding `spaces`, and one construction whose single layer is `layer`.
+fn facts(spaces: Value, layer: Value) -> Value {
+    json!({"schema": "1.2", "id": ID,
+        "parts": [{"id": ID, "storeys": [{"id": ID, "level": 0, "spaces": spaces}]}],
+        "constructions": [{"id": ID, "layers": [layer]}]})
+}
+
+/// The facts of 0.4 that one building feeds an energy balance and a life-cycle assessment with: a product's
+/// declarations by their datasets, a layer's id, evidence and classifications on any item, the stated space.
+#[test]
+fn the_facts_of_0_4_are_checked() {
+    let s = Schemas::new();
+    let wool = |declarations: Value| {
+        let layer = json!({"material": {"name": "Mineralwolle",
+            "product": {"name": "Klemmfilz 040", "epd": "https://example.org/epd", "declarations": declarations}},
+            "thickness": 0.14});
+        facts(json!([]), layer)
+    };
+    let plain = json!({"id": ID, "material": {"name": "Beton"}, "thickness": 0.2});
+    let space = |extra: Value| {
+        let mut space = json!({"id": ID});
+        space.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        facts(json!([space]), plain.clone())
+    };
+    let evidence = |entries: Value| space(json!({"area": 12.5, "evidence": entries}));
+    let valid = [
+        // A dataset by its UUID with every field, one by its code, and one of a database a newer writer knows.
+        wool(json!([
+            {"database": "de:oekobaudat", "uuid": "6f1c2a90-4b3e-4d7a-9c55-2e8b1d0a7f31", "version": "00.03.000",
+             "release": "2024-I", "standard": "EN 15804+A2", "unit": "m3", "amount": 1, "url": "https://example.org/epd",
+             "file": HASH},
+            {"database": "de:qng-rechenwerte", "code": "3.4.", "release": "v1.3", "standard": "EN 15804+A1", "unit": "m3"},
+            {"database": "se:boverket", "code": "10000000001", "standard": "EN 15804+A3"}
+        ])),
+        json!({"schema": "1.2", "id": ID, "constructions": [{"id": ID, "layers": [plain],
+            "classifications": [{"scheme": "de:din276:2018-12", "value": "331"}],
+            "evidence": [{"fields": ["/layers/0/thickness"], "kind": "measured", "note": "Bohrkern"}]}]}),
+        // Drawn, bounded and stated spaces with their uses; a stated space within a bounded one.
+        facts(
+            json!([
+                {"id": ID, "seed": [2000, 1500], "use": "NUF 2",
+                 "classifications": [{"scheme": "de:din18599-10:2025-10", "value": "1"}, {"scheme": "de:bwz", "value": "1310"}]},
+                {"id": ID, "outline": [[0, 0], [4000, 0], [4000, 3000]], "classifications": [{"scheme": "de:din18599-10:2025-10", "value": "3"}]},
+                {"id": ID, "area": 140.0, "within": ID, "use": "NUF 2"},
+                {"id": ID, "area": 1180.0, "classifications": [{"scheme": "office:raumschluessel", "value": "B-03"}]}
+            ]),
+            plain.clone(),
+        ),
+        // Every kind of evidence, a newer one, a pointer that escapes `~` and `/`, and one for the whole item.
+        evidence(json!([
+            {"fields": ["/area"], "kind": "document", "file": HASH, "note": "Raumprogramm"},
+            {"fields": ["/area"], "kind": "model"}, {"fields": ["/area"], "kind": "delivered"},
+            {"fields": ["/area"], "kind": "measured"}, {"fields": ["/area"], "kind": "product"},
+            {"fields": ["/a~1b", "/c~0d"], "kind": "statement"}, {"kind": "witnessed"}
+        ])),
+        // Classifications and evidence on items of every kind.
+        json!({"schema": "1.2", "id": ID, "classifications": [{"scheme": "de:bwz", "value": "1310"}],
+            "evidence": [{"fields": ["/year"], "kind": "document"}], "year": 1995,
+            "parts": [{"id": ID, "classifications": [], "evidence": [],
+                "storeys": [{"id": ID, "level": 0, "classifications": [], "evidence": [],
+                    "walls": [{"id": ID, "line": [[0, 0], [5000, 0]], "classifications": [{"scheme": "de:din276", "value": "331"}],
+                        "evidence": [{"fields": ["/line"], "kind": "measured"}]}],
+                    "slabs": [{"id": ID, "outline": [[0, 0], [1, 0], [1, 1]], "top": 0, "classifications": [], "evidence": []}],
+                    "openings": [{"id": ID, "host": ID, "offset": 0, "width": 1, "height": 1, "classifications": [], "evidence": []}],
+                    "elements": [{"id": ID, "classifications": [], "evidence": []}]}],
+                "roofs": [{"id": ID, "plate": {"plane": {"points": [[0, 0, 0], [1, 0, 0], [0, 1, 0]]}, "outline": [[0, 0], [1, 0], [1, 1]]},
+                    "classifications": [], "evidence": []}]}],
+            "systems": [{"id": ID, "kind": "boiler", "classifications": [], "evidence": [{"fields": ["/output"], "kind": "product"}]}]}),
+    ];
+    for doc in valid {
+        let errors = s.errors("building", &doc);
+        assert!(errors.is_empty(), "{doc}: {errors:?}");
+    }
+    let invalid = [
+        // A dataset reference names its database and exactly one of `uuid` and `code`, as text.
+        wool(json!([{"uuid": "6f1c2a90-4b3e-4d7a-9c55-2e8b1d0a7f31"}])),
+        wool(json!([{"database": "de:oekobaudat"}])),
+        wool(json!([{"database": "de:oekobaudat", "uuid": "6f1c2a90-4b3e-4d7a-9c55-2e8b1d0a7f31", "code": "3.4."}])),
+        wool(json!([{"database": "de:qng-rechenwerte", "code": 3.4}])),
+        wool(json!([{"database": "de:qng-rechenwerte", "code": ""}])),
+        wool(json!([{"database": "de:oekobaudat", "uuid": "6f1c2a90"}])),
+        wool(json!([{"database": "de:oekobaudat", "code": "x", "amount": 1}])),
+        wool(json!([{"database": "de:oekobaudat", "code": "x", "unit": "m3", "amount": 0}])),
+        wool(json!([{"database": "de:oekobaudat", "code": "x", "file": "Klemmfilz.pdf"}])),
+        wool(json!({"database": "de:oekobaudat", "code": "x"})),
+        // A layer's id is an id.
+        facts(json!([]), json!({"id": "Schicht 1", "material": {"name": "Beton"}, "thickness": 0.2})),
+        // A classification names its scheme and value.
+        space(json!({"seed": [0, 0], "classifications": [{"scheme": "de:din18599-10"}]})),
+        space(json!({"seed": [0, 0], "classifications": [{"scheme": "", "value": "1"}]})),
+        space(json!({"seed": [0, 0], "classifications": [{"scheme": "de:din18599-10", "value": 1}]})),
+        // Evidence has a kind, and its fields are pointers.
+        evidence(json!([{"fields": ["/area"]}])),
+        evidence(json!([{"fields": ["area"], "kind": "document"}])),
+        evidence(json!([{"fields": [""], "kind": "document"}])),
+        evidence(json!([{"fields": ["/a~2"], "kind": "document"}])),
+        evidence(json!([{"fields": [], "kind": "document"}])),
+        evidence(json!([{"fields": ["/area"], "kind": "document", "file": "Raumprogramm.pdf"}])),
+        evidence(json!({"kind": "document"})),
+        // A stated area only on a stated space, and only a stated space lies within another.
+        space(json!({"seed": [0, 0], "area": 12.5})),
+        space(json!({"outline": [[0, 0], [1, 0], [1, 1]], "area": 12.5})),
+        space(json!({"area": 0})),
+        space(json!({"within": ID})),
+        space(json!({"seed": [0, 0], "within": ID})),
+    ];
+    for doc in invalid {
+        assert!(!s.errors("building", &doc).is_empty(), "{doc} passed");
+    }
+}
+
+/// A plan state of the model `project`, with `extra` fields.
+fn plan_state(extra: Value) -> Value {
+    let mut state = json!({"schema": "1.1", "id": ID, "files": [{"hash": HASH, "name": "Index b.ifc"}]});
+    state.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+    state
+}
+
+/// A table of values per item with `rows`.
+fn table(rows: Value) -> Value {
+    json!({"schema": "1.0", "model": {"scheme": "ifc", "project": "1hT4m$Qp9Bv0yXc2LrW8sN"}, "planState": ID, "rows": rows})
+}
+
+/// The additions around the building of edition 0.4: a plan state's stage and model, the variant, the table of values
+/// per item for the source model, and the result record's stage and files.
+#[test]
+fn stages_variants_and_the_way_back_are_checked() {
+    let s = Schemas::new();
+    let model = json!({"scheme": "ifc", "project": "1hT4m$Qp9Bv0yXc2LrW8sN", "application": "ArchiModell 2026"});
+    let variant = |extra: Value| {
+        let mut v = json!({"schema": "1.0", "id": ID, "building": ID, "changes": [{"op": "set", "target": ID, "field": "construction", "value": ID}]});
+        v.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        v
+    };
+    let result = |extra: Value| {
+        let mut r =
+            json!({"schema": "1.1", "time": "2026-11-30T15:10:00+01:00", "figures": [{"state": ID}], "inputs": {}});
+        r.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        r
+    };
+    let value = json!({"value": 112.4, "unit": "kg CO2e", "kind": "result"});
+    let valid = [
+        ("plan-state", plan_state(json!({"stage": "design", "model": model}))),
+        ("plan-state", plan_state(json!({"stage": "asBuilt"}))),
+        // A national stage, a newer model scheme, kept.
+        ("plan-state", plan_state(json!({"stage": "de:hoai-lph-5", "model": {"scheme": "step", "project": "P-17"}}))),
+        ("variant", variant(json!({}))),
+        (
+            "variant",
+            variant(json!({"label": "Holz", "base": ID, "status": "adopted", "affects": [ID],
+                "changes": [{"op": "app", "app": "lca-beispiel", "change": {"assign": ID}}, {"op": "move", "target": ID}]})),
+        ),
+        ("variant", variant(json!({"status": "parked"}))),
+        ("variant", json!({"schema": "2.0", "variant": "elsewhere"})),
+        ("item-values", table(json!([]))),
+        (
+            "item-values",
+            json!({"schema": "1.0", "model": model, "planState": ID, "revision": null, "stage": "bid", "state": ID,
+                "rows": [
+                    {"row": "element", "item": ID, "keys": ["2O2Fr$t4X7Zf8NOew3FLOH"], "share": "own", "values": {"bzf:gwpA1A3": value,
+                        "bzf:rebarRatio": {"value": 160, "unit": "kg/m3", "kind": "fact", "evidence": "document"}}},
+                    {"row": "element", "item": ID, "keys": ["2O2Fr$t4X7Zf8NOew3FLOJ"], "share": "byVolume"},
+                    {"row": "element", "item": ID, "keys": ["2O2Fr$t4X7Zf8NOew3FLOK"], "share": "byLength"},
+                    {"row": "element", "item": ID, "keys": ["2O2Fr$t4X7Zf8NOew3FLOI"], "share": "whole"},
+                    {"row": "element", "item": ID},
+                    {"row": "type", "name": "Basiswand:AW", "values": {"bzf:uValue": {"value": 0.21, "unit": "W/(m2K)", "kind": "result"}}},
+                    {"row": "type", "construction": ID, "keys": ["0w9Kz"]},
+                    {"row": "material", "name": "EPS", "values": {"bzf:dataset": {"value": "de:qng-rechenwerte 9.9.01 (2023 v1.3)", "kind": "choice",
+                        "dataset": {"database": "de:qng-rechenwerte", "code": "9.9.01", "release": "2023 v1.3", "note": "Beispiel, erfunden"}}}},
+                    {"row": "material", "name": "Beton", "values": {"bzf:dataset": {"varies": true, "kind": "choice"},
+                        "beispiel:preis": {"value": "x", "kind": "estimate"}}},
+                    {"row": "opening", "anything": 1}
+                ],
+                "mapping": {"bzf:gwpA1A3": {"application": {"parameter": "BZ_GWP", "binding": "instance"},
+                    "ifc": {"set": "Pset_EnvironmentalImpactValues", "property": "ClimateChange"}, "other": {}}}}),
+        ),
+        ("result", result(json!({"stage": "design", "files": {"bauteilwerte.json": HASH, "Bericht.pdf": HASH}}))),
+        ("result", result(json!({"stage": "de:hoai-lph-8", "planState": ID}))),
+        ("revision", json!({"format": "bzf/1", "tree": {"buildings/b.json": HASH}, "appliedVariants": [ID]})),
+    ];
+    for (target, doc) in valid {
+        let errors = s.errors(target, &doc);
+        assert!(errors.is_empty(), "{target} {doc}: {errors:?}");
+    }
+    let invalid = [
+        ("plan-state", plan_state(json!({"stage": 5}))),
+        ("plan-state", plan_state(json!({"model": {"scheme": "ifc"}}))),
+        ("plan-state", plan_state(json!({"model": {"project": "1hT4m"}}))),
+        ("plan-state", plan_state(json!({"model": {"scheme": "ifc", "project": ""}}))),
+        ("variant", variant(json!({"building": "B1"}))),
+        ("variant", variant(json!({"base": "Schritt 2"}))),
+        ("variant", variant(json!({"changes": [{"op": "set", "target": ID}]}))),
+        ("variant", variant(json!({"changes": [{"op": "app", "app": "lca-beispiel"}]}))),
+        ("variant", variant(json!({"status": 1}))),
+        ("variant", json!({"schema": "1.0", "id": ID, "building": ID})),
+        ("item-values", json!({"schema": "1.0", "planState": ID, "rows": []})),
+        ("item-values", table(json!([{"row": "element", "keys": ["a"]}]))),
+        ("item-values", table(json!([{"row": "element", "item": ID, "share": 0}]))),
+        ("item-values", table(json!([{"row": "element", "item": ID, "share": 0.5}]))),
+        (
+            "item-values",
+            table(
+                json!([{"row": "material", "name": "Beton", "values": {"bzf:dataset": {"varies": true, "value": "x", "kind": "choice"}}}]),
+            ),
+        ),
+        (
+            "item-values",
+            table(
+                json!([{"row": "element", "item": ID, "values": {"bzf:rebarRatio": {"value": 160, "kind": "fact", "evidence": 3}}}]),
+            ),
+        ),
+        (
+            "item-values",
+            table(
+                json!([{"row": "material", "name": "EPS", "values": {"bzf:dataset": {"value": "x", "kind": "choice", "dataset": {"database": "de:oekobaudat"}}}}]),
+            ),
+        ),
+        ("item-values", table(json!([{"row": "type", "construction": ID}]))),
+        ("item-values", table(json!([{"row": "material", "keys": ["a"]}]))),
+        ("item-values", table(json!([{"row": "element", "item": ID, "values": {"gwp": value}}]))),
+        ("item-values", table(json!([{"row": "element", "item": ID, "values": {"bzf:gwpA1A3": {"value": 1}}}]))),
+        ("item-values", table(json!([{"row": "element", "item": ID, "values": {"bzf:gwpA1A3": {"kind": "result"}}}]))),
+        (
+            "item-values",
+            table(json!([{"row": "element", "item": ID, "values": {"bzf:zone": {"value": ["a"], "kind": "result"}}}])),
+        ),
+        ("item-values", table(json!([{"values": {}}]))),
+        (
+            "item-values",
+            json!({"schema": "1.0", "model": {"scheme": "ifc", "project": "p"}, "planState": ID, "rows": [], "mapping": {"bzf:uValue": {"ifc": {"set": "Pset_WallCommon"}}}}),
+        ),
+        (
+            "item-values",
+            json!({"schema": "1.0", "model": {"scheme": "ifc", "project": "p"}, "planState": ID, "rows": [], "mapping": {"bzf:uValue": {"application": {"binding": "type"}}}}),
+        ),
+        ("result", result(json!({"stage": false}))),
+        ("result", result(json!({"planState": "Index b"}))),
+        ("revision", json!({"format": "bzf/1", "tree": {"buildings/b.json": HASH}, "appliedVariants": ["Variante 1"]})),
+        ("result", result(json!({"files": {"bauteilwerte.json": "abc"}}))),
+        ("result", result(json!({"files": {"../bauteilwerte.json": HASH}}))),
+        ("result", result(json!({"files": {"tabellen/bauteilwerte.json": HASH}}))),
+        ("result", result(json!({"files": {".bauteilwerte.json": HASH}}))),
+        ("result", result(json!({"files": {"ergebnis.json": HASH}}))),
+        ("result", result(json!({"files": {"ergebnis.pruefer.jws": HASH}}))),
+    ];
+    for (target, doc) in invalid {
+        assert!(!s.errors(target, &doc).is_empty(), "{target} {doc} passed");
+    }
+}
+
 /// A reader of edition 0.3.0 still reads what 0.4 writes: every document of the examples that the additions touch is
 /// valid against the schemas as 0.3.0 released them (`tests/edition-0.3.0/`, copied unchanged from the tag `v0.3.0`),
 /// the `app` change as the newer kind of change that 0.3.0 keeps without knowing it, and the new fields as fields it
@@ -494,7 +748,7 @@ fn the_additions_of_0_4_are_checked() {
 #[test]
 fn a_reader_of_0_3_reads_what_0_4_writes() {
     let old = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/edition-0.3.0");
-    let names = ["common", "building", "roadmap", "costs", "consumption"];
+    let names = ["common", "building", "roadmap", "costs", "consumption", "plan-state", "result"];
     let mut registry = Registry::new();
     for name in names {
         registry = registry.add(format!("{BASE}{name}.json"), read(&old.join(format!("{name}.json")))).unwrap();
@@ -515,6 +769,8 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         ("consumption", "haus-am-hang/Daten/consumption/019a5e00-0000-7000-8000-00000000002e.json"),
         ("building", "werkstatt-am-bach/Daten/buildings/019a5e01-0000-7000-8000-000000000002.json"),
         ("building", "anbau-mit-gaube/Daten/buildings/019a5e02-0000-7000-8000-000000000002.json"),
+        ("plan-state", "buero-am-kanal/Daten/plans/019a5e03-0000-7000-8000-000000000011.json"),
+        ("result", "buero-am-kanal/Ergebnisse/Ökobilanz/Entwurf Index b/ergebnis.json"),
     ];
     for (name, path) in documents {
         let doc = read(&examples.join(path));
@@ -534,6 +790,13 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         "\"between\"",
         "\"roofOpenings\"",
         "\"dormers\"",
+        "\"declarations\"",
+        "\"classifications\"",
+        "\"evidence\"",
+        "\"within\"",
+        "\"stage\"",
+        "\"model\"",
+        "\"files\"",
     ] {
         assert!(text.contains(field), "no {field} in the examples");
     }
@@ -585,6 +848,22 @@ fn the_examples() {
                     .extend(stale(&doc, &documents).into_iter().map(|p| format!("{}: {p} changed", file.display())));
                 unmatched
                     .extend(not_the_roadmaps(&doc, &documents).into_iter().map(|e| format!("{}: {e}", file.display())));
+                unmatched.extend(
+                    variant::not_among_inputs(&doc, &documents).into_iter().map(|e| format!("{}: {e}", file.display())),
+                );
+                // The tables of values per item it names beside it, by their hash.
+                let folder = file.parent().unwrap();
+                for (name, named) in doc["files"].as_object().into_iter().flatten() {
+                    let table = read(&folder.join(name));
+                    if way_back::is_table(name) {
+                        check("item-values", &folder.join(name), &table);
+                        let (wrong, _) = way_back::check_table(&table, &doc, &documents, true);
+                        unmatched.extend(wrong.into_iter().map(|e| format!("{}/{name}: {e}", folder.display())));
+                    }
+                    if Some(hash(&table).as_str()) != named.as_str() {
+                        unmatched.push(format!("{}/{name}: not the hash its record names", folder.display()));
+                    }
+                }
                 results.insert(hash(&doc), doc);
             }
         }
@@ -610,6 +889,14 @@ fn the_examples() {
         errors.extend(dangling(&documents).into_iter().map(|e| format!("{}: {e}", project.display())));
         errors.extend(later_state(&documents).into_iter().map(|e| format!("{}: {e}", project.display())));
         errors.extend(inconsistent(&documents).into_iter().map(|e| format!("{}: {e}", project.display())));
+        errors.extend(variant::errors(&documents).into_iter().map(|e| format!("{}: {e}", project.display())));
+        // Every variant of an example is one a reader can derive.
+        for (path, id, _) in variant::variants(&documents) {
+            let state = variant::state(id, &documents, &bzf::project::BUILDING_OPS, &[]);
+            if !matches!(state, variant::State::Open | variant::State::Adopted | variant::State::Dropped) {
+                errors.push(format!("{}: {path} is {state:?}", project.display()));
+            }
+        }
     }
     assert!(errors.is_empty(), "{} invalid:\n{}", errors.len(), errors.join("\n"));
     assert!(checked > 0, "no examples");

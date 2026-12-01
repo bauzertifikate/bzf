@@ -4,7 +4,7 @@
 
 use crate::canonical::{hash, names_twice};
 use crate::schemas::{Schemas, schema_of};
-use crate::signature;
+use crate::{signature, variant, way_back};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
@@ -97,8 +97,8 @@ pub fn not_as_calculated(issue: &Value, result: &Value) -> Vec<String> {
 }
 
 /// Where a result of a roadmap is not that roadmap's: the roadmap is one of its inputs, a state it has figures for is
-/// the building as it stands, the target or one of the roadmap's steps, and it was calculated by the method the
-/// roadmap rests on.
+/// the building as it stands, the target, one of the roadmap's steps or a variant (since 0.4), and it was calculated by
+/// the method the roadmap rests on.
 pub fn not_the_roadmaps(result: &Value, documents: &BTreeMap<String, Value>) -> Vec<String> {
     let Some(id) = result.get("roadmap").and_then(Value::as_str) else { return Vec::new() };
     let path = format!("roadmaps/{id}.json");
@@ -111,7 +111,8 @@ pub fn not_the_roadmaps(result: &Value, documents: &BTreeMap<String, Value>) -> 
     let steps: Vec<&Value> = roadmap["steps"].as_array().into_iter().flatten().map(|step| &step["id"]).collect();
     for figures in result["figures"].as_array().into_iter().flatten() {
         let state = &figures["state"];
-        if state != "current" && state != "target" && !steps.contains(&state) {
+        let variant = state.as_str().is_some_and(|id| documents.contains_key(&crate::variant::path_of(id)));
+        if state != "current" && state != "target" && !steps.contains(&state) && !variant {
             errors.push(format!("figures for {state}, which is no step of the roadmap"));
         }
     }
@@ -123,7 +124,7 @@ pub fn not_the_roadmaps(result: &Value, documents: &BTreeMap<String, Value>) -> 
 }
 
 /// Calls `f` with every value in `value`, at any depth.
-fn each(value: &Value, f: &mut impl FnMut(&Value)) {
+pub(crate) fn each(value: &Value, f: &mut impl FnMut(&Value)) {
     f(value);
     match value {
         Value::Object(map) => map.values().for_each(|item| each(item, f)),
@@ -133,7 +134,7 @@ fn each(value: &Value, f: &mut impl FnMut(&Value)) {
 }
 
 /// The ids of every item in `documents`.
-fn ids<'a>(documents: impl Iterator<Item = &'a Value>) -> HashSet<String> {
+pub(crate) fn ids<'a>(documents: impl Iterator<Item = &'a Value>) -> HashSet<String> {
     let mut ids = HashSet::new();
     for doc in documents {
         each(doc, &mut |value| {
@@ -168,7 +169,8 @@ pub fn later_state(documents: &BTreeMap<String, Value>) -> Vec<String> {
 
 /// The ids roadmaps and costs refer to that no document of the project has.
 pub fn dangling(documents: &BTreeMap<String, Value>) -> Vec<String> {
-    let ids = ids(documents.values());
+    // What only a variant adds is in no state a roadmap's steps or costs can name.
+    let ids = ids(documents.iter().filter(|(p, _)| !p.starts_with("variants/")).map(|(_, doc)| doc));
     let mut found = Vec::new();
     for (path, doc) in documents.iter().filter(|(p, _)| p.starts_with("roadmaps/") || p.starts_with("costs/")) {
         let mut refs = Vec::new();
@@ -230,9 +232,10 @@ type Host<'a> = ([[f64; 2]; 2], f64, Vec<&'a Value>);
 /// add up to the whole layer, a pair of μ values whose first is the higher, a hot-water share larger than the amount
 /// it is part of, an unpaired `between` wall, one that says `exterior`, two openings of a pair over the same stretch, a
 /// roof opening or dormer naming a missing host plate, a dormer whose outline is no rectangle, or a dormer whose `top`
-/// contradicts its `kind` and `eaves`.
+/// contradicts its `kind` and `eaves`; and what a building document says against itself about evidence, layer ids,
+/// stated spaces and classifications ([`crate::facts::contradictions`]).
 pub fn inconsistent(documents: &BTreeMap<String, Value>) -> Vec<String> {
-    let mut found = Vec::new();
+    let mut found = crate::facts::contradictions(documents);
     for (path, doc) in documents.iter().filter(|(path, _)| schema_of(path).is_some()) {
         each(doc, &mut |value| {
             let layers = value.get("layers").and_then(Value::as_array).into_iter().flatten();
@@ -475,6 +478,9 @@ pub fn check(tree: &Tree, schemas: &Schemas) -> Report {
     report.errors.extend(dangling(&documents));
     report.errors.extend(later_state(&documents));
     report.errors.extend(inconsistent(&documents));
+    report.notes.extend(crate::facts::notes(&documents));
+    report.errors.extend(variant::errors(&documents));
+    report.notes.extend(variant::notes(&documents, &BUILDING_OPS, &[]));
 
     let mut held = BTreeMap::new();
     for (path, signatures) in results(tree) {
@@ -488,6 +494,32 @@ pub fn check(tree: &Tree, schemas: &Schemas) -> Report {
         validate(&mut report, "result", path, &doc);
         report.errors.extend(twice(path));
         report.errors.extend(not_the_roadmaps(&doc, &documents).into_iter().map(|e| format!("{path}: {e}")));
+        report.errors.extend(variant::not_among_inputs(&doc, &documents).into_iter().map(|e| format!("{path}: {e}")));
+        report.errors.extend(way_back::not_as_named(tree, path, &doc));
+        report.errors.extend(way_back::not_its_stage(&doc, &documents).into_iter().map(|e| format!("{path}: {e}")));
+        // The tables of values per item beside it (README, "Values back into the source model").
+        let named: Vec<String> = way_back::named(path, &doc).into_iter().map(|(file, _)| file).collect();
+        let folder = way_back::folder(path);
+        let beside = tree.keys().filter(|file| file.strip_prefix(folder).is_some_and(way_back::is_table));
+        for file in beside {
+            let table = match parsed(file) {
+                Ok(table) => table,
+                Err(e) => {
+                    report.errors.push(e);
+                    continue;
+                }
+            };
+            validate(&mut report, "item-values", file, &table);
+            report.errors.extend(twice(file));
+            if !named.contains(file) {
+                report.notes.push(format!("{file}: not named by its result record, so no part of that result"));
+                continue;
+            }
+            let current = not_current(&doc, &documents).is_empty();
+            let (errors, notes) = way_back::check_table(&table, &doc, &documents, current);
+            report.errors.extend(errors.into_iter().map(|e| format!("{file}: {e}")));
+            report.notes.extend(notes.into_iter().map(|n| format!("{file}: {n}")));
+        }
         held.insert(hash(&doc), doc.clone());
         if doc["inputs"].as_object().is_none_or(|inputs| inputs.is_empty()) {
             report.notes.push(format!("{path}: names no documents, so it is current only at its revision"));
@@ -556,8 +588,9 @@ pub fn snapshot(tree: &Tree) -> Tree {
 }
 
 /// What of a project may leave its organisation (README, "Privacy"): the project file, the documents of the class
-/// `building`, the received files `received.json` lists, and the result records with their signatures. No store, no
-/// issues, no document about people or money, and no app's document whose class the root does not give.
+/// `building`, the received files `received.json` lists, and the result records with their signatures and the files
+/// they name (`files`). No store, no issues, no document about people or money, and no app's document whose class the
+/// root does not give.
 pub fn share(tree: &Tree, schemas: &Schemas) -> Tree {
     let documents = documents(tree);
     let root = documents.get("project.json");
@@ -575,6 +608,9 @@ pub fn share(tree: &Tree, schemas: &Schemas) -> Tree {
     for (record, signatures) in results(tree) {
         names.insert(record.to_string());
         names.extend(signatures.into_iter().map(|(_, file)| file.to_string()));
+        if let Ok(doc) = serde_json::from_slice::<Value>(&tree[record]) {
+            names.extend(way_back::named(record, &doc).into_iter().map(|(file, _)| file));
+        }
     }
     tree.iter().filter(|(path, _)| names.contains(*path)).map(|(path, bytes)| (path.clone(), bytes.clone())).collect()
 }

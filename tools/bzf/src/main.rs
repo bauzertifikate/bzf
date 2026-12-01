@@ -16,12 +16,14 @@ bzf: checks, packs, unpacks and signs BZF projects (format bzf/1)
 
   bzf check <folder | file.bzf>
       Checks a project against the format: its project file, the documents under Daten/, the references between
-      them, the results (current, stale, signed by whom) and the issues. Ends with 1 if a rule is broken.
+      them, the variants (open, broken, adopted, dropped), the results (current, stale, signed by whom, the files they
+      name and their tables of values per item) and the issues. Ends with 1 if a rule is broken.
 
   bzf pack [--history | --share] <folder> <file.bzf>
       Writes the project folder as one .bzf file. Without an option a snapshot: everything but the store.
       --history  with the store, so a full copy of the project and its history
       --share    only what may leave the organisation: the class `building`, the received files, the results
+                 with the files they name
 
   bzf unpack <file.bzf> <folder>
       Unpacks a .bzf file into a folder that is not there yet or is empty, and names the project file after it.

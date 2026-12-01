@@ -7,6 +7,9 @@
 
 pub mod archive;
 pub mod canonical;
+pub mod facts;
 pub mod project;
 pub mod schemas;
 pub mod signature;
+pub mod variant;
+pub mod way_back;

@@ -29,6 +29,8 @@ schemas!(
     "costs",
     "party",
     "result",
+    "variant",
+    "item-values",
 );
 
 /// The schema of a document under `Daten/` by its path there, as a reader finds it; none for the apps' own
@@ -42,6 +44,7 @@ pub fn schema_of(path: &str) -> Option<&'static str> {
         ("costs/", "costs"),
         ("consumption/", "consumption"),
         ("parties/", "party"),
+        ("variants/", "variant"),
     ];
     match path {
         "project.json" => Some("project"),

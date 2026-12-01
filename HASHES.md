@@ -14,8 +14,8 @@ Every hash in BZF is a SHA-256 (FIPS 180-4), written as 64 lower-case hexadecima
 
 | Hash of | Taken of | Where it is used |
 |---|---|---|
-| A file | The file's octets as they are | `received.json` `sha256`; an issue's `files[].sha256`; a head's `results.<path>.sha256` |
-| A document | The UTF-8 octets of the document's canonical JSON | A revision's `tree`; `inputs` in a result record, an issue and a head's result entry; an issue's `result`; a revision's own name |
+| A file | The file's octets as they are | `received.json` `sha256`; an issue's `files[].sha256`; a head's `results.<path>.sha256`; a result record's `files` for a file whose name does not end in `.json` (since 0.4) |
+| A document | The UTF-8 octets of the document's canonical JSON | A revision's `tree`; `inputs` in a result record, an issue and a head's result entry; an issue's `result`; a revision's own name; a result record's `files` for a file whose name ends in `.json`, as its table of values per item (since 0.4) |
 
 A document is any JSON document of a project: one under `Daten/`, a result record, a revision. Its hash does not
 depend on how the file is written (indentation, line ends, the order of the keys, `6.0` or `6`), only on what it

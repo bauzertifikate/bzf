@@ -35,6 +35,11 @@
         "description": "Draft until spec 1.0. The roadmap steps this revision carried into the building, by their ids: it marks each step done and applies the step's changes to the building document (roadmap.json; README, \"How the documents are written\"). The building before a step is the one in this revision's parent.",
         "type": "array",
         "items": { "$ref": "common.json#/$defs/id" }
+      },
+      "appliedVariants": {
+        "description": "Draft until spec 1.0. The variants this revision adopted, by their ids: it marks each variant adopted and applies its changes to the building document, and its `app` changes to the apps' own documents (variant.json; README, \"Variants\"). The building before a variant was adopted is the one in this revision's parent. Since 0.4.",
+        "type": "array",
+        "items": { "$ref": "common.json#/$defs/id" }
       }
     },
     "required": ["tree"]

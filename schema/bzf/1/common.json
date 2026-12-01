@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bauzertifikate.de/schema/bzf/1/common.json",
   "title": "bzf common definitions",
-  "description": "What the documents of a bzf project share: ids, hashes, times, dates, versions, points, open values, sources, constructions and their layers, products, identifiers, addresses, carriers, services, money and document classes. Lengths in plan are integer millimetres in the project's frame, heights are millimetres relative to its ±0,00, layer thicknesses are metres. Every object keeps the fields a reader doesn't know (additionalProperties: true), and every closed set of values is open: one of the known values, or any other string or object a newer writer wrote, which a reader keeps and writes back unchanged.",
+  "description": "What the documents of a bzf project share: ids, hashes, times, dates, versions, points, open values, sources, constructions and their layers, products and the datasets they are declared by, identifiers, classifications, evidence, addresses, carriers, services, money and document classes. Lengths in plan are integer millimetres in the project's frame, heights are millimetres relative to its ±0,00, layer thicknesses are metres. Every object keeps the fields a reader doesn't know (additionalProperties: true), and every closed set of values is open: one of the known values, or any other string or object a newer writer wrote, which a reader keeps and writes back unchanged.",
   "x-bzf-status": "stable",
   "$defs": {
     "id": {
@@ -99,7 +99,7 @@
         "density": { "description": "Density, kg/m³.", "type": "number", "minimum": 0 },
         "heatCapacity": { "description": "Specific heat capacity, J/(kg·K): with the density, the thermal capacity the method takes from the layers (EPBD Annex I 4(a)(i)).", "type": "number", "exclusiveMinimum": 0 },
         "mu": {
-          "description": "Its water vapour diffusion resistance factor μ (EN ISO 10456; DIN 4108-3 takes it for the moisture check), dimensionless, at least 1 (still air): one value, or the two a catalogue states for one material, `[lower, upper]` (DIN 4108-4 prints them as \"5/10\"), of which a method takes the one it needs (DIN 4108-3 the one less favourable for the layer's position). Since 0.4.",
+          "description": "Draft until spec 1.0. Its water vapour diffusion resistance factor μ (EN ISO 10456; DIN 4108-3 takes it for the moisture check), dimensionless, at least 1 (still air): one value, or the two a catalogue states for one material, `[lower, upper]` (DIN 4108-4 prints them as \"5/10\"), of which a method takes the one it needs (DIN 4108-3 the one less favourable for the layer's position). Since 0.4.",
           "anyOf": [
             { "type": "number", "minimum": 1 },
             { "type": "array", "prefixItems": [{ "type": "number", "minimum": 1 }, { "type": "number", "minimum": 1 }], "items": false, "minItems": 2 }
@@ -115,20 +115,24 @@
       "description": "A layer of a construction: a material and its thickness; or, since 0.4, a layer of several materials side by side (`parts`) or an air layer (`air`).",
       "type": "object",
       "properties": {
+        "id": {
+          "description": "Draft until spec 1.0. The layer's id: the stable target for what is kept about this layer outside the building document, as the dataset a life-cycle assessment assigns to it. A writer of 0.4 or later SHOULD give each layer an id. A writer that gives ids gives one to each layer it adds, and keeps each layer's id while the layer stays, also when it inserts, removes or reorders other layers; a copy of a construction gets new ids. Like every id, never given to anything else: no other layer, item or construction of its building document has it. Where an element names a layer (`element.layer`, building.json), the layer's index stays what counts: a writer that changes the order of the layers rewrites those indices, and a reader goes by the index as before, whether or not the layers have ids. Since 0.4.",
+          "$ref": "#/$defs/id"
+        },
         "material": { "$ref": "#/$defs/material" },
         "thickness": { "description": "Metres (a 0,2 mm vapour barrier has one).", "type": "number", "minimum": 0 },
         "parts": {
-          "description": "An inhomogeneous layer (EN ISO 6946): the materials that lie side by side in it, each through the layer's whole thickness and over its fraction of the area, as rafters and the insulation between them, or beams and the air between them. The fractions add up to 1. A reader that knows `parts` takes the layer as its parts and none of the values of the layer's own `material`, which then names the layer as a whole (\"Sparren mit Mineralwolle\") and SHOULD have no `lambda`, so that a reader that does not know `parts` finds the layer's conductivity not given rather than a wrong one. How the parts are combined (EN ISO 6946's upper and lower limits) is the method's. Since 0.4.",
+          "description": "Draft until spec 1.0. An inhomogeneous layer (EN ISO 6946): the materials that lie side by side in it, each through the layer's whole thickness and over its fraction of the area, as rafters and the insulation between them, or beams and the air between them. The fractions add up to 1. A reader that knows `parts` takes the layer as its parts and none of the values of the layer's own `material`, which then names the layer as a whole (\"Sparren mit Mineralwolle\") and SHOULD have no `lambda`, so that a reader that does not know `parts` finds the layer's conductivity not given rather than a wrong one. How the parts are combined (EN ISO 6946's upper and lower limits) is the method's. Since 0.4.",
           "type": "array",
           "items": { "$ref": "#/$defs/layerPart" },
           "minItems": 2
         },
         "air": {
-          "description": "The layer is an air layer, and this is how it exchanges air with the outside (EN ISO 6946, 6.9). Since 0.4.",
+          "description": "Draft until spec 1.0. The layer is an air layer, and this is how it exchanges air with the outside (EN ISO 6946, 6.9). Since 0.4.",
           "$ref": "#/$defs/airLayer"
         },
         "airOpenings": {
-          "description": "An air layer's openings to the outside air, as measured: mm² per metre of the layer's length for a vertical layer, per m² of its area for a horizontal one (EN ISO 6946, 6.9). A `slightlyVentilated` layer's resistance is interpolated by it; given with `air` only. Since 0.4.",
+          "description": "Draft until spec 1.0. An air layer's openings to the outside air, as measured: mm² per metre of the layer's length for a vertical layer, per m² of its area for a horizontal one (EN ISO 6946, 6.9). A `slightlyVentilated` layer's resistance is interpolated by it; given with `air` only. Since 0.4.",
           "type": "number",
           "minimum": 0
         }
@@ -138,7 +142,7 @@
       "additionalProperties": true
     },
     "layerPart": {
-      "description": "A part of an inhomogeneous layer: its share of the layer's area and its material, or an air cavity (`air`, with a material that names it and has no `lambda`). Since 0.4.",
+      "description": "Draft until spec 1.0. A part of an inhomogeneous layer: its share of the layer's area and its material, or an air cavity (`air`, with a material that names it and has no `lambda`). Since 0.4.",
       "type": "object",
       "properties": {
         "fraction": { "description": "Its share of the layer's area, as a fraction.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
@@ -149,7 +153,7 @@
       "additionalProperties": true
     },
     "airLayer": {
-      "description": "How an air layer or cavity exchanges air with the outside (EN ISO 6946, 6.9): `unventilated` (closed, or openings of at most 500 mm² per metre of length for a vertical layer, per m² of area for a horizontal one), `slightlyVentilated` (over 500 and under 1500 mm²), `wellVentilated` (1500 mm² or more: the layer and every layer outside it then drop out of the thermal resistance). Its thermal resistance follows from its thickness, the direction of heat flow and this, by the method; its material SHOULD have no `lambda`. Since 0.4.",
+      "description": "Draft until spec 1.0. How an air layer or cavity exchanges air with the outside (EN ISO 6946, 6.9): `unventilated` (closed, or openings of at most 500 mm² per metre of length for a vertical layer, per m² of area for a horizontal one), `slightlyVentilated` (over 500 and under 1500 mm²), `wellVentilated` (1500 mm² or more: the layer and every layer outside it then drop out of the thermal resistance). Its thermal resistance follows from its thickness, the direction of heat flow and this, by the method; its material SHOULD have no `lambda`. Since 0.4.",
       "anyOf": [{ "enum": ["unventilated", "slightlyVentilated", "wellVentilated"] }, { "$ref": "#/$defs/newerValue" }]
     },
     "construction": {
@@ -159,7 +163,20 @@
         "id": { "$ref": "#/$defs/id" },
         "name": { "description": "Its name.", "type": "string" },
         "layers": { "description": "Outside to inside.", "type": "array", "items": { "$ref": "#/$defs/layer" } },
-        "source": { "$ref": "#/$defs/source" }
+        "classifications": {
+          "description": "Draft until spec 1.0. Which class the build-up belongs to in a named vocabulary, as its source or the planner states it (`classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "Draft until spec 1.0. What proves its values (`evidence`): a layer's thickness as measured, a material's conductivity from its data sheet (`/layers/1/material/lambda`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidence" }
+        },
+        "source": {
+          "description": "Where the build-up came from. Since 0.4, and a draft until spec 1.0: a construction read from a type of a source model (an IFC `IfcWallType`, an authoring application's wall type) holds the type's ids there in `source.ids` and its name there in `source.texts`, so that what is kept about the type can be written back to it (item-values.json, a `type` row).",
+          "$ref": "#/$defs/source"
+        }
       },
       "required": ["id"],
       "additionalProperties": true
@@ -208,11 +225,90 @@
         "maker": { "type": "string" },
         "name": { "description": "The product's name and model.", "type": "string" },
         "gtin": { "description": "Its GTIN, where it has one.", "type": "string" },
-        "epd": { "description": "Where its EPD is: a URL or a received file's hash.", "type": "string" },
+        "epd": {
+          "description": "Where its EPD is: a URL or a received file's hash. An untyped reference, read as it is: it names no dataset a calculation could take. A writer that knows the dataset writes it in `declarations`, and keeps `epd` where it found one.",
+          "type": "string"
+        },
+        "declarations": {
+          "description": "Draft until spec 1.0. The product's own declarations, each by its dataset (`datasetRef`): its environmental product declarations (EPD, EN 15804) and other declarations its maker published for it. They are facts of the product, as its data sheet is. Which dataset a calculation takes for an item (the product's own, a generic one, a row of a table its method prescribes) is that calculation's choice and is never stored in the building document. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/datasetRef" }
+        },
         "dpp": { "description": "Its digital product passport: a URL.", "type": "string" },
         "datasheet": { "description": "Its data sheet, a received file.", "$ref": "#/$defs/hash" }
       },
       "additionalProperties": true
+    },
+    "datasetRef": {
+      "description": "Draft until spec 1.0. A dataset of environmental data, named so that a calculation can be reproduced from it: the database that publishes it, the dataset by its UUID or by its code, its own version, the database's release, the standard it was made to, the unit and amount it is declared for, where it is published, and the received file it came as. Exactly one of `uuid` and `code`. Both are text, never numbers: a code such as `3.4.` ends in a dot, and a number would lose it. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "database": {
+          "description": "The database or programme that publishes it: `de:oekobaudat` (ÖKOBAUDAT), `de:qng-rechenwerte` (the table of calculation values of the German QNG label), `ibu` (Institut Bauen und Umwelt), `epd-norge` (EPD-Norge), `eco-platform` (the ECO Platform's EPDs), `ec3` (the EC3 database), or any other. A database a national authority runs carries its country's code (`de:oekobaudat`, `de:qng-rechenwerte`), as national values do (`newerValue`); a programme operator that publishes for many countries stays bare (`ibu`, `epd-norge`, `eco-platform`).",
+          "anyOf": [
+            { "enum": ["de:oekobaudat", "de:qng-rechenwerte", "ibu", "epd-norge", "eco-platform", "ec3"] },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "uuid": {
+          "description": "The dataset's UUID in its standard text form, as an ILCD process dataset (ÖKOBAUDAT) has one.",
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "code": {
+          "description": "The dataset's key where it has no UUID: a table's row (`3.4.`), an EPD's registration number, as the database writes it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "version": { "description": "The dataset's own version, as the database writes it: `00.03.000`.", "type": "string", "minLength": 1 },
+        "release": { "description": "The database's release or data stock it was taken from: `2024-I`, `A2`, a table's `v1.3`.", "type": "string", "minLength": 1 },
+        "standard": {
+          "description": "The standard it was made to: `EN 15804+A1`, `EN 15804+A2`, or another.",
+          "anyOf": [{ "enum": ["EN 15804+A1", "EN 15804+A2"] }, { "type": "string", "minLength": 1 }]
+        },
+        "unit": { "description": "The unit it is declared for (its declared or functional unit): `m3`, `m2`, `kg`, `piece`.", "type": "string", "minLength": 1 },
+        "amount": { "description": "How much of `unit` it is declared for: 1 m³, 1000 kg.", "type": "number", "exclusiveMinimum": 0 },
+        "url": { "description": "Where it is published.", "type": "string", "minLength": 1 },
+        "file": { "description": "The received file it came as (the EPD's PDF, the table), by its hash (received.json).", "$ref": "#/$defs/hash" }
+      },
+      "required": ["database"],
+      "oneOf": [{ "required": ["uuid"] }, { "required": ["code"] }],
+      "dependentRequired": { "amount": ["unit"] },
+      "additionalProperties": true
+    },
+    "classification": {
+      "description": "Draft until spec 1.0. A class an item belongs to in a named vocabulary, as its source or the planner states it: the scheme and the value. It has the shape of `identifier`: an identifier says which item this is in someone else's system, a classification which class of someone's system it belongs to. Known schemes: `de:din276` (a cost group of DIN 276, `331`), `de:din18599-10:<edition>` (a use profile of DIN/TS 18599-10 by its number in that edition, `1` for a single office; on a space), `de:bwz` (a class of the Bauwerkszuordnungskatalog by its number; on a space or the building). A scheme names the edition of its vocabulary after a further colon (`de:din276:2018-12`, `de:din18599-10:2025-10`), as editions renumber. For `de:din18599-10` the edition is part of the value's meaning, because the editions number the profiles differently (the 2025-10 edition's halls are 22, 23 and 24, where those of 2018-09 were 22.1, 22.2 and 22.3, and every later number moved): a writer MUST write it, `de:din18599-10:<edition>` (`2025-10`, `2018-09`), and a reader that finds none, or an edition it does not know, MUST NOT guess: it takes no profile from that classification and reports it. The bare `de:din18599-10` names the scheme and is no complete value. For `de:din276` and `de:bwz` a writer SHOULD write the edition. Any other scheme is kept: an international classification, an office's own key. Only a class someone states is stored. A class a method works out (the cost group a life-cycle assessment derives from an item's kind and place, a use profile guessed from a room's name) is that method's and is never stored, as no result is (README, \"Facts, not results\"). DIN 277 is no scheme here: a space's `use` holds it (building.json). Since 0.4.",
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "anyOf": [{ "enum": ["de:din276", "de:din18599-10", "de:bwz"] }, { "type": "string", "minLength": 1 }]
+        },
+        "value": { "type": "string", "minLength": 1 },
+        "note": { "type": "string" }
+      },
+      "required": ["scheme", "value"],
+      "additionalProperties": true
+    },
+    "evidence": {
+      "description": "Draft until spec 1.0. What proves values of an item: which of its fields, by what kind of proof, the received file and a note. A building document holds facts only: a value that is proposed (read by a program from a document and not yet confirmed by a person) or assumed (a default, a guess of a method or a rule) never enters it, with or without evidence. The program that proposes such a value keeps it in its own document until a person confirms it; confirming writes the value into the building document with its evidence. Who wrote a value and when is in the revision that wrote it, and no person is named here. A value without an entry is as the item's `source` says: taken from the source model, read from a plan, drawn. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "fields": {
+          "description": "The values it proves, as JSON Pointers (RFC 6901) into the item that holds this entry: `/uValue`, `/area`, `/layers/1/material/lambda`. Each points at a value the item has. Left out, it proves the item as a whole (a delivery note for it).",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(/([^~]|~[01])*)+$" },
+          "minItems": 1
+        },
+        "kind": { "$ref": "#/$defs/evidenceKind" },
+        "file": { "description": "The received file that proves it (received.json), by its hash: the data sheet, the delivery note, the structural calculation.", "$ref": "#/$defs/hash" },
+        "note": { "description": "What proves it, in words: \"Statik Pos. 12\", \"Raumprogramm, Stand 11/2026\".", "type": "string" }
+      },
+      "required": ["kind"],
+      "additionalProperties": true
+    },
+    "evidenceKind": {
+      "description": "Draft until spec 1.0. What kind of proof evidence is: `model` (the source model states it; for a value added from the model after its import, as a room's use translated from its name in the model by a rule a person confirmed, which `note` names; a value the import itself took from the model needs no entry, as the item's `source` says where it came from), `document` (read from a received document: a data sheet, a structural calculation, a room programme), `delivered` (a delivery note, an invoice of quantities), `measured` (measured on site), `product` (the product's own declaration: its EPD, its declaration of performance), `statement` (stated by whoever recorded it, without a document), or a newer kind. A method tells by them a value with proof from one without, as EN 15978 grades its quantities; how it weighs them is the method's. Since 0.4.",
+      "anyOf": [{ "enum": ["model", "document", "delivered", "measured", "product", "statement"] }, { "$ref": "#/$defs/newerValue" }]
     },
     "carrier": {
       "description": "An energy carrier a system takes in or a meter measures.",
@@ -250,7 +346,7 @@
         "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "default": "EUR" },
         "gross": { "description": "Whether it includes VAT.", "type": "boolean", "default": true },
         "source": {
-          "description": "Where this amount comes from: an offer, an invoice or a funding approval among the received files (`file`), a cost database or a published rate (`note`). Where it is absent, the document says what applies (a measure's costs: the measure's `source`). Since 0.4.",
+          "description": "Draft until spec 1.0. Where this amount comes from: an offer, an invoice or a funding approval among the received files (`file`), a cost database or a published rate (`note`). Where it is absent, the document says what applies (a measure's costs: the measure's `source`). Since 0.4.",
           "$ref": "#/$defs/source"
         }
       },

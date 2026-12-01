@@ -1,0 +1,377 @@
+{
+  "schema": "1.2",
+  "id": "019a5e03-0000-7000-8000-000000000002",
+  "label": "Büro am Kanal",
+  "address": {
+    "street": "Am Kanal",
+    "number": "7",
+    "postcode": "88214",
+    "city": "Musterstadt",
+    "country": "DE"
+  },
+  "year": 2027,
+  "use": "nonResidential",
+  "category": "office",
+  "parts": [
+    {
+      "id": "019a5e03-0000-7000-8000-000000000003",
+      "storeys": [
+        {
+          "id": "019a5e03-0000-7000-8000-000000000004",
+          "label": "EG",
+          "level": 0,
+          "height": 3500,
+          "walls": [
+            {
+              "id": "019a5e03-0000-7000-8000-00000000000a",
+              "label": "Süd",
+              "line": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ]
+              ],
+              "construction": "019a5e03-0000-7000-8000-000000000005",
+              "exterior": true,
+              "phase": "new",
+              "source": {
+                "kind": "ifc",
+                "planState": "019a5e03-0000-7000-8000-000000000011",
+                "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+                "ids": [
+                  "0dQw7$Ue1A2Bb3Cc4Dd5Ee",
+                  "0dQw7$Ue1A2Bb3Cc4Dd5Ef"
+                ]
+              }
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-00000000000b",
+              "label": "Ost",
+              "line": [
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ]
+              ],
+              "construction": "019a5e03-0000-7000-8000-000000000005",
+              "exterior": true,
+              "phase": "new",
+              "source": {
+                "kind": "ifc",
+                "planState": "019a5e03-0000-7000-8000-000000000011",
+                "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+                "ids": [
+                  "2Hk9LmN0pQ1rS2tU3vW4xY"
+                ]
+              }
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-00000000000c",
+              "label": "Nord",
+              "line": [
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "construction": "019a5e03-0000-7000-8000-000000000005",
+              "exterior": true,
+              "phase": "new",
+              "source": {
+                "kind": "ifc",
+                "planState": "019a5e03-0000-7000-8000-000000000011",
+                "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+                "ids": [
+                  "3Jn8KoP1qR2sT3uV4wX5yZ"
+                ]
+              }
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-00000000000d",
+              "label": "West",
+              "line": [
+                [
+                  0,
+                  12000
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "construction": "019a5e03-0000-7000-8000-000000000005",
+              "exterior": true,
+              "phase": "new",
+              "source": {
+                "kind": "ifc",
+                "planState": "019a5e03-0000-7000-8000-000000000011",
+                "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+                "ids": [
+                  "1Gm7JnO0pQ1rS2tU3vW4xA"
+                ]
+              }
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-00000000000e",
+              "label": "Flurwand",
+              "line": [
+                [
+                  0,
+                  6000
+                ],
+                [
+                  20000,
+                  6000
+                ]
+              ],
+              "construction": "019a5e03-0000-7000-8000-000000000008",
+              "exterior": false,
+              "phase": "new"
+            }
+          ],
+          "slabs": [
+            {
+              "id": "019a5e03-0000-7000-8000-000000000014",
+              "label": "Bodenplatte",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "top": 0,
+              "construction": "019a5e03-0000-7000-8000-000000000007",
+              "phase": "new",
+              "source": {
+                "kind": "ifc",
+                "planState": "019a5e03-0000-7000-8000-000000000011",
+                "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+                "ids": [
+                  "2Ab3Cd4Ef5Gh6Ij7Kl8Mn9"
+                ]
+              }
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-000000000015",
+              "label": "Dachdecke",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "top": 3500,
+              "construction": "019a5e03-0000-7000-8000-000000000006",
+              "phase": "new",
+              "source": {
+                "kind": "ifc",
+                "planState": "019a5e03-0000-7000-8000-000000000011",
+                "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+                "ids": [
+                  "3Op4Qr5St6Uv7Wx8Yz9Ab0"
+                ]
+              }
+            }
+          ],
+          "openings": [
+            {
+              "id": "019a5e03-0000-7000-8000-000000000016",
+              "label": "Fenster Süd 1",
+              "host": "019a5e03-0000-7000-8000-00000000000a",
+              "offset": 2000,
+              "sill": 900,
+              "width": 2400,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.9,
+              "gValue": 0.5,
+              "phase": "new",
+              "source": {
+                "kind": "ifc",
+                "planState": "019a5e03-0000-7000-8000-000000000011",
+                "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+                "ids": [
+                  "0Zy9Xw8Vu7Ts6Rq5Po4Nm3"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "constructions": [
+    {
+      "id": "019a5e03-0000-7000-8000-000000000005",
+      "name": "AW STB 25 + WDVS 16",
+      "layers": [
+        {
+          "id": "019a5e03-0000-7000-8000-000000000060",
+          "material": {
+            "name": "EPS 035",
+            "lambda": 0.035,
+            "density": 20
+          },
+          "thickness": 0.16
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-000000000061",
+          "material": {
+            "name": "Stahlbeton C30/37",
+            "lambda": 2.3,
+            "density": 2400
+          },
+          "thickness": 0.25
+        }
+      ],
+      "source": {
+        "kind": "ifc",
+        "planState": "019a5e03-0000-7000-8000-000000000011",
+        "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+        "ids": [
+          "1Tp0AwStb25Wdvs16Aa0Bb"
+        ],
+        "texts": [
+          "Basiswand:AW STB 25 + WDVS 16"
+        ]
+      }
+    },
+    {
+      "id": "019a5e03-0000-7000-8000-000000000006",
+      "name": "Decke STB 25",
+      "layers": [
+        {
+          "id": "019a5e03-0000-7000-8000-000000000062",
+          "material": {
+            "name": "Bitumenbahn",
+            "lambda": 0.17,
+            "density": 1100
+          },
+          "thickness": 0.01
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-000000000063",
+          "material": {
+            "name": "EPS 035",
+            "lambda": 0.035,
+            "density": 20
+          },
+          "thickness": 0.24
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-000000000064",
+          "material": {
+            "name": "Stahlbeton C30/37",
+            "lambda": 2.3,
+            "density": 2400
+          },
+          "thickness": 0.25
+        }
+      ],
+      "source": {
+        "kind": "ifc",
+        "planState": "019a5e03-0000-7000-8000-000000000011",
+        "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+        "ids": [
+          "1Tp0DeStb25Aa0Bb1Cc2Dd"
+        ],
+        "texts": [
+          "Geschossdecke:Decke STB 25"
+        ]
+      }
+    },
+    {
+      "id": "019a5e03-0000-7000-8000-000000000007",
+      "name": "Bodenplatte STB 30",
+      "layers": [
+        {
+          "id": "019a5e03-0000-7000-8000-000000000065",
+          "material": {
+            "name": "Stahlbeton C30/37",
+            "lambda": 2.3,
+            "density": 2400
+          },
+          "thickness": 0.3
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-000000000066",
+          "material": {
+            "name": "XPS 035",
+            "lambda": 0.035,
+            "density": 30
+          },
+          "thickness": 0.14
+        }
+      ]
+    },
+    {
+      "id": "019a5e03-0000-7000-8000-000000000008",
+      "name": "Trockenbauwand 12,5",
+      "layers": [
+        {
+          "id": "019a5e03-0000-7000-8000-000000000067",
+          "material": {
+            "name": "Gipskarton",
+            "lambda": 0.25,
+            "density": 800
+          },
+          "thickness": 0.025
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-000000000068",
+          "material": {
+            "name": "Mineralwolle 040",
+            "lambda": 0.04,
+            "density": 30
+          },
+          "thickness": 0.075
+        },
+        {
+          "id": "019a5e03-0000-7000-8000-000000000069",
+          "material": {
+            "name": "Gipskarton",
+            "lambda": 0.25,
+            "density": 800
+          },
+          "thickness": 0.025
+        }
+      ]
+    }
+  ]
+}

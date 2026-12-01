@@ -71,6 +71,16 @@
           "properties": { "zone": { "type": "string" }, "note": { "type": "string" } },
           "additionalProperties": true
         },
+        "classifications": {
+          "description": "Which class the building belongs to in a named vocabulary (its Bauwerkszuordnung, `de:bwz`), as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the building (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "systems": {
           "description": "Its technical building systems (EPBD Art. 2(6)): heating, hot water, cooling, ventilation, built-in lighting, building automation, on-site generation and storage, and the charging points and meters that go with them.",
           "type": "array",
@@ -110,6 +120,16 @@
           "type": "array",
           "items": { "$ref": "#/$defs/terrain" }
         },
+        "classifications": {
+          "description": "Which class the part belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the part (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id"],
@@ -147,6 +167,16 @@
           "anyOf": [{ "enum": ["heated", "lowHeated", "unheated", "unknown"] }, { "$ref": "common.json#/$defs/newerValue" }],
           "default": "unknown"
         },
+        "classifications": {
+          "description": "Which class the building next door belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the building next door (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "outline", "level", "height"],
@@ -175,6 +205,16 @@
           "description": "The built parts as the plans give them (frame and cladding, a slab's plate), each pointing at its wall, slab or roof plate.",
           "type": "array",
           "items": { "$ref": "#/$defs/element" }
+        },
+        "classifications": {
+          "description": "Which class the storey belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the storey (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
         },
         "source": { "$ref": "common.json#/$defs/source" }
       },
@@ -215,6 +255,16 @@
         },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the wall belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the wall (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "line"],
@@ -234,7 +284,7 @@
       "additionalProperties": true
     },
     "space": {
-      "description": "A space: drawn, its outline primary and on the reference lines of the walls around it; or bounded by walls, a seed point inside with its clear outline as a cache of what the walls enclose.",
+      "description": "A space: drawn, its outline primary and on the reference lines of the walls around it; or bounded by walls, a seed point inside with its clear outline as a cache of what the walls enclose; or, since 0.4, stated: neither outline nor seed, its net floor area (`area`) and its uses only, as a room programme gives the rooms of a storey before they are drawn. A stated space has no geometry: it lies in its storey, or with `within` in a drawn or bounded space of that storey. A reader that does not read stated spaces leaves them out and reads the storey's other spaces, and the rooms its walls enclose, as if they were not there, so that it works out the building from its geometry as before. How a calculation takes a stated space (into a zone's floor area, into a share of the storey's envelope) is a reading of its method, which the method states with its results; the format holds only what is stated. A writer that draws the rooms a stated space stood for removes the stated space.",
       "type": "object",
       "properties": {
         "id": { "$ref": "common.json#/$defs/id" },
@@ -247,8 +297,22 @@
           "properties": { "value": { "type": "array", "items": { "$ref": "common.json#/$defs/ring" } } }
         },
         "use": {
-          "description": "Its use as DIN 277 groups it (\"NUF 1\", \"TF\", \"VF\"); the rules of other methods are derived from it.",
+          "description": "Its use as DIN 277 groups it (\"NUF 1\", \"TF\", \"VF\"); methods derive from it what no classification of the space states. The one place for DIN 277: a writer never writes it again as a classification, and a reader that finds a DIN 277 classification on a space takes `use`.",
           "type": "string"
+        },
+        "classifications": {
+          "description": "What the space is used for in the vocabularies the methods share, as the room programme or the planner states it (common.json `classification`): its use profile of DIN/TS 18599-10 (`de:din18599-10:<edition>`, the profile's number in that edition), its class of the Bauwerkszuordnungskatalog (`de:bwz`), any other scheme. They state the planned use of the room; the standard conditions a profile stands for are the method's. A profile a program works out from `use` or from the room's name is not stated and is not stored. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "area": {
+          "description": "A stated space's net floor area, m², as the room programme or another document states it (its evidence in `evidence`). Only on a stated space: a drawn or bounded space's area follows from its outline and is never stored. Since 0.4.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "within": {
+          "description": "The drawn or bounded space of the same storey this stated space lies in: a room programme's rooms inside one hall. Its area is part of that space's, not added to it; that space keeps the rest. Without it, the stated space lies somewhere in its storey. Since 0.4.",
+          "$ref": "common.json#/$defs/id"
         },
         "apartment": { "description": "The unit it belongs to.", "type": "string" },
         "designTemperature": {
@@ -260,9 +324,18 @@
         "internalGains": { "description": "Its internal heat gains, W/m², where they differ from the method's standard conditions for its use (EPBD Annex I 4(j)).", "type": "number", "minimum": 0 },
         "condition": { "$ref": "#/$defs/condition" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "evidence": {
+          "description": "What proves values of the space (common.json `evidence`): a stated space's area by the room programme (`/area`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id"],
+      "dependentSchemas": {
+        "area": { "not": { "anyOf": [{ "required": ["outline"] }, { "required": ["seed"] }] } },
+        "within": { "required": ["area"] }
+      },
       "additionalProperties": true
     },
     "cache": {
@@ -347,6 +420,16 @@
         "elements": { "description": "Its elements, outside first.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the slab belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the slab (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "outline", "top"],
@@ -387,6 +470,16 @@
         "product": { "$ref": "common.json#/$defs/product" },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the opening belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the opening (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "host", "offset", "width", "height"],
@@ -427,6 +520,16 @@
         "product": { "$ref": "common.json#/$defs/product" },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the roof opening belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the roof opening (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "at", "width", "height"],
@@ -477,6 +580,16 @@
         },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the dormer belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the dormer (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "kind", "outline", "eaves"],
@@ -521,6 +634,16 @@
         "product": { "$ref": "common.json#/$defs/product" },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the opening belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the opening (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "offset", "bottom", "width", "height"],
@@ -537,6 +660,16 @@
         "elements": { "description": "Its elements, outside first.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the roof plate belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the roof plate (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "plate"],
@@ -581,11 +714,21 @@
           "default": "wall"
         },
         "of": { "description": "The wall, slab or roof plate it is part of.", "$ref": "common.json#/$defs/id" },
-        "layer": { "description": "Which of their layers, outside first.", "type": "integer", "minimum": 0 },
+        "layer": { "description": "Which of their layers, outside first, by its index; where the layers have ids (common.json `layer`), the index still counts.", "type": "integer", "minimum": 0 },
         "plate": { "$ref": "#/$defs/plate" },
         "solid": { "description": "The solid it came as, in its plan state's import: valid while the plate is unchanged.", "type": "string" },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the element belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the element (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id"],
@@ -836,6 +979,16 @@
         "product": { "$ref": "common.json#/$defs/product" },
         "values": { "description": "Further product values as the data sheet gives them (efficiencies, COP or SCOP, standing loss), each by a name its reader knows; opaque to others.", "type": "object" },
         "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the system belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the system (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "required": ["id", "kind"],

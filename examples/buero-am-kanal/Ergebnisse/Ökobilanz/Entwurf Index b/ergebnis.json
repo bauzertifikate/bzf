@@ -1,0 +1,85 @@
+{
+  "schema": "1.1",
+  "time": "2026-11-30T15:10:00+01:00",
+  "app": "Beispielprogramm",
+  "appVersion": "0.1.0",
+  "type": "lifeCycleAssessment",
+  "method": "EN 15978:2011",
+  "stage": "design",
+  "planState": "019a5e03-0000-7000-8000-000000000011",
+  "figures": [
+    {
+      "state": "current",
+      "lifeCycleGwp": 373.2,
+      "lifeCycleGwpStages": {
+        "A1-A3": 373.2
+      },
+      "area": 228.0,
+      "areaKind": "netFloorArea",
+      "areaKindNational": "de:NGF"
+    },
+    {
+      "state": "019a5e03-0000-7000-8000-000000000040",
+      "lifeCycleGwp": 344.4,
+      "lifeCycleGwpStages": {
+        "A1-A3": 344.4
+      },
+      "area": 228.0,
+      "areaKind": "netFloorArea",
+      "areaKindNational": "de:NGF"
+    },
+    {
+      "state": "019a5e03-0000-7000-8000-000000000042",
+      "lifeCycleGwp": 355.1,
+      "lifeCycleGwpStages": {
+        "A1-A3": 355.1
+      },
+      "area": 228.0,
+      "areaKind": "netFloorArea",
+      "areaKindNational": "de:NGF"
+    }
+  ],
+  "inputs": {
+    "buildings/019a5e03-0000-7000-8000-000000000002.json": "bf3b6b94797db07f52185d3e08966c446f6ac3f3e30d3ed91988d6a39b8639e4",
+    "project.json": "85f74a7917a1a29ef830cef0e8f219dee131d97b4394dd08b858c0b790f45689",
+    "plans/019a5e03-0000-7000-8000-000000000011.json": "f3559f20239b81a1e7a4d0d4883eadb8755589670d9e762ffeafdc392bd3df65",
+    "variants/019a5e03-0000-7000-8000-000000000040.json": "d3a75801b2f30d574e5eec9de81491e192b16f53bf127ec23f106d291ddc9edf",
+    "variants/019a5e03-0000-7000-8000-000000000042.json": "2070ccf00a438fc4b5902003f36ff4f77b6ce222ea279b11d2637effd2e635b7"
+  },
+  "choices": [
+    {
+      "id": "modules",
+      "value": "A1-A3",
+      "label": "Nur Herstellung (Module A1 bis A3)"
+    },
+    {
+      "id": "assumption-set",
+      "value": "Beispielannahmen 2026.1",
+      "label": "Annahmen für fehlende Mengen"
+    }
+  ],
+  "assumptions": [
+    {
+      "quantity": "Bewehrungsgrad der Außenwände",
+      "value": "100 kg/m³",
+      "item": "019a5e03-0000-7000-8000-000000000005"
+    },
+    {
+      "quantity": "Bewehrungsgrad der Decken",
+      "value": "120 kg/m³",
+      "item": "019a5e03-0000-7000-8000-000000000006"
+    },
+    {
+      "quantity": "Bewehrungsgrad der Bodenplatte",
+      "value": "120 kg/m³",
+      "item": "019a5e03-0000-7000-8000-000000000007"
+    },
+    {
+      "quantity": "Rechenwerte der Baustoffe",
+      "value": "erfundene Beispielwerte, Codes 9.9.xx"
+    }
+  ],
+  "files": {
+    "bauteilwerte.json": "cdd7273e08217b2b0e95cd752948084c9da9e762ecd8036da7f372c3cdcb8464"
+  }
+}

@@ -20,19 +20,21 @@ maps the building data to EPBD and iSFP information requirements. The EPBD datas
 | Schema | What | Status |
 |---|---|---|
 | [`bzf.json`](schema/bzf/1/bzf.json) | The project file `<Name>.bzfproj` that marks a project folder | stable |
-| [`revision.json`](schema/bzf/1/revision.json) | A revision in the store, with the roadmap steps it carried into the building; under `$defs` a writer's head (with the results it wrote) and a device's record | stable |
+| [`revision.json`](schema/bzf/1/revision.json) | A revision in the store, with the roadmap steps it carried into the building and the variants it adopted; under `$defs` a writer's head (with the results it wrote) and a device's record | stable |
 | [`received.json`](schema/bzf/1/received.json) | The files received into `Zeichnungen/`, `Fotos/`, `Dokumente/`, by hash | stable |
 | [`versand.json`](schema/bzf/1/versand.json) | What an issue in `Versendet/` records beside its files | stable |
 | [`result.json`](schema/bzf/1/result.json) | A result record `Ergebnisse/<app>/<title>/ergebnis.json`: the figures a method worked out, the documents they were made from, the program and kernel version, its settings and what the method assumed | draft |
 | [`project.json`](schema/bzf/1/project.json) | The root document: the frame (north, origin, CRS, NHN datum), buildings, plan states | stable |
 | [`common.json`](schema/bzf/1/common.json) | Ids, hashes, times, dates, versions, points, open values, sources, constructions, products, identifiers, addresses, carriers, services, money, document classes, conflicts | stable |
 | [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls (also the wall between two parts), spaces, slabs, openings (with Uw, g, glazing), roofs, roof openings, dormers, elements, neighbours; its technical building systems | draft |
-| [`plan-state.json`](schema/bzf/1/plan-state.json) | A plan state `plans/<id>.json`: its files by hash with their transforms | draft |
+| [`plan-state.json`](schema/bzf/1/plan-state.json) | A plan state `plans/<id>.json`: its files by hash with their transforms, the stage of the work it is for and the source model it is a version of | draft |
 | [`plan-import.json`](schema/bzf/1/plan-import.json) | An import's result `imports/<id>.json`, with its lineage and the solids its elements came as | draft |
 | [`roadmap.json`](schema/bzf/1/roadmap.json) | A renovation roadmap `roadmaps/<id>.json` (renovation passport, iSFP): steps, measures and their changes to the building, targets, assumptions | draft |
 | [`costs.json`](schema/bzf/1/costs.json) | A roadmap's costs `costs/<id>.json`: investment, the share due anyway, funding per measure (commercial) | draft |
 | [`consumption.json`](schema/bzf/1/consumption.json) | Measured consumption `consumption/<id>.json`: meters and amounts per period | draft |
 | [`party.json`](schema/bzf/1/party.json) | A person or organisation `parties/<id>.json`: roles, contact, consents (party data) | draft |
+| [`variant.json`](schema/bzf/1/variant.json) | A variant `variants/<id>.json`: a named list of changes over the building, in the roadmap's change ops | draft |
+| [`item-values.json`](schema/bzf/1/item-values.json) | A table of values per item beside a result record, `Ergebnisse/<app>/<title>/bauteilwerte.json`, keyed by the source model's ids, for writing back into that model | draft |
 
 Beside the schemas, [`ids/ifc-import.ids`](ids/ifc-import.ids) (IDS 1.0, buildingSMART's Information Delivery
 Specification, CC0) says what an IFC file must contain for our apps to read a building from it: storeys with name and
@@ -42,9 +44,10 @@ slabs, a roof's slabs in its IfcRoof, and rooms.
 Each schema's `$id` is its place under `https://bauzertifikate.de/schema/bzf/1/` (this folder's `schema/` mirrors
 that path), its `x-bzf-status` says whether it is stable or a draft, and a document's `x-bzf-class` says where it may
 go. The schemas are JSON Schema 2020-12. A reader finds a document's schema by its path under `Daten/`: `project.json`,
-`received.json`, `buildings/`, `plans/`, `imports/`, `roadmaps/`, `costs/`, `consumption/`, `parties/`; any other
-path is an app's own document. Outside `Daten/`, a file named `versand.json` in a folder of `Versendet/` is an issue
-record, and a file named `ergebnis.json` under `Ergebnisse/` is a result record.
+`received.json`, `buildings/`, `plans/`, `imports/`, `roadmaps/`, `costs/`, `consumption/`, `parties/`, `variants/`;
+any other path is an app's own document. Outside `Daten/`, a file named `versand.json` in a folder of `Versendet/` is
+an issue record, a file named `ergebnis.json` under `Ergebnisse/` is a result record, and a file named
+`bauteilwerte.json` or `bauteilwerte.<name>.json` beside one is a table of values per item.
 
 ## A document, a file, a folder
 
@@ -82,7 +85,7 @@ example project as a share. Its rules:
   files of the class `building`, and no store, because the store's objects include every document the project ever
   held, those about people and money too. A share holds exactly: the project file, the documents under `Daten/` of
   the class `building`, the received files that `received.json` names, and the result records with the signatures
-  beside them. It holds nothing from `Versendet/`, whose issues name recipients.
+  beside them and the files they name. It holds nothing from `Versendet/`, whose issues name recipients.
 
 Project folders written under edition 0.1 have their project file as `<Name>.bzf`. A reader accepts both names and
 tells such a file from an archive by its first bytes: the project file is JSON and starts with `{`, an archive
@@ -138,6 +141,18 @@ So every program that works on a project can add to it, whatever it reads of it.
 - **Conflicts.** The store's merge keeps a value two writers changed differently as `{"$conflict": {"base", "values"}}`
   in place of the value. A document holding conflicts is validated as the apps read it: each conflict settled by its
   first value.
+- **Stated facts and their proof** (drafts since 0.4: their definitions in the stable `common.json` say "Draft until
+  spec 1.0."). One building document feeds an energy balance and a
+  life-cycle assessment from the same facts. A product names the datasets it is declared by (`product.declarations`,
+  each a `datasetRef`: database, UUID or code, version, release, standard, declared unit); a layer has an id that what
+  is kept about it outside the building can hold on to (`layer.id`); any item can say which class it belongs to in a
+  named vocabulary (`classifications`: a cost group of DIN 276, a space's use profile of DIN/TS 18599-10, which names
+  its edition, `de:din18599-10:2025-10`, because the editions number the profiles differently) and what
+  proves its values (`evidence`, per field: the model, a received document, a delivery note, a measurement, the
+  product's declaration, a statement); and a space can be stated by its net floor area and uses alone, as a room
+  programme gives it before the rooms are drawn. A construction read from a source model's type keeps the type's ids
+  and name in its `source`. Only what is stated is stored: a value a program proposes stays in
+  that program's own document until a person confirms it, and a class or a dataset a method chooses is the method's.
 - **Facts, not results.** The model stores facts about the building, as entered or received. What a method works out
   from them is never stored in it, by any app: areas, quantities, the U-value of a layered construction, an energy
   balance, a life-cycle assessment, a roadmap's figures, a rating. A value that a product's data sheet states (a
@@ -200,6 +215,54 @@ So every program that works on a project can add to it, whatever it reads of it.
   show. A writer that does not know the app does not mark such a step done. The measure's `affects` and
   `components` name what the change touches, for every reader. [`vectors/states.json`](vectors/states.json) has
   cases of which states a reader can derive.
+- **Stages and models** (a draft since 0.4). A plan state says what its delivery is for (`stage`: `concept`,
+  `permit`, `tender`, `bid`, `design`, `construction`, `asBuilt`, or a national stage with its country) and, where
+  its files are exports of a model that arrives again and again, which model (`model`: the kind, the model's own id
+  of itself such as an IFC project's GlobalId, the authoring application). A stage is not a `phase`: the phase says of
+  one item whether it stands, goes or is to be built, the stage says of the whole delivery when in the work it was
+  made. A model's ids are scoped by the model: the ids items have in a source are compared only with ids from plan
+  states of the same model. A result names the stage its figures are for (`result.json` `stage`), copied from the
+  plan state the building was last merged from, which it may name (`planState`).
+- **Variants** (a draft since 0.4). A variant, `variants/<id>.json`, is a named list of changes over a building in the
+  roadmap's change ops: an alternative to compare, where a roadmap's steps follow one another in time. Three rules
+  keep a building and its variants in step:
+  1. The state of a variant is its base state with its changes applied in order. Its base is the building as it
+     stands; or, with `base`, the state after a step of a roadmap of the same building, or another variant's state.
+     A reader that shows it derives it this way and never writes it into the building document. A result's figures
+     for it name the variant's id as their `state`, and the result names among its inputs the variant, every variant
+     it rests on and the roadmap of a step one of them rests on.
+  2. A variant is open (`status` left out), adopted or dropped; these are stored. Whether an open variant is
+     **broken** is not stored but derived: it is broken where a change names an item that is not in its base state
+     (a `set` or `remove` whose target is gone, an `add` into an item that is gone, an `add` of an item its base
+     state already holds, as after a sibling variant was adopted, an item in `affects` that is gone), or where its
+     base has no state (a declined step, a dropped or broken variant). A reader derives no figures
+     for a broken variant, says why, and keeps it as it is; it is open again once the item returns or a person
+     re-points or removes the change. A broken variant is no error of the document; a `base` that is not in the
+     project, is of another building or leads back to the variant is one, as a roadmap naming an id no document has
+     is. A variant whose changes the reader cannot apply (an `app` change of an app whose documents it lacks, a newer
+     op), or of a status it does not know, has an unknown state, as a roadmap's step has; after a newer op it cannot
+     tell which items there are, so a later change cannot break it.
+  3. A writer that marks a variant adopted applies its changes to the building document in the same revision, as for
+     a step it marks done, and its `app` changes to the apps' documents; the revision names it (`appliedVariants`,
+     `revision.json`), so its parent holds the building before. A writer that does not know the app of an `app`
+     change does not mark the variant adopted. The variant is then kept as the record of what was chosen and never applied again; an id in
+     its changes may be gone. The base of a variant over an adopted variant, or over a done step, is the building as it
+     stands. A dropped variant is kept and never applied.
+- **Values back into the source model** (a draft since 0.4). A program that has worked out values per item for a
+  building read from a source model (a GWP per wall, a U-value per wall type, a dataset per material) writes them in a
+  table beside its result record, `bauteilwerte.json` ([`item-values.json`](schema/bzf/1/item-values.json)), and the
+  record names the table by hash in `files`, so that the record's staleness and its signatures cover it. The table
+  names the model and the plan state whose keys it carries, and has rows of three kinds: per element (our item, the
+  element's ids in the model, and, where one of our items holds several of them, `share`: how the row got its
+  amounts, the item's `whole` on one row, the source element's `own`, or split `byVolume`), per type (our construction,
+  the type's ids or name) and per material (its name in the model, the elements using it). A value goes to the most
+  general row where it is the same for every instance; a value is `{value, unit, kind}`, its kind `fact`, `choice`
+  or `result`; a `mapping` names, per value, the parameter or property it goes to in a target. An item of ours that
+  the model never had is listed and not written. The values are what a method worked out or took (its results,
+  the choices it was made with and the facts it rests on), as the record's figures are: never part of the model,
+  never inputs to another calculation. While its result is current, a reader checks each key against the `source.ids`
+  of the item or construction it is written for. A writer into the model checks that the model is
+  still the plan state's version.
 - **Other major versions.** Each schema describes major version 1 of its document (`"schema": "1.x"`, store format
   `bzf/1.x`). A document or revision of another major version is only required to say which, and a reader opens the
   project read-only.
@@ -209,7 +272,8 @@ So every program that works on a project can add to it, whatever it reads of it.
 Every document under `Daten/` has a class (`x-bzf-class` in its schema; the apps' own documents by the root's
 `classes`):
 
-- **building**: the building, its plan states and imports, roadmaps, consumption, received files, result records.
+- **building**: the building, its plan states and imports, roadmaps, variants, consumption, received files, result
+  records and the tables beside them.
   Shared with another
   organisation only with the owner's consent, which the issue that passes them on names (`versand.json` `consent`).
   Even these can be personal data: a home's address, plans, photos and consumption relate to the people living in it.
@@ -270,7 +334,7 @@ bzf verify examples/haus-am-hang/Ergebnisse/Energieberatung/Energieausweis/ergeb
 
 | Command | What it does |
 |---|---|
-| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount), each result (current, stale or not to be told; its signatures) and each issue (its result and inputs). Ends with 1 if a rule is broken |
+| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Ends with 1 if a rule is broken |
 | `bzf pack [--history \| --share] <folder> <file.bzf>` | Writes the folder as one `.bzf` file: a snapshot without the store, `--history` with it, `--share` only what may leave the organisation |
 | `bzf unpack <file.bzf> <folder>` | Unpacks into a folder that is new or empty, refusing what the rules for reading refuse |
 | `bzf hash <document.json>` | The hash that results and issues name the document by ([HASHES.md](HASHES.md)) |
@@ -296,10 +360,15 @@ an issued certificate, renovation steps, costs and consent records, two result r
 program's settings document and signed by a made-up Energieberater. `examples/Haus am Hang.bzf` is that project as
 `bzf pack --share` writes it: the building, without the people, the costs and the issues.
 [`examples/werkstatt-am-bach/`](examples/werkstatt-am-bach/) is a fictional workshop of 1995, a building document
-only, drawn for the solids' rules: inner walls, a separation line, a monopitch roof plate with an overhang.
+only, drawn for the solids' rules: inner walls, a separation line, a monopitch roof plate with an overhang. Its rooms
+carry their uses, and it shows the facts of 0.4 a life-cycle assessment takes: an office stated by its area, layer
+ids, a product's declarations, evidence.
 [`examples/anbau-mit-gaube/`](examples/anbau-mit-gaube/) is a fictional house of 1975 with an Anbau of 1998, a
 building document only: the wall between the two parts with a door through it, a roof window, a light dome on the
-Anbau's flat roof and a shed dormer. People,
+Anbau's flat roof and a shed dormer. [`examples/buero-am-kanal/`](examples/buero-am-kanal/) is a fictional office
+of 2027 read from an IFC model: two plan states of one model (bid and design), a joined wall that holds two of the
+model's elements, two variants (the second over the first), and a life-cycle result with figures for the building and
+each variant and its table of values per item. People,
 projects and records in the examples are fictional. Referenced photographs, plans, invoices and issued PDFs are not
 included.
 

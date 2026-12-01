@@ -1,0 +1,65 @@
+{
+  "schema": "1.0",
+  "id": "019a5e03-0000-7000-8000-000000000040",
+  "label": "Holz-Beton-Verbunddecke statt Stahlbeton",
+  "building": "019a5e03-0000-7000-8000-000000000002",
+  "changes": [
+    {
+      "op": "add",
+      "into": "019a5e03-0000-7000-8000-000000000002",
+      "list": "constructions",
+      "item": {
+        "id": "019a5e03-0000-7000-8000-000000000041",
+        "name": "HBV-Decke 12 + 14",
+        "layers": [
+          {
+            "id": "019a5e03-0000-7000-8000-00000000006a",
+            "material": {
+              "name": "Bitumenbahn",
+              "lambda": 0.17,
+              "density": 1100
+            },
+            "thickness": 0.01
+          },
+          {
+            "id": "019a5e03-0000-7000-8000-00000000006b",
+            "material": {
+              "name": "Holzfaserdämmplatte 040",
+              "lambda": 0.04,
+              "density": 140
+            },
+            "thickness": 0.24
+          },
+          {
+            "id": "019a5e03-0000-7000-8000-00000000006c",
+            "material": {
+              "name": "Beton C25/30",
+              "lambda": 1.65,
+              "density": 2300
+            },
+            "thickness": 0.12
+          },
+          {
+            "id": "019a5e03-0000-7000-8000-00000000006d",
+            "material": {
+              "name": "Brettschichtholz",
+              "lambda": 0.13,
+              "density": 450
+            },
+            "thickness": 0.14
+          }
+        ]
+      }
+    },
+    {
+      "op": "set",
+      "target": "019a5e03-0000-7000-8000-000000000015",
+      "field": "construction",
+      "value": "019a5e03-0000-7000-8000-000000000041"
+    }
+  ],
+  "affects": [
+    "019a5e03-0000-7000-8000-000000000015"
+  ],
+  "description": "Die Dachdecke als Holz-Beton-Verbunddecke, gedämmt mit Holzfaser."
+}

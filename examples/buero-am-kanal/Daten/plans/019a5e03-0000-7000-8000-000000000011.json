@@ -1,0 +1,20 @@
+{
+  "schema": "1.1",
+  "id": "019a5e03-0000-7000-8000-000000000011",
+  "label": "Index b",
+  "from": "Planungsbüro",
+  "received": "2026-11-27T11:05:00+01:00",
+  "stage": "design",
+  "previous": "019a5e03-0000-7000-8000-000000000010",
+  "model": {
+    "scheme": "ifc",
+    "project": "1hT4m$Qp9Bv0yXc2LrW8sN",
+    "application": "ArchiModell 2026"
+  },
+  "files": [
+    {
+      "hash": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+      "name": "Buero am Kanal Index b.ifc"
+    }
+  ]
+}

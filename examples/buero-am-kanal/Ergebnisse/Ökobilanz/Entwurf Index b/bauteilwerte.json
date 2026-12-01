@@ -1,0 +1,400 @@
+{
+  "schema": "1.0",
+  "model": {
+    "scheme": "ifc",
+    "project": "1hT4m$Qp9Bv0yXc2LrW8sN",
+    "application": "ArchiModell 2026"
+  },
+  "planState": "019a5e03-0000-7000-8000-000000000011",
+  "stage": "design",
+  "rows": [
+    {
+      "row": "element",
+      "item": "019a5e03-0000-7000-8000-00000000000a",
+      "keys": [
+        "0dQw7$Ue1A2Bb3Cc4Dd5Ef"
+      ],
+      "share": "own",
+      "values": {
+        "bzf:gwpA1A3": {
+          "value": 701.2,
+          "kind": "result",
+          "unit": "kg CO2e"
+        },
+        "bzf:mass": {
+          "value": 212.5,
+          "kind": "result",
+          "unit": "kg"
+        },
+        "bzf:zone": {
+          "value": "Büro",
+          "kind": "result"
+        },
+        "bzf:costGroup": {
+          "value": "de:din276:2018-12 331",
+          "kind": "result"
+        }
+      }
+    },
+    {
+      "row": "element",
+      "item": "019a5e03-0000-7000-8000-00000000000a",
+      "keys": [
+        "0dQw7$Ue1A2Bb3Cc4Dd5Ee"
+      ],
+      "share": "own",
+      "values": {
+        "bzf:gwpA1A3": {
+          "value": 5810.0,
+          "kind": "result",
+          "unit": "kg CO2e"
+        },
+        "bzf:mass": {
+          "value": 39840.0,
+          "kind": "result",
+          "unit": "kg"
+        },
+        "bzf:zone": {
+          "value": "Büro",
+          "kind": "result"
+        },
+        "bzf:costGroup": {
+          "value": "de:din276:2018-12 331",
+          "kind": "result"
+        }
+      }
+    },
+    {
+      "row": "element",
+      "item": "019a5e03-0000-7000-8000-00000000000b",
+      "keys": [
+        "2Hk9LmN0pQ1rS2tU3vW4xY"
+      ],
+      "values": {
+        "bzf:gwpA1A3": {
+          "value": 4118.5,
+          "kind": "result",
+          "unit": "kg CO2e"
+        },
+        "bzf:mass": {
+          "value": 25334.4,
+          "kind": "result",
+          "unit": "kg"
+        },
+        "bzf:zone": {
+          "value": "Büro",
+          "kind": "result"
+        },
+        "bzf:costGroup": {
+          "value": "de:din276:2018-12 331",
+          "kind": "result"
+        }
+      }
+    },
+    {
+      "row": "element",
+      "item": "019a5e03-0000-7000-8000-00000000000c",
+      "keys": [
+        "3Jn8KoP1qR2sT3uV4wX5yZ"
+      ],
+      "values": {
+        "bzf:gwpA1A3": {
+          "value": 6864.2,
+          "kind": "result",
+          "unit": "kg CO2e"
+        },
+        "bzf:mass": {
+          "value": 42224.0,
+          "kind": "result",
+          "unit": "kg"
+        },
+        "bzf:zone": {
+          "value": "Büro",
+          "kind": "result"
+        },
+        "bzf:costGroup": {
+          "value": "de:din276:2018-12 331",
+          "kind": "result"
+        }
+      }
+    },
+    {
+      "row": "element",
+      "item": "019a5e03-0000-7000-8000-00000000000d",
+      "keys": [
+        "1Gm7JnO0pQ1rS2tU3vW4xA"
+      ],
+      "values": {
+        "bzf:gwpA1A3": {
+          "value": 4118.5,
+          "kind": "result",
+          "unit": "kg CO2e"
+        },
+        "bzf:mass": {
+          "value": 25334.4,
+          "kind": "result",
+          "unit": "kg"
+        },
+        "bzf:zone": {
+          "value": "Büro",
+          "kind": "result"
+        },
+        "bzf:costGroup": {
+          "value": "de:din276:2018-12 331",
+          "kind": "result"
+        }
+      }
+    },
+    {
+      "row": "element",
+      "item": "019a5e03-0000-7000-8000-00000000000e",
+      "keys": [],
+      "values": {
+        "bzf:gwpA1A3": {
+          "value": 624.8,
+          "kind": "result",
+          "unit": "kg CO2e"
+        },
+        "bzf:mass": {
+          "value": 2957.5,
+          "kind": "result",
+          "unit": "kg"
+        },
+        "bzf:zone": {
+          "value": "Büro",
+          "kind": "result"
+        }
+      }
+    },
+    {
+      "row": "element",
+      "item": "019a5e03-0000-7000-8000-000000000014",
+      "keys": [
+        "2Ab3Cd4Ef5Gh6Ij7Kl8Mn9"
+      ],
+      "values": {
+        "bzf:gwpA1A3": {
+          "value": 30110.4,
+          "kind": "result",
+          "unit": "kg CO2e"
+        },
+        "bzf:mass": {
+          "value": 173808.0,
+          "kind": "result",
+          "unit": "kg"
+        },
+        "bzf:zone": {
+          "value": "Büro",
+          "kind": "result"
+        },
+        "bzf:costGroup": {
+          "value": "de:din276:2018-12 324",
+          "kind": "result"
+        },
+        "bzf:dataset": {
+          "value": "de:qng-rechenwerte 9.9.03 (2023 v1.3); XPS 035: de:qng-rechenwerte 9.9.05 (2023 v1.3)",
+          "kind": "choice"
+        }
+      }
+    },
+    {
+      "row": "element",
+      "item": "019a5e03-0000-7000-8000-000000000015",
+      "keys": [
+        "3Op4Qr5St6Uv7Wx8Yz9Ab0"
+      ],
+      "values": {
+        "bzf:gwpA1A3": {
+          "value": 32301.6,
+          "kind": "result",
+          "unit": "kg CO2e"
+        },
+        "bzf:mass": {
+          "value": 147792.0,
+          "kind": "result",
+          "unit": "kg"
+        },
+        "bzf:zone": {
+          "value": "Büro",
+          "kind": "result"
+        },
+        "bzf:costGroup": {
+          "value": "de:din276:2018-12 363",
+          "kind": "result"
+        }
+      }
+    },
+    {
+      "row": "element",
+      "item": "019a5e03-0000-7000-8000-000000000016",
+      "keys": [
+        "0Zy9Xw8Vu7Ts6Rq5Po4Nm3"
+      ],
+      "values": {
+        "bzf:gwpA1A3": {
+          "value": 432.0,
+          "kind": "result",
+          "unit": "kg CO2e"
+        },
+        "bzf:mass": {
+          "value": 115.2,
+          "kind": "result",
+          "unit": "kg"
+        },
+        "bzf:zone": {
+          "value": "Büro",
+          "kind": "result"
+        },
+        "bzf:costGroup": {
+          "value": "de:din276:2018-12 334",
+          "kind": "result"
+        }
+      }
+    },
+    {
+      "row": "type",
+      "construction": "019a5e03-0000-7000-8000-000000000005",
+      "keys": [
+        "1Tp0AwStb25Wdvs16Aa0Bb"
+      ],
+      "name": "Basiswand:AW STB 25 + WDVS 16",
+      "values": {
+        "bzf:uValue": {
+          "value": 0.21,
+          "kind": "result",
+          "unit": "W/(m2K)"
+        },
+        "bzf:gwpPerArea": {
+          "value": 98.1,
+          "kind": "result",
+          "unit": "kg CO2e/m2"
+        },
+        "bzf:thickness": {
+          "value": 0.41,
+          "kind": "result",
+          "unit": "m"
+        },
+        "bzf:dataset": {
+          "value": "EPS 035 → de:qng-rechenwerte 9.9.01 (2023 v1.3); Stahlbeton C30/37 → de:qng-rechenwerte 9.9.02 (2023 v1.3)",
+          "kind": "choice"
+        }
+      }
+    },
+    {
+      "row": "type",
+      "construction": "019a5e03-0000-7000-8000-000000000006",
+      "keys": [
+        "1Tp0DeStb25Aa0Bb1Cc2Dd"
+      ],
+      "name": "Geschossdecke:Decke STB 25",
+      "values": {
+        "bzf:uValue": {
+          "value": 0.14,
+          "kind": "result",
+          "unit": "W/(m2K)"
+        },
+        "bzf:gwpPerArea": {
+          "value": 134.6,
+          "kind": "result",
+          "unit": "kg CO2e/m2"
+        },
+        "bzf:thickness": {
+          "value": 0.5,
+          "kind": "result",
+          "unit": "m"
+        },
+        "bzf:dataset": {
+          "value": "Bitumenbahn → de:qng-rechenwerte 9.9.04 (2023 v1.3); EPS 035 → de:qng-rechenwerte 9.9.01 (2023 v1.3); Stahlbeton C30/37 → de:qng-rechenwerte 9.9.03 (2023 v1.3)",
+          "kind": "choice"
+        }
+      }
+    },
+    {
+      "row": "material",
+      "name": "EPS 035",
+      "keys": [
+        "0dQw7$Ue1A2Bb3Cc4Dd5Ef",
+        "2Hk9LmN0pQ1rS2tU3vW4xY",
+        "3Jn8KoP1qR2sT3uV4wX5yZ",
+        "1Gm7JnO0pQ1rS2tU3vW4xA",
+        "3Op4Qr5St6Uv7Wx8Yz9Ab0"
+      ],
+      "values": {
+        "bzf:dataset": {
+          "value": "de:qng-rechenwerte 9.9.01 (2023 v1.3)",
+          "kind": "choice",
+          "dataset": {
+            "database": "de:qng-rechenwerte",
+            "code": "9.9.01",
+            "release": "2023 v1.3",
+            "unit": "m3",
+            "amount": 1,
+            "note": "Beispiel, erfunden"
+          }
+        },
+        "bzf:serviceLife": {
+          "value": 40,
+          "kind": "choice",
+          "unit": "a"
+        }
+      }
+    },
+    {
+      "row": "material",
+      "name": "Stahlbeton C30/37",
+      "keys": [
+        "0dQw7$Ue1A2Bb3Cc4Dd5Ee",
+        "2Hk9LmN0pQ1rS2tU3vW4xY",
+        "3Jn8KoP1qR2sT3uV4wX5yZ",
+        "1Gm7JnO0pQ1rS2tU3vW4xA",
+        "2Ab3Cd4Ef5Gh6Ij7Kl8Mn9",
+        "3Op4Qr5St6Uv7Wx8Yz9Ab0"
+      ],
+      "values": {
+        "bzf:dataset": {
+          "varies": true,
+          "kind": "choice"
+        },
+        "bzf:serviceLife": {
+          "value": 50,
+          "kind": "choice",
+          "unit": "a"
+        }
+      }
+    }
+  ],
+  "mapping": {
+    "bzf:gwpA1A3": {
+      "application": {
+        "parameter": "BZ_GWP_A1A3",
+        "binding": "instance"
+      },
+      "ifc": {
+        "set": "Pset_EnvironmentalImpactValues",
+        "property": "ClimateChange"
+      }
+    },
+    "bzf:uValue": {
+      "application": {
+        "parameter": "BZ_U_Wert",
+        "binding": "type"
+      },
+      "ifc": {
+        "set": "Pset_WallCommon",
+        "property": "ThermalTransmittance"
+      }
+    },
+    "bzf:dataset": {
+      "application": {
+        "parameter": "BZ_Datensatz",
+        "binding": "material"
+      }
+    },
+    "bzf:zone": {
+      "application": {
+        "parameter": "BZ_Zone",
+        "binding": "instance"
+      }
+    }
+  }
+}

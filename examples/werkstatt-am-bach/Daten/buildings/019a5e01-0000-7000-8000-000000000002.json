@@ -37,6 +37,12 @@
               ],
               "construction": "019a5e01-0000-7000-8000-000000000005",
               "exterior": true,
+              "classifications": [
+                {
+                  "scheme": "de:din276:2018-12",
+                  "value": "331"
+                }
+              ],
               "year": 1995,
               "phase": "existing"
             },
@@ -55,6 +61,12 @@
               ],
               "construction": "019a5e01-0000-7000-8000-000000000005",
               "exterior": true,
+              "classifications": [
+                {
+                  "scheme": "de:din276:2018-12",
+                  "value": "331"
+                }
+              ],
               "year": 1995,
               "phase": "existing"
             },
@@ -76,6 +88,12 @@
               },
               "construction": "019a5e01-0000-7000-8000-000000000005",
               "exterior": true,
+              "classifications": [
+                {
+                  "scheme": "de:din276:2018-12",
+                  "value": "331"
+                }
+              ],
               "year": 1995,
               "phase": "existing"
             },
@@ -94,6 +112,12 @@
               ],
               "construction": "019a5e01-0000-7000-8000-000000000005",
               "exterior": true,
+              "classifications": [
+                {
+                  "scheme": "de:din276:2018-12",
+                  "value": "331"
+                }
+              ],
               "year": 1995,
               "phase": "existing"
             },
@@ -155,6 +179,111 @@
               ],
               "kind": "separation",
               "phase": "existing"
+            }
+          ],
+          "spaces": [
+            {
+              "id": "019a5e01-0000-7000-8000-000000000017",
+              "label": "Werkbank",
+              "seed": [
+                2000,
+                1250
+              ],
+              "use": "NUF 3",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "23"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              },
+              "phase": "existing"
+            },
+            {
+              "id": "019a5e01-0000-7000-8000-000000000018",
+              "label": "Montage",
+              "seed": [
+                2000,
+                3750
+              ],
+              "use": "NUF 3",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "23"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              },
+              "phase": "existing"
+            },
+            {
+              "id": "019a5e01-0000-7000-8000-000000000019",
+              "label": "Werkstatt Ost",
+              "seed": [
+                6000,
+                1250
+              ],
+              "use": "NUF 3",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "23"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              },
+              "phase": "existing"
+            },
+            {
+              "id": "019a5e01-0000-7000-8000-00000000001a",
+              "label": "Lager",
+              "seed": [
+                6000,
+                3750
+              ],
+              "use": "NUF 4",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "20"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              },
+              "phase": "existing"
+            },
+            {
+              "id": "019a5e01-0000-7000-8000-00000000001b",
+              "label": "Meisterbüro",
+              "area": 4.5,
+              "within": "019a5e01-0000-7000-8000-000000000019",
+              "use": "NUF 2",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "1"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              },
+              "phase": "existing",
+              "evidence": [
+                {
+                  "fields": [
+                    "/area",
+                    "/classifications"
+                  ],
+                  "kind": "document",
+                  "note": "Raumprogramm des Eigentümers, Stand 11/2026"
+                }
+              ]
             }
           ],
           "slabs": [
@@ -240,6 +369,16 @@
               "width": 1500,
               "height": 1250,
               "kind": "window",
+              "evidence": [
+                {
+                  "fields": [
+                    "/width",
+                    "/height"
+                  ],
+                  "kind": "measured",
+                  "note": "Aufmaß vor Ort am 2026-11-20"
+                }
+              ],
               "year": 1995,
               "phase": "existing"
             },
@@ -335,6 +474,15 @@
             "thickness": 200
           },
           "construction": "019a5e01-0000-7000-8000-000000000008",
+          "evidence": [
+            {
+              "fields": [
+                "/year"
+              ],
+              "kind": "statement",
+              "note": "Baujahr nach Angabe des Eigentümers"
+            }
+          ],
           "year": 1995,
           "phase": "existing"
         }
@@ -347,6 +495,7 @@
       "name": "Außenwand",
       "layers": [
         {
+          "id": "019a5e01-0000-7000-8000-000000000020",
           "material": {
             "name": "Außenputz",
             "lambda": 1.0,
@@ -359,6 +508,7 @@
           "thickness": 0.02
         },
         {
+          "id": "019a5e01-0000-7000-8000-000000000021",
           "material": {
             "name": "Porenbeton",
             "lambda": 0.16,
@@ -371,6 +521,7 @@
           "thickness": 0.365
         },
         {
+          "id": "019a5e01-0000-7000-8000-000000000022",
           "material": {
             "name": "Innenputz",
             "lambda": 0.7,
@@ -386,6 +537,7 @@
       "name": "Innenwand",
       "layers": [
         {
+          "id": "019a5e01-0000-7000-8000-000000000023",
           "material": {
             "name": "Innenputz",
             "lambda": 0.7,
@@ -394,6 +546,7 @@
           "thickness": 0.015
         },
         {
+          "id": "019a5e01-0000-7000-8000-000000000024",
           "material": {
             "name": "Kalksandstein",
             "lambda": 0.99,
@@ -402,6 +555,7 @@
           "thickness": 0.115
         },
         {
+          "id": "019a5e01-0000-7000-8000-000000000025",
           "material": {
             "name": "Innenputz",
             "lambda": 0.7,
@@ -416,6 +570,7 @@
       "name": "Lagerboden",
       "layers": [
         {
+          "id": "019a5e01-0000-7000-8000-000000000026",
           "material": {
             "name": "Holzwerkstoffplatte",
             "lambda": 0.13,
@@ -424,6 +579,7 @@
           "thickness": 0.02
         },
         {
+          "id": "019a5e01-0000-7000-8000-000000000027",
           "material": {
             "name": "Holzbalken",
             "lambda": 0.13,
@@ -438,12 +594,14 @@
       "name": "Pultdach",
       "layers": [
         {
+          "id": "019a5e01-0000-7000-8000-000000000028",
           "material": {
             "name": "Dachabdichtung"
           },
           "thickness": 0.01
         },
         {
+          "id": "019a5e01-0000-7000-8000-000000000029",
           "material": {
             "name": "Wärmedämmung"
           },
@@ -455,7 +613,31 @@
                 "name": "Mineralwolle",
                 "lambda": 0.04,
                 "density": 30,
-                "mu": 1
+                "mu": 1,
+                "product": {
+                  "maker": "Muster Dämmstoffwerk",
+                  "name": "Klemmfilz 040",
+                  "declarations": [
+                    {
+                      "database": "de:oekobaudat",
+                      "uuid": "6f1c2a90-4b3e-4d7a-9c55-2e8b1d0a7f31",
+                      "version": "00.03.000",
+                      "release": "2024-I",
+                      "standard": "EN 15804+A2",
+                      "unit": "m3",
+                      "amount": 1,
+                      "note": "Beispiel, erfunden"
+                    },
+                    {
+                      "database": "ibu",
+                      "code": "EPD-BSP-20240117-BSP1-DE",
+                      "standard": "EN 15804+A2",
+                      "unit": "m3",
+                      "amount": 1,
+                      "note": "Beispiel, erfunden"
+                    }
+                  ]
+                }
               }
             },
             {
@@ -473,12 +655,22 @@
           ]
         },
         {
+          "id": "019a5e01-0000-7000-8000-00000000002a",
           "material": {
             "name": "Holzschalung",
             "lambda": 0.13,
             "density": 500
           },
           "thickness": 0.05
+        }
+      ],
+      "evidence": [
+        {
+          "fields": [
+            "/layers/1/parts/0/material/lambda"
+          ],
+          "kind": "product",
+          "note": "Leistungserklärung des Herstellers"
         }
       ]
     }

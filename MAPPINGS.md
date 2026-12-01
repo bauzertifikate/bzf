@@ -112,6 +112,42 @@ data file is named only by `"format": "bafa-isfp"`.
 | Datenblatt zur Qualitätssicherung (heated volume, thermal-bridge allowance, primary energy) | the method; the allowance is the balancing software's setting | derived |
 | BEG check that a measure is the iSFP's (Richtlinie 9.2.4), iSFP bonus within 15 years | the issued iSFP with its `time`; `measures[].targets` to compare against | stored, issued |
 
+## DIN/TS 18599 and the life-cycle assessment: what they take from one building
+
+Both calculations read the same building document; each keeps its own choices in its own documents (drafts since
+0.4).
+
+| What the method needs | In bzf | Kind |
+|---|---|---|
+| A space's use profile of DIN/TS 18599-10, from which the balance forms its zones | `spaces[].classifications`, scheme `de:din18599-10:<edition>` (`2025-10`): the editions number the profiles differently | stored (the zones derived) |
+| A space's DIN 277 use (NUF, TF, VF) | `spaces[].use` | stored |
+| The Bauwerkszuordnung that sets a building's or a space's class for a life-cycle assessment | `classifications`, scheme `de:bwz` | stored |
+| A room programme before the rooms are drawn: net floor area per use | stated spaces: `area` and `classifications`, optionally `within` a drawn or bounded space | stored |
+| A cost group of DIN 276 as the source or planner states it | `classifications`, scheme `de:din276` with its edition (`de:din276:2018-12`) | stored; one the method works out is derived |
+| A product's EPD or other declaration, by its dataset | `product.declarations` (`datasetRef`) | stored |
+| The dataset the calculation takes for a layer or item | the calculation's own document, holding on to the layer by `layer.id` | not in the model |
+| How a quantity or value is proven (EN 15978's grades: design figure, measured, delivered) | `evidence` on the item, per field | stored |
+
+## The way back into a source model and IFC
+
+A table of values per item ([`item-values.json`](schema/bzf/1/item-values.json), README, "Values back into the source
+model") names in its `mapping` where each value goes. For the IFC output, these IFC 4.3 properties take the format's
+value names, as the property set definitions of the IFC 4.3 development repository list them (read on 2026-12-01). The
+two environmental property sets are marked as under development and are little used; they hold no split by
+life-cycle module, so a value per module goes to them only as a total or stays in the table.
+
+| Value | Row | IFC 4.3 property |
+|---|---|---|
+| `bzf:uValue` | type | `ThermalTransmittance` of the element's common property set (`Pset_WallCommon`, `Pset_SlabCommon`, `Pset_RoofCommon`, `Pset_WindowCommon`, `Pset_DoorCommon`) |
+| `bzf:gwp…` as an element's total | element | `Pset_EnvironmentalImpactValues.ClimateChange` |
+| `bzf:gwp…` per declared unit | type, material | `Pset_EnvironmentalImpactIndicators.ClimateChangePerUnit`, with its `FunctionalUnitReference` and `Unit` |
+| `bzf:serviceLife` | type, material | `Pset_EnvironmentalImpactIndicators.ExpectedServiceLife` |
+
+The other values (`bzf:dataset`, `bzf:zone`, `bzf:costGroup`, `bzf:dataQuality`) have no IFC property of their own;
+a project names the property set its exchange requirements give them. In an authoring application, a value of an
+element row goes to an instance parameter, one of a type row to a type parameter, and one of a material row to the
+material; a value per layer of a build-up has no instance of its own and goes to the type or the material.
+
 ## What the format leaves to others
 
 - **The methods.** How DIN V 18599 or DIN/TS 18599 balance a building, and BAFA's rating rules and correction

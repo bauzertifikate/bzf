@@ -33,7 +33,21 @@
       "method": { "description": "The method and edition the figures come from: \"DIN/TS 18599:2025-10\", \"EN ISO 52000-1:2017\".", "type": "string" },
       "rules": { "description": "The set of rules the method was applied under (a law with the editions it names), by the id its program gives it: \"gmodg-2027\".", "type": "string" },
       "roadmap": { "description": "The roadmap whose steps its states are, where it has figures after a step.", "$ref": "common.json#/$defs/id" },
-      "figures": { "description": "The figures as calculated, one entry per state.", "$ref": "common.json#/$defs/figures" },
+      "figures": { "description": "The figures as calculated, one entry per state: `current`, `target`, a roadmap step's id or, since 0.4, a variant's id (variant.json), for the variant's state. A result with figures for a variant names among its `inputs` the variant, every variant it rests on through `base`, and the roadmap of a step one of them rests on, so that it goes stale when any of them changes.", "$ref": "common.json#/$defs/figures" },
+      "stage": {
+        "description": "The stage of the work its figures are for: the `stage` of the plan state the building was last merged from (`planState`, where it names one), so that a reader of a share sees which stage a figure was worked out for. Since 0.4.",
+        "$ref": "plan-state.json#/$defs/stage"
+      },
+      "planState": {
+        "description": "The plan state the building was last merged from when it was calculated, whose `stage` is the record's. Since 0.4.",
+        "$ref": "common.json#/$defs/id"
+      },
+      "files": {
+        "description": "The files the program wrote beside this record, in the record's folder, by name → hash: a table of values per item for the source model (`bauteilwerte.json` or `bauteilwerte.<name>.json`, item-values.json) or any other file a program writes with its result. A file that is JSON (its name ends in `.json`) is named by the hash of its canonical JSON, as a document is; any other by the hash of its octets, as a received file is (HASHES.md). The record's staleness and every signature over it cover these files: a file named here that is not there, or not with this hash, is not the one the program wrote with this result, and a reader reports it. A file beside the record that is not named here is no part of the result. A share passes on the files a record names with it. Since 0.4.",
+        "type": "object",
+        "propertyNames": { "description": "A file's name in the record's folder: one path segment, not starting with a dot, and not the record's own or a signature's (`ergebnis.…`).", "pattern": "^[^./\\\\][^/\\\\]*$", "not": { "pattern": "^ergebnis\\." } },
+        "additionalProperties": { "$ref": "common.json#/$defs/hash" }
+      },
       "inputs": {
         "description": "The documents it was made from, path → the hash of the document's canonical JSON (RFC 8785): the building, the project root, a roadmap for the states after its steps, and the program's own document where its settings lie in one. Only what the calculation read: a document that is not listed does not make the result stale.",
         "type": "object",

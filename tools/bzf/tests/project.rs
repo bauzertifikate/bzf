@@ -37,7 +37,7 @@ fn has(notes: &[String], path: &str, what: &str) -> bool {
 #[test]
 fn the_example_projects_are_valid() {
     let schemas = Schemas::new();
-    for name in ["haus-am-hang", "werkstatt-am-bach", "anbau-mit-gaube"] {
+    for name in ["haus-am-hang", "werkstatt-am-bach", "anbau-mit-gaube", "buero-am-kanal"] {
         let report = check(&read_folder(&examples().join(name)).unwrap(), &schemas);
         assert!(report.errors.is_empty(), "{name}: {:?}", report.errors);
         assert!(report.checked > 1, "{name}");
@@ -210,6 +210,132 @@ fn a_document_that_contradicts_itself_is_an_error() {
     assert!(errors.iter().any(|e| e.contains("recorded once")), "{errors:?}");
     let errors = check(&anbau(&|b| b["parts"][0]["dormers"][0]["outline"][2] = json!([6000, 3000])), &schemas).errors;
     assert!(errors.iter().any(|e| e.contains("no rectangle")), "{errors:?}");
+}
+
+/// What a building says against itself about its facts of 0.4: evidence naming a value its item does not have, a
+/// layer id given twice, a space with neither place nor stated area, a `within` naming no drawn or bounded space of its
+/// storey, a space's DIN 277 use written as a classification.
+#[test]
+fn a_building_whose_facts_contradict_themselves_is_an_error() {
+    let schemas = Schemas::new();
+    let path = "Daten/buildings/019a5e01-0000-7000-8000-000000000002.json";
+    let workshop = |change: &dyn Fn(&mut Value)| -> Vec<String> {
+        let mut tree = read_folder(&examples().join("werkstatt-am-bach")).unwrap();
+        let mut building = json_of(&tree, path);
+        change(&mut building);
+        put(&mut tree, path, &building);
+        check(&tree, &schemas).errors
+    };
+    let found = |errors: &[String], what: &str| errors.iter().any(|e| e.starts_with("buildings/") && e.contains(what));
+    assert!(workshop(&|_| {}).is_empty());
+    let spaces = |b: &mut Value| b["parts"][0]["storeys"][0]["spaces"].as_array_mut().unwrap().clone();
+
+    // Evidence names values its own item holds: the window's width, not the wall's; the roof's year, which it has.
+    let errors = workshop(&|b| b["parts"][0]["storeys"][0]["openings"][0]["evidence"][0]["fields"][1] = json!("/line"));
+    assert!(found(&errors, "names /line, which its item does not have"), "{errors:?}");
+    let errors = workshop(&|b| {
+        b["constructions"][3]["evidence"][0]["fields"] = json!(["/layers/1/parts/0/material/mu", "/layers/4"])
+    });
+    assert!(found(&errors, "/constructions/3 names /layers/4"), "{errors:?}");
+    assert!(!found(&errors, "material/mu"), "{errors:?}");
+    let errors = workshop(&|b| b["evidence"] = json!([{"fields": ["/year", "/airtightness"], "kind": "statement"}]));
+    assert!(found(&errors, "at the building names /airtightness"), "{errors:?}");
+    // A value held as a conflict is judged as the apps read it, by its first value.
+    let errors = workshop(&|b| {
+        let area = b["parts"][0]["storeys"][0]["spaces"][4]["area"].take();
+        b["parts"][0]["storeys"][0]["spaces"][4]["area"] = json!({"$conflict": {"values": [area, 7.0]}});
+    });
+    assert!(errors.is_empty(), "{errors:?}");
+
+    // Layer ids are unique within the building, across its constructions.
+    let errors =
+        workshop(&|b| b["constructions"][1]["layers"][2]["id"] = b["constructions"][0]["layers"][0]["id"].clone());
+    assert!(
+        found(&errors, "the layer id 019a5e01-0000-7000-8000-000000000020 is given to more than one"),
+        "{errors:?}"
+    );
+
+    // A space with neither outline, seed nor area was valid in 0.3.0 and is still: no reader can place it, and the
+    // check notes it.
+    let unplaced = |b: &mut Value| {
+        let mut list = spaces(b);
+        list[4].as_object_mut().unwrap().remove("area");
+        list[4].as_object_mut().unwrap().remove("within");
+        list[4].as_object_mut().unwrap().remove("evidence");
+        b["parts"][0]["storeys"][0]["spaces"] = json!(list);
+    };
+    assert!(workshop(&unplaced).is_empty());
+    let mut tree = read_folder(&examples().join("werkstatt-am-bach")).unwrap();
+    let mut building = json_of(&tree, path);
+    unplaced(&mut building);
+    put(&mut tree, path, &building);
+    let notes = check(&tree, &schemas).notes;
+    assert!(found(&notes, "has neither outline, seed nor area: no reader can place it"), "{notes:?}");
+    // Evidence naming a received file that received.json does not list is noted.
+    let declared = |b: &mut Value| b["evidence"] = json!([{"fields": ["/year"], "kind": "document", "file": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}]);
+    assert!(workshop(&declared).is_empty());
+    let mut tree = read_folder(&examples().join("werkstatt-am-bach")).unwrap();
+    let mut building = json_of(&tree, path);
+    declared(&mut building);
+    put(&mut tree, path, &building);
+    let notes = check(&tree, &schemas).notes;
+    assert!(found(&notes, "names the received file 9f86d081"), "{notes:?}");
+    assert!(!found(
+        &check(&read_folder(&examples().join("werkstatt-am-bach")).unwrap(), &schemas).notes,
+        "received file"
+    ));
+
+    // A use profile of DIN/TS 18599-10 names its edition: the editions number the profiles differently.
+    let errors = workshop(&|b| {
+        b["parts"][0]["storeys"][0]["spaces"][0]["classifications"][0]["scheme"] = json!("de:din18599-10")
+    });
+    assert!(found(&errors, "names no edition (de:din18599-10:<edition>)"), "{errors:?}");
+    let errors = workshop(&|b| {
+        b["parts"][0]["storeys"][0]["spaces"][0]["classifications"][0]["scheme"] = json!("de:din18599-10:2018-09");
+        b["parts"][0]["storeys"][0]["spaces"][0]["classifications"][0]["value"] = json!("22.2");
+    });
+    assert!(errors.is_empty(), "{errors:?}");
+
+    // A layer id is the id of nothing else in the building.
+    let errors = workshop(&|b| b["constructions"][0]["layers"][0]["id"] = b["parts"][0]["id"].clone());
+    assert!(found(&errors, "is the id of something else in the building"), "{errors:?}");
+    // Without `within`, a stated space lies in its storey.
+    let errors = workshop(&|b| {
+        b["parts"][0]["storeys"][0]["spaces"][4].as_object_mut().unwrap().remove("within");
+    });
+    assert!(errors.is_empty(), "{errors:?}");
+
+    // `within` names a drawn or bounded space of the same storey: not the storey, not a stated space, not a space of
+    // another storey.
+    let errors =
+        workshop(&|b| b["parts"][0]["storeys"][0]["spaces"][4]["within"] = b["parts"][0]["storeys"][0]["id"].clone());
+    assert!(found(&errors, "which is no space of its storey"), "{errors:?}");
+    let errors = workshop(&|b| {
+        let mut list = spaces(b);
+        let mut other = list[4].clone();
+        other["id"] = json!("019a5e01-0000-7000-8000-00000000001c");
+        other.as_object_mut().unwrap().remove("within");
+        list[4]["within"] = other["id"].clone();
+        list.push(other);
+        b["parts"][0]["storeys"][0]["spaces"] = json!(list);
+    });
+    assert!(found(&errors, "which is a stated space"), "{errors:?}");
+    let errors = workshop(&|b| {
+        let mut upper = json!({"id": "019a5e01-0000-7000-8000-00000000001d", "label": "OG", "level": 3500});
+        upper["spaces"] = json!([b["parts"][0]["storeys"][0]["spaces"][4].clone()]);
+        b["parts"][0]["storeys"][0]["spaces"].as_array_mut().unwrap().remove(4);
+        b["parts"][0]["storeys"].as_array_mut().unwrap().push(upper);
+    });
+    assert!(found(&errors, "which is no space of its storey"), "{errors:?}");
+
+    // DIN 277 is a space's `use`, never a classification beside it.
+    for scheme in ["de:din277", "de:din277:2021-08"] {
+        let errors = workshop(&|b| {
+            let classifications = b["parts"][0]["storeys"][0]["spaces"][0]["classifications"].as_array_mut().unwrap();
+            classifications.push(json!({"scheme": scheme, "value": "NUF 3"}));
+        });
+        assert!(found(&errors, "has a DIN 277 classification"), "{errors:?}");
+    }
 }
 
 #[test]
