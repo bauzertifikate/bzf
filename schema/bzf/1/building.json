@@ -1015,6 +1015,12 @@
         "coverage": { "description": "The share of its services' demand it covers where several generators share it (a heat pump with a gas boiler for the peaks), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "perDwelling": { "description": "One like it in each dwelling (an Etagenheizung) rather than one for the building.", "type": "boolean", "default": false },
         "count": { "description": "How many alike it stands for: charging points, room devices.", "type": "integer", "minimum": 1, "default": 1 },
+        "feeds": { "description": "The systems it supplies.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+        "serves": { "description": "What it serves: parts, storeys, spaces; all of the building where absent.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+        "location": { "description": "The space or storey it stands in.", "$ref": "common.json#/$defs/id" },
+        "on": { "description": "The roof plate or wall it is mounted on: a PV array's or collectors' orientation and tilt follow from it.", "$ref": "common.json#/$defs/id" },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "values": { "description": "Further product values as the data sheet gives them (efficiencies, COP or SCOP, standing loss), each by a name its reader knows; opaque to others.", "type": "object" },
         "refrigerant": {
           "description": "The refrigerant it holds, where it holds one (a heat pump, a cooling unit, an air conditioner): the substance by its designation (EN 378, ISO 817: `R290`, `R32`, `R410A`) and its charge, kg, as its type plate or data sheet states them. Since 0.4.",
           "type": "object",
