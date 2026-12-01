@@ -204,8 +204,8 @@
       ],
       "from": "2023-01-01",
       "to": "2023-12-31",
-      "amount": 23100.0,
-      "unit": "kWh"
+      "amount": 2170.0,
+      "unit": "m3"
     },
     {
       "carrier": "naturalGas",
