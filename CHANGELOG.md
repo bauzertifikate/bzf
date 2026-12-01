@@ -179,6 +179,8 @@ validates and keeps documents that use them. All are drafts until specification 
   4707-1 only; nothing by another standard is written there, and an escalator has no class field yet), `ratedLoad`,
   `speed`, `stops`, `travel`; `refrigerant` (`substance`, `charge`) on any system. `systems` hold what is on the plot,
   behind the building's meter.
+- `building.json` systems keep `feeds`, `serves`, `location`, `on`, `product` and `values` as 0.3.0 typed them: an
+  earlier draft of these additions had dropped them from the schema by mistake, and they are back unchanged.
 - `building.json` `offSiteGeneration` (`$defs/offSite`): generation outside the plot that the owner holds a share in
   or draws from (DIN SPEC 91606): `kind`, `peakPower`, `output`, `share`, `ownership`, `connection` (`direct`,
   `grid`). It is no system of the building, so no energy balance credits it and no older reader reads it.
@@ -392,6 +394,14 @@ Migration:
   roadmap, costs and consumption are `1.1`, the workshop's building `1.2`.
 - A layer with `parts` or `air` SHOULD give its own material no `lambda`, so that a reader that does not know the
   addition finds the layer's conductivity not given rather than a wrong one.
+
+### The released names are guarded
+
+- `./check.sh` compares every schema with the schemas 0.3.0 released, now all kept unchanged in
+  `tools/check/tests/edition-0.3.0/` (`tools/check/tests/released.rs`): no name under `properties` or `$defs` and no
+  `enum` value of the release may disappear, and no `required` list may gain a name, but for a deliberate removal
+  listed in the test with its reason (none). VERSIONING.md says so.
+- `building.json` says what a space with both an outline and a seed is: a drawn space, whose outline counts.
 
 ## 0.3.0 — 2026-11-12
 

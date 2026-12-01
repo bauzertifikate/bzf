@@ -24,6 +24,12 @@ Within a stable document major version:
 Schema validity alone does not prove compatibility. Changes must also be reviewed for meaning, defaults, round-trip
 preservation and their effect on existing readers. Add regression fixtures for changed behavior.
 
+`./check.sh` guards the names the last released edition typed (`tools/check/tests/released.rs`, against that
+edition's schemas, kept unchanged in `tools/check/tests/edition-<edition>/`): no name under `properties` or `$defs`
+and no `enum` value of the release may disappear, and no `required` list of the release may gain a name. A deliberate
+removal, possible in a draft before 1.0, is recorded with its reason in that test's `REMOVED` list and described in the
+changelog.
+
 Readers and writers preserve unknown fields and values. They do not migrate documents merely by opening them.
 Newer major versions are opened read-only where supported by the project's compatibility rules. Preserving an unknown
 feature does not mean understanding it: a calculator or other processor must report unsupported features that affect

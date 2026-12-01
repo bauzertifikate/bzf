@@ -317,8 +317,8 @@
       "properties": {
         "id": { "$ref": "common.json#/$defs/id" },
         "label": { "$ref": "common.json#/$defs/label" },
-        "outline": { "description": "A drawn space's outline, mm, counter-clockwise.", "$ref": "common.json#/$defs/ring" },
-        "seed": { "description": "A bounded space's seed, mm.", "$ref": "common.json#/$defs/point" },
+        "outline": { "description": "A drawn space's outline, mm, counter-clockwise. A space that holds both an outline and a seed is a drawn space: its outline counts.", "$ref": "common.json#/$defs/ring" },
+        "seed": { "description": "A bounded space's seed, mm. Beside an outline, a reader ignores it (the outline counts).", "$ref": "common.json#/$defs/point" },
         "clear": {
           "description": "A bounded space's clear outline as last derived: the outer ring counter-clockwise, then what stands free in it.",
           "$ref": "#/$defs/cache",
