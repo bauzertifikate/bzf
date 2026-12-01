@@ -161,7 +161,9 @@ So every program that works on a project can add to it, whatever it reads of it.
     stairs, ramps, railings, members, plates, coverings. Each has a `kind`, may belong to a wall, slab or roof plate
     (`of`), has a `material` or a `construction`, and its shape as an extrusion (`body`: a profile, with holes for a
     hollow section, swept along a direction, [SOLIDS.md](SOLIDS.md)) or as the solid its import kept (`solid`), or
-    only the quantities its source states (`quantities`). A component is never an envelope surface.
+    only the quantities its source states (`quantities`). A component read from a source model holds the type it is
+    an instance of there (a column family's type) in `sourceType`, apart from its own ids in `source`. A component is
+    never an envelope surface.
   - **A curtain wall** is a wall with `facade: "curtainWall"`: its glazed fields, each to the axes of the members
     around it with the field's U-value, are its openings, its spandrels its construction, its mullions and transoms
     components of kind `member` of the wall. A reader that does not know `facade` reads a wall with windows, which is
@@ -295,14 +297,15 @@ So every program that works on a project can add to it, whatever it reads of it.
   names the model and the plan state whose keys it carries, and has rows of three kinds: per element (our item, the
   element's ids in the model, and, where one of our items holds several of them, `share`: how the row got its
   amounts, the item's `whole` on one row, the source element's `own`, or split `byVolume`), per type (our construction,
-  the type's ids or name) and per material (its name in the model, the elements using it). A value goes to the most
-  general row where it is the same for every instance; a value is `{value, unit, kind}`, its kind `fact`, `choice`
+  or the components sharing a type, which each hold the type's ids and name in `sourceType`; the type's ids or name)
+  and per material (its name in the model, the elements using it). A value goes to the most general row where it is
+  the same for every instance; a value is `{value, unit, kind}`, its kind `fact`, `choice`
   or `result`; a `mapping` names, per value, the parameter or property it goes to in a target. An item of ours that
   the model never had is listed and not written. The values are what a method worked out or took (its results,
   the choices it was made with and the facts it rests on), as the record's figures are: never part of the model,
   never inputs to another calculation. While its result is current, a reader checks each key against the `source.ids`
-  of the item or construction it is written for. A writer into the model checks that the model is
-  still the plan state's version.
+  of the item or construction it is written for, or the `sourceType.ids` of the components a type row names. A
+  writer into the model checks that the model is still the plan state's version.
 - **Other major versions.** Each schema describes major version 1 of its document (`"schema": "1.x"`, store format
   `bzf/1.x`). A document or revision of another major version is only required to say which, and a reader opens the
   project read-only.

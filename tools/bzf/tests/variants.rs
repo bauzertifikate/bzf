@@ -304,7 +304,8 @@ fn the_way_back_is_the_table_its_result_names() {
     let rows = json_of(&office(), TABLE)["rows"].as_array().unwrap().clone();
     let wall_type = rows.iter().position(|r| r["construction"] == "019a5e03-0000-7000-8000-000000000005").unwrap();
     let material = rows.iter().position(|r| r["row"] == "material").unwrap();
-    let cases: [(&dyn Fn(&mut Value), &str); 12] = [
+    let column_type = rows.iter().position(|r| r["components"].is_array()).unwrap();
+    let cases: [(&dyn Fn(&mut Value), &str); 15] = [
         (&|t| t["stage"] = json!("bid"), "its stage is \"bid\", its result's \"design\""),
         (&|t| t["model"]["project"] = json!("0aaaaaaaaaaaaaaaaaaaaa"), "its model is not the model of its plan state"),
         (&|t| t["planState"] = json!(OTHER), &format!("its plan state {OTHER} is not here")),
@@ -327,6 +328,20 @@ fn the_way_back_is_the_table_its_result_names() {
         (
             &|t| t["rows"][wall_type]["keys"] = json!(["0aaaaaaaaaaaaaaaaaaaab"]),
             "a row (type) of 019a5e03-0000-7000-8000-000000000005 has the key 0aaaaaaaaaaaaaaaaaaaab",
+        ),
+        // The columns' type: its keys are those of the components' source type, never their own.
+        (
+            &|t| t["rows"][column_type]["keys"] = json!(["1Sa1Bb2Cc3Dd4Ee5Ff6Gg7"]),
+            "a row (type) of 019a5e03-0000-7000-8000-000000000070 has the key 1Sa1Bb2Cc3Dd4Ee5Ff6Gg7, which is none of \
+             its source type's ids",
+        ),
+        (
+            &|t| t["rows"][column_type]["components"][1] = json!("019a5e03-0000-7000-8000-000000000072"),
+            "a row (type) of 019a5e03-0000-7000-8000-000000000072 has the key 1Tp0StStb30x30Aa0Bb1Cc",
+        ),
+        (
+            &|t| t["rows"][column_type]["components"][0] = json!(OTHER),
+            &format!("a row (type) names {OTHER}, which is not in the project"),
         ),
         (
             &|t| {

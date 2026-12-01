@@ -323,6 +323,17 @@
                 "ids": [
                   "1Sa1Bb2Cc3Dd4Ee5Ff6Gg7"
                 ]
+              },
+              "sourceType": {
+                "kind": "ifc",
+                "planState": "019a5e03-0000-7000-8000-000000000011",
+                "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+                "ids": [
+                  "1Tp0StStb30x30Aa0Bb1Cc"
+                ],
+                "texts": [
+                  "Stütze rechteckig:STB 30x30"
+                ]
               }
             },
             {
@@ -393,6 +404,17 @@
                 "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
                 "ids": [
                   "1Sa1Bb2Cc3Dd4Ee5Ff6Gg8"
+                ]
+              },
+              "sourceType": {
+                "kind": "ifc",
+                "planState": "019a5e03-0000-7000-8000-000000000011",
+                "file": "27d91978240ac5335563063413dc3c7abf8d5fcbdc8c1812f73b45ceb17e2697",
+                "ids": [
+                  "1Tp0StStb30x30Aa0Bb1Cc"
+                ],
+                "texts": [
+                  "Stütze rechteckig:STB 30x30"
                 ]
               }
             },

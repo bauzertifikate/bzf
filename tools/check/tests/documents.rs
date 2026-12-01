@@ -644,7 +644,8 @@ fn the_inventory_of_0_4_is_checked() {
             "quantities": [{"quantity": "netVolume", "value": 0.27, "unit": "m3"}, {"quantity": "weight", "value": 1, "unit": "lb"}],
             "classifications": [{"scheme": "de:din276:2018-12", "value": "343"}],
             "evidence": [{"fields": ["/quantities/0"], "kind": "document"}], "phase": "new", "year": 2027,
-            "product": {"name": "Fertigteilstütze"}, "source": {"kind": "ifc", "ids": ["2O2Fr$t4X7Zf8NOew3FLOH"]}})),
+            "product": {"name": "Fertigteilstütze"}, "source": {"kind": "ifc", "ids": ["2O2Fr$t4X7Zf8NOew3FLOH"]},
+            "sourceType": {"kind": "ifc", "ids": ["1Tp0StStb30x30Aa0Bb1Cc"], "texts": ["Stütze rechteckig:STB 30x30"]}})),
         // A body swept down, across or of a newer kind; a hollow section; a body as a string.
         component(json!({"body": {"kind": "extrusion", "profile": [[0, 0], [400, 0], [400, 400]], "at": [0, 0, -500],
             "direction": [0, 0, -1], "length": 6000}})),
@@ -737,6 +738,9 @@ fn the_inventory_of_0_4_is_checked() {
         component(json!({"body": {"profile": [[0, 0], [1, 0], [1, 1]], "at": [0, 0, 0], "length": 1}})),
         // A quantity has its kind, value and unit.
         component(json!({"quantities": [{"quantity": "netVolume", "value": 0.27}]})),
+        // A component's source type is a source, its ids a list.
+        component(json!({"sourceType": "Stütze rechteckig:STB 30x30"})),
+        component(json!({"sourceType": {"ids": "1Tp0StStb30x30Aa0Bb1Cc"}})),
         component(json!({"quantities": [{"quantity": "netVolume", "value": -1, "unit": "m3"}]})),
         component(json!({"quantities": [{"value": 1, "unit": "m3"}]})),
         // A constituent is exactly one of a mass per volume and a fraction, and has its material.
@@ -827,6 +831,7 @@ fn stages_variants_and_the_way_back_are_checked() {
                     {"row": "element", "item": ID},
                     {"row": "type", "name": "Basiswand:AW", "values": {"bzf:uValue": {"value": 0.21, "unit": "W/(m2K)", "kind": "result"}}},
                     {"row": "type", "construction": ID, "keys": ["0w9Kz"]},
+                    {"row": "type", "components": [ID, ID], "keys": ["1Tp0St"], "name": "Stütze rechteckig:STB 30x30"},
                     {"row": "material", "name": "EPS", "values": {"bzf:dataset": {"value": "de:qng-rechenwerte 9.9.01 (2023 v1.3)", "kind": "choice",
                         "dataset": {"database": "de:qng-rechenwerte", "code": "9.9.01", "release": "2023 v1.3", "note": "Beispiel, erfunden"}}}},
                     {"row": "material", "name": "Beton", "values": {"bzf:dataset": {"varies": true, "kind": "choice"},
@@ -878,6 +883,10 @@ fn stages_variants_and_the_way_back_are_checked() {
             ),
         ),
         ("item-values", table(json!([{"row": "type", "construction": ID}]))),
+        ("item-values", table(json!([{"row": "type", "components": [ID]}]))),
+        ("item-values", table(json!([{"row": "type", "components": [], "keys": ["1Tp0St"]}]))),
+        ("item-values", table(json!([{"row": "type", "components": ["Stütze S1"], "keys": ["1Tp0St"]}]))),
+        ("item-values", table(json!([{"row": "type", "construction": ID, "components": [ID], "keys": ["1Tp0St"]}]))),
         ("item-values", table(json!([{"row": "material", "keys": ["a"]}]))),
         ("item-values", table(json!([{"row": "element", "item": ID, "values": {"gwp": value}}]))),
         ("item-values", table(json!([{"row": "element", "item": ID, "values": {"bzf:gwpA1A3": {"value": 1}}}]))),

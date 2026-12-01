@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bauzertifikate.de/schema/bzf/1/item-values.json",
   "title": "bzf values per item for the source model",
-  "description": "The way back into a source model: a table of values per item, written by a program beside its result record, `Ergebnisse/<app>/<title>/bauteilwerte.json` (or `bauteilwerte.<name>.json` where one result has several, one per source model or per state), and named by that record in its `files` by hash, so that the record's staleness and its signatures cover the table (result.json `files`). Its rows are keyed by the ids and names the items have in the source model, so that a person or a program can write the values into that model's own elements, types and materials, by the element's id there (in an IFC export from an authoring application, the GlobalId the application keeps in a parameter of the element). A row is of one of three kinds: an `element` (one instance in the model), a `type` (a build-up shared by every instance of it, our construction) or a `material` (by its name in the model). A value goes to the most general row where it is the same for every instance: a material's, then a type's, then an element's. The values are what a method worked out or took: its results, the choices it was made with and the facts it rests on, each marked by its `kind`. Like the record's figures, they are never part of the model and never inputs to another calculation. The table is current while its result is, and holds for the plan state it names: once a newer plan state of the same model arrives, it is still current for its own, and a writer into the model compares the model's version with the plan state's files and warns where they differ. Since 0.4. This schema describes documents of schema version 1.x; a document of another major version is only required to say which.",
+  "description": "The way back into a source model: a table of values per item, written by a program beside its result record, `Ergebnisse/<app>/<title>/bauteilwerte.json` (or `bauteilwerte.<name>.json` where one result has several, one per source model or per state), and named by that record in its `files` by hash, so that the record's staleness and its signatures cover the table (result.json `files`). Its rows are keyed by the ids and names the items have in the source model, so that a person or a program can write the values into that model's own elements, types and materials, by the element's id there (in an IFC export from an authoring application, the GlobalId the application keeps in a parameter of the element). A row is of one of three kinds: an `element` (one instance in the model), a `type` (a build-up shared by every instance of it, our construction, or the type that components share, building.json `component.sourceType`) or a `material` (by its name in the model). A value goes to the most general row where it is the same for every instance: a material's, then a type's, then an element's. The values are what a method worked out or took: its results, the choices it was made with and the facts it rests on, each marked by its `kind`. Like the record's figures, they are never part of the model and never inputs to another calculation. The table is current while its result is, and holds for the plan state it names: once a newer plan state of the same model arrives, it is still current for its own, and a writer into the model compares the model's version with the plan state's files and warns where they differ. Since 0.4. This schema describes documents of schema version 1.x; a document of another major version is only required to say which.",
   "x-bzf-status": "draft",
   "x-bzf-class": "building",
   "type": "object",
@@ -52,7 +52,7 @@
       "type": "object",
       "properties": {
         "row": {
-          "description": "Its kind: `element` (one instance in the model, keyed by its ids there), `type` (a build-up or a component's type, keyed by its ids or its name there), `material` (keyed by its name there; a material in an IFC model has no GlobalId).",
+          "description": "Its kind: `element` (one instance in the model, keyed by its ids there), `type` (a build-up or the type components share, keyed by its ids or its name there), `material` (keyed by its name there; a material in an IFC model has no GlobalId).",
           "anyOf": [{ "enum": ["element", "type", "material"] }, { "$ref": "common.json#/$defs/newerValue" }]
         },
         "keys": {
@@ -88,9 +88,16 @@
           "then": {
             "properties": {
               "construction": { "description": "Our construction the row is for, by its id in the building.", "$ref": "common.json#/$defs/id" },
+              "components": {
+                "description": "Instead of `construction`, for the type that components share (a column family's type): our components of that type, by their ids in the building (or the variant, for a variant's state), each holding the type's ids in its `sourceType.ids` (building.json `component`). Since 0.4.",
+                "type": "array",
+                "items": { "$ref": "common.json#/$defs/id" },
+                "minItems": 1
+              },
               "name": { "description": "The type's name in the source model: \"Basiswand:AW STB 25 + WDVS 16\".", "type": "string", "minLength": 1 }
             },
-            "anyOf": [{ "required": ["keys"] }, { "required": ["name"] }]
+            "anyOf": [{ "required": ["keys"] }, { "required": ["name"] }],
+            "not": { "required": ["construction", "components"] }
           }
         },
         {

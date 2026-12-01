@@ -279,10 +279,6 @@
         "bzf:costGroup": {
           "value": "de:din276:2018-12 343",
           "kind": "result"
-        },
-        "bzf:dataset": {
-          "value": "Stahlbeton C30/37: de:qng-rechenwerte 9.9.15 (2023 v1.3); Betonstahl B500B: de:qng-rechenwerte 9.9.03 (2023 v1.3)",
-          "kind": "choice"
         }
       }
     },
@@ -310,10 +306,6 @@
         "bzf:costGroup": {
           "value": "de:din276:2018-12 343",
           "kind": "result"
-        },
-        "bzf:dataset": {
-          "value": "Stahlbeton C30/37: de:qng-rechenwerte 9.9.15 (2023 v1.3); Betonstahl B500B: de:qng-rechenwerte 9.9.03 (2023 v1.3)",
-          "kind": "choice"
         }
       }
     },
@@ -926,6 +918,23 @@
         },
         "bzf:dataset": {
           "value": "MF-Akustik 15 mm → de:qng-rechenwerte 9.9.13 (2023 v1.3)",
+          "kind": "choice"
+        }
+      }
+    },
+    {
+      "row": "type",
+      "components": [
+        "019a5e03-0000-7000-8000-000000000070",
+        "019a5e03-0000-7000-8000-000000000071"
+      ],
+      "keys": [
+        "1Tp0StStb30x30Aa0Bb1Cc"
+      ],
+      "name": "Stütze rechteckig:STB 30x30",
+      "values": {
+        "bzf:dataset": {
+          "value": "Stahlbeton C30/37: de:qng-rechenwerte 9.9.15 (2023 v1.3); Betonstahl B500B: de:qng-rechenwerte 9.9.03 (2023 v1.3)",
           "kind": "choice"
         }
       }

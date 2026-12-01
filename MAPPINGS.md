@@ -137,6 +137,7 @@ Both calculations read the same building document; each keeps its own choices in
 | F-gases: substance and charge per plant (B1) | `refrigerant` on any system | stored |
 | PV outside the plot: ownership and a direct connection (DIN SPEC 91606 Annex A) | `offSiteGeneration` on the building, with `ownership` and `connection`; never a system, so no energy balance credits it | stored |
 | A material's name in the source model, for the way back | `material.source.texts`, kept when the material is renamed | stored |
+| A component's type in the source model (a column family's type), for the way back | `components[].sourceType`: the type's ids and name; a construction holds its type's in its own `source` | stored |
 
 From an IFC model, a reader takes `IfcColumn`, `IfcBeam`, `IfcFooting`, `IfcPile`, `IfcStair` (or its flights),
 `IfcRamp`, `IfcRailing`, `IfcMember`, `IfcPlate` and `IfcCovering` as components of those kinds (a covering of type
@@ -146,7 +147,8 @@ From an IFC model, a reader takes `IfcColumn`, `IfcBeam`, `IfcFooting`, `IfcPile
 `body` (an `IfcArbitraryProfileDefWithVoids` with its holes) where its section can be given in whole millimetres within
 1 % of its area and its `ExtrudedDirection` is at right angles to the profile, and otherwise (a thin section, a curved
 profile such as `IfcCircleProfileDef`, an oblique extrusion), like any other representation, as a kept solid; an
-`IfcMaterialConstituentSet` as a material with its constituents; the `Qto_…BaseQuantities` as `quantities`; an
+`IfcMaterialConstituentSet` as a material with its constituents; the `Qto_…BaseQuantities` as `quantities`; the type an element is typed by (`IfcRelDefinesByType`, an
+`IfcColumnType`) as its `sourceType`, with the type's GlobalId and name; an
 `IfcTransportElement` of type `ELEVATOR` or `ESCALATOR` as a lift or an escalator, and an `IfcTank` as a tank.
 
 ## The way back into a source model and IFC

@@ -87,8 +87,9 @@ What `bzf check` reports:
   - a table whose model, stage, revision or state is not its record's or its plan state's, whose plan state is not
     here or names no model; a key on two element rows; an item with several element rows that do not each say how
     they got their amounts; a `varies` on a row that is no material's, or one no type or element row carries; while
-    its result is current, a row naming an item or construction that is not in the project, and for the state
-    `current` a key that is none of its item's or construction's `source.ids`, or a key of an item on none of its rows.
+    its result is current, a row naming an item, construction or component that is not in the project, and for the
+    state `current` a key that is none of its item's or construction's `source.ids` or of the `sourceType.ids` of each
+    component a type row names, or a key of an item on none of its rows.
 - Notes:
   - a space with neither outline, seed nor area, which no reader can place;
   - a received file that evidence or a declaration names and `received.json` does not list;
@@ -190,12 +191,27 @@ validates and keeps documents that use them. All are drafts until specification 
 - `SOLIDS.md` "Components" and "Solids kept from an import", and `bzf-solids`: an extrusion's solid (its frame, its
   holes, a slice per layer), components in the expected-solids format (`kind` `component`, the rule `imported` for a
   component whose solid lies in its import), and `bzf_solids::section`, the rule for a profile with holes.
+- `examples/solids/buero-am-kanal.json`, the office's expected solids as `bzf solids` writes them: its columns,
+  footings, suspended ceiling (whole and its layer) and the curtain wall's hollow members, with its walls, slabs and
+  openings; the stair under the rule `imported`. The check without an implementation (`tools/check/tests/solids.rs`)
+  now knows components: each component's solid and each of its layers' is closed, its faces look outwards, it holds
+  its profile less its holes times its length (or its layer's thickness), and its corners lie within the profile
+  swept from `at` along the direction, in the frame SOLIDS.md gives; a component's material is its own or its
+  layer's; `imported` fits only a component that names its import's solid. Its volumes are checked against figures
+  worked out by hand, and the check finds a column moved, a hollow member's face missing, a wrong material or layer,
+  and a stair left out or under another rule. SOLIDS.md lists what the example covers.
 - Variants (README, "Variants"): a variant whose state leaves an item naming, by `of` or `host`, an item the variant
   removed (a ceiling of a removed slab, a window of a removed wall) is broken, a note; nothing is removed along with
   it.
-- Deferred: a component's type id (design Q3, a column family's type key) is not placed yet. Put into the component's
-  `source.ids`, it would collide with the way back's rule that every key of an item is on its element rows; it comes
-  with a field of its own, with the type rows of `item-values.json` checked against it.
+- `building.json` `component.sourceType`: the type a component is an instance of in its source model (a column
+  family's type, an `IfcColumnType`), in the shape of a `source`, its ids in `ids` and its name as the first of
+  `texts`, as a construction holds its type's in its own `source`. It is a field of its own because a component's
+  `source.ids` are the component's keys in a table of values per item, whose element rows carry every key of their
+  item; it sits on the component, not in the shared `source` of the stable `common.json`, because only a component
+  has a type besides itself (a wall's type is its construction). `item-values.json` `type` rows take `components`
+  (our components of that type, instead of `construction`), and their keys are checked against those components'
+  `sourceType.ids` as a construction's against its `source.ids`. A reader that does not know `sourceType` reads the
+  component as before; its values then go to its element rows.
 
 What `bzf check` reports:
 
@@ -235,7 +251,9 @@ Examples:
   building as it stands from 373.2 to 396.3 kg CO₂-eq/m² over a larger area), and they follow from it with made-up
   factors (`9.9.xx`): delivered steel replaces the assumed ratio of the ground slab, the stated ratio that of the
   columns, and the assumed ratios of the walls, decks and stair are listed. Its building is now validated against the
-  unchanged 0.3.0 schemas too.
+  unchanged 0.3.0 schemas too. Its two columns hold their type (`sourceType`), and its table has a type row for
+  them, which carries the dataset the two element rows carried before (the same for both); the record names the
+  building and the table by their new hashes, and its figures are unchanged.
 
 Migration:
 
@@ -251,13 +269,15 @@ Migration:
   under its name in the model.
 - Newly typed names. A 0.3 document whose writer kept an unknown field of one of these names, of another shape than
   0.4 gives it, is not valid from 0.4; no writer is known to have written one:
-  - in `building.json`: `components` (storey and part), `installed`, `offSiteGeneration`, `facade`, `solid` (wall,
-    slab, roof plate, opening), and on systems `refrigerant`, `usageCategory`, `efficiencyClass`, `ratedLoad`,
-    `speed`, `stops`, `travel`;
+  - in `building.json`: `components` (storey and part) and a component's `sourceType`, `installed`,
+    `offSiteGeneration`, `facade`, `solid` (wall, slab, roof plate, opening), and on systems `refrigerant`,
+    `usageCategory`, `efficiencyClass`, `ratedLoad`, `speed`, `stops`, `travel`;
   - in `common.json`, a stable schema, on every material: `constituents` and `source`. This narrowing of a stable
     schema is made under the "Draft until spec 1.0." marking ruled for 0.4; `material.source` is the likeliest to
     have been kept as a plain text ("Herstellerangabe") by a 0.3 writer.
 - A reader that does not know `offSiteGeneration` reads nothing of it, which is right for an energy balance.
+- A table of values per item has no 0.3 edition; one written to the earlier drafts of this release that kept a
+  `components` field of another shape on a `type` row is not valid now (newly typed name); none is known.
 - A variant that a reader of cc24569 took for open may now be broken, where its state leaves a reference by `of` or
   `host` without its item.
 

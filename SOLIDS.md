@@ -325,16 +325,17 @@ millimetre, which is well inside the tolerance.
 |---|---|
 | [Haus am Hang](examples/haus-am-hang/) | Exterior walls mitred at four corners, on two storeys; layers; windows and a door; a slab; two roof plates and a drawn gable roof cutting the upper storey's walls across their thickness |
 | [Werkstatt am Bach](examples/werkstatt-am-bach/) | A wall placed with `sense` `right`; an inner wall centred on its line and cut back at two exterior walls; an inner wall with a top of its own, cut back at an inner wall running past and at an exterior wall; a separation line; a door in an inner wall; a slab with a hole; a slab without a construction; a monopitch roof plate with an overhang and a hole, cutting every wall it covers |
+| [Büro am Kanal](examples/buero-am-kanal/) | Components (since 0.4): two columns and two footings of one material, extruded straight up; a suspended ceiling with its build-up, whole and as its one layer; the hollow mullions (straight up) and transoms (swept along x, in the frame of a horizontal direction) of a curtain wall, with holes; a stair kept as its import's solid (rule `imported`). Besides them: a curtain wall of 154 mm mitred with walls of 410 mm, its glazed fields reaching into the mitres; an inner wall cut back at two exterior walls; a slab with a hole |
 | [Anbau mit Gaube](examples/anbau-mit-gaube/) | Two abutting parts joined on the ground floor by a wall between them of two unlike halves, the house's 1975 exterior wall and the Anbau's own 1998 wall against it, both `exterior: false`, while the upper floor above stays an exterior wall; a door between the two parts cutting both halves; a sloping roof window (DFF) and a flat-roof light dome cutting their host roof plates; a shed dormer (Schleppgaube) with its walls on the sloping roof, its shed roof, its front window and its cutout in the host roof plate |
 
 Not covered by an example yet: an exterior wall running into an exterior wall that passes, a wall standing on a
 plate or rising through one, a square end at a very sharp corner, a window cut by the roof, items made of elements,
-surfaces, the rules `noBody`, `host` and `imported`, a roof opening without a host (a surface on the roof as drawn),
-`gable`, `hip` and `flat` dormers, and components. The rules above are the specification for them; expected solids will follow with examples
-that hold such items. The reference implementation's own tests (`tools/solids/tests/rules.rs`) cover some of them: a
-roof opening without a host, dormers of all four kinds, an opening in a wall between parts whose storeys stand at
-different levels, and components: extrusions up, down, across and sloping, a build-up sliced along one, and the
-components without a solid.
+surfaces, the rules `noBody` and `host`, a roof opening without a host (a surface on the roof as drawn), `gable`,
+`hip` and `flat` dormers, and components swept down or sloping, or of more than one layer. The rules above are the
+specification for them; expected solids will follow with examples that hold such items. The reference
+implementation's own tests (`tools/solids/tests/rules.rs`) cover some of them: a roof opening without a host, dormers
+of all four kinds, an opening in a wall between parts whose storeys stand at different levels, and components:
+extrusions up, down, across and sloping, a build-up sliced along one, and the components without a solid.
 
 ## A reference implementation
 
@@ -354,12 +355,14 @@ the expected solids.
 ([`tools/check/tests/solids.rs`](tools/check/tests/solids.rs)):
 
 - each file is well-formed and names items of its building, with their kind, part and storey;
-- every wall, slab, roof plate and opening of the building has a solid or is listed without one under a rule that
-  fits it, and never both;
+- every wall, slab, roof plate, opening and component of the building has a solid or is listed without one under a
+  rule that fits it, and never both;
 - every solid is closed, its faces are plane and look outwards, and it holds the volume it states;
 - every solid lies where the document puts its item: a wall and its layers between their faces, the bottom and the
-  top; an opening within its box; a slab under its top within its outline; a roof plate under its plane;
-- a wall's layers together hold what the wall holds;
+  top; an opening within its box; a slab under its top within its outline; a roof plate under its plane; a component
+  and each of its layers within its profile, less its holes, swept from `at` along its direction by its length or by
+  the layer's slice of it, with the material of the component or of its layer;
+- a wall's or a component's layers together hold what the whole holds;
 - each whole solid holds the volume worked out by hand from the document's figures, within the tolerance.
 
 The check also shows that it finds a faulty file: a face missing or turned, another volume, an item left out, a rule

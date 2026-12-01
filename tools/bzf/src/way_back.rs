@@ -80,10 +80,10 @@ fn item<'a>(documents: &'a BTreeMap<String, Value>, id: &str) -> Option<&'a Valu
 /// What a table of values per item says against its result record and the project: errors (a plan state that is not
 /// here or names no model, a model, stage, revision or state that is not its record's or its plan state's, a key on
 /// two element rows, the rows of an item that holds several keys without saying how each got its amounts, a `varies`
-/// that is not on a material row or that no other row carries; while the result is current, an item or construction
-/// that is not in the project, and for the state `current` a key that is not its item's or construction's, or an
-/// item's key on none of its rows) and notes (rows of items the model never had, a newer plan state of the same
-/// model). `current` is whether its result is current.
+/// that is not on a material row or that no other row carries; while the result is current, an item, construction or
+/// component that is not in the project, and for the state `current` a key that is not its item's or construction's,
+/// or not the source type's of a component a type row names, or an item's key on none of its rows) and notes (rows of
+/// items the model never had, a newer plan state of the same model). `current` is whether its result is current.
 pub fn check_table(
     table: &Value,
     record: &Value,
@@ -128,8 +128,9 @@ pub fn check_table(
     let keys_of = |row: &Value| -> Vec<String> {
         row["keys"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect()
     };
-    let source_ids = |id: &str| -> Vec<String> {
-        let ids = item(documents, id).and_then(|item| item["source"]["ids"].as_array());
+    // The ids of an item, a construction or a component in `source` (its own) or `sourceType` (its type's).
+    let source_ids = |id: &str, field: &str| -> Vec<String> {
+        let ids = item(documents, id).and_then(|item| item[field]["ids"].as_array());
         ids.into_iter().flatten().filter_map(Value::as_str).map(String::from).collect()
     };
     let mut keyed: BTreeMap<String, usize> = BTreeMap::new();
@@ -138,18 +139,24 @@ pub fn check_table(
     for row in &rows {
         let kind = row["row"].as_str().unwrap_or_default();
         let keys = keys_of(row);
-        let ours = match kind {
-            "element" => row["item"].as_str(),
-            "type" => row["construction"].as_str(),
-            _ => None,
+        // Ours that the row is for, each with where it holds the row's keys: an item's or a construction's own
+        // source, or the source type of the components a type row names.
+        let components = row["components"].as_array().into_iter().flatten().filter_map(Value::as_str);
+        let ours: Vec<(&str, &str)> = match kind {
+            "element" => row["item"].as_str().map(|id| (id, "source")).into_iter().collect(),
+            "type" => (row["construction"].as_str().map(|id| (id, "source")).into_iter())
+                .chain(components.map(|id| (id, "sourceType")))
+                .collect(),
+            _ => Vec::new(),
         };
-        if let Some(id) = ours.filter(|id| current && !held.contains(*id)) {
+        for (id, _) in ours.iter().filter(|(id, _)| current && !held.contains(*id)) {
             errors.push(format!("a row ({kind}) names {id}, which is not in the project"));
         }
-        if let Some(id) = ours.filter(|_| as_built) {
-            let own = source_ids(id);
+        for (id, field) in ours.iter().filter(|_| as_built) {
+            let own = source_ids(id, field);
+            let what = if *field == "source" { "its source ids" } else { "its source type's ids" };
             for key in keys.iter().filter(|key| !own.contains(key)) {
-                errors.push(format!("a row ({kind}) of {id} has the key {key}, which is none of its source ids"));
+                errors.push(format!("a row ({kind}) of {id} has the key {key}, which is none of {what}"));
             }
         }
         if kind != "material" {
@@ -188,7 +195,7 @@ pub fn check_table(
         }
         if as_built && !shares.contains(&&Value::from("whole")) {
             let on_rows: Vec<String> = rows.iter().flat_map(|row| keys_of(row)).collect();
-            for key in source_ids(item).iter().filter(|key| !on_rows.contains(key)) {
+            for key in source_ids(item, "source").iter().filter(|key| !on_rows.contains(key)) {
                 errors.push(format!("{item} has the key {key}, which none of its rows carries"));
             }
         }

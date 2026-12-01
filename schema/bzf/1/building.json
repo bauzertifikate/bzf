@@ -1092,7 +1092,11 @@
           "type": "array",
           "items": { "$ref": "common.json#/$defs/evidence" }
         },
-        "source": { "$ref": "common.json#/$defs/source" }
+        "source": { "$ref": "common.json#/$defs/source" },
+        "sourceType": {
+          "description": "The type it is an instance of in its source model, where it has one (an IFC `IfcColumnType`, an authoring application's family type): the type's ids there in `ids` and its name there as the first of `texts`, as a construction read from a type holds them in its own `source`. Components of one type each hold it. Its ids are the type's, never the component's own: those stay in `source.ids`, and a type's ids there would be keys of the component in a table of values per item (item-values.json, whose element rows carry every key of their item). What is kept about the type is written back to it by a `type` row naming the components (item-values.json). A reader that does not know it reads the component as before; a table then has no type row for it, and its values go to its element rows. Since 0.4.",
+          "$ref": "common.json#/$defs/source"
+        }
       },
       "required": ["id", "kind"],
       "not": { "required": ["material", "construction"] },

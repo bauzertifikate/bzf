@@ -1,9 +1,10 @@
 //! The expected solids of the example buildings (examples/solids/, the rules in SOLIDS.md), checked without the
-//! builder that made them. Each file is well-formed and refers to items of its building; every wall, slab, roof plate
-//! and opening of the building has a solid or is listed without one under a rule that fits it; every solid is closed,
-//! with plane faces whose normals point out of it, and holds the volume it states; every solid lies where the
-//! building's facts put it (a wall between its faces, its bottom and its top, a slab under its top, a roof plate under
-//! its plane); and each whole solid holds the volume worked out by hand from the building's figures.
+//! builder that made them. Each file is well-formed and refers to items of its building; every wall, slab, roof plate,
+//! opening and component of the building has a solid or is listed without one under a rule that fits it; every solid
+//! is closed, with plane faces whose normals point out of it, and holds the volume it states; every solid lies where
+//! the building's facts put it (a wall between its faces, its bottom and its top, a slab under its top, a roof plate
+//! under its plane, a component within its profile swept along its direction by its length); and each whole solid
+//! holds the volume worked out by hand from the building's figures.
 
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -189,9 +190,10 @@ enum Source<'a> {
     DormerWall,
     DormerRoof,
     DormerOpening(&'a Value),
+    Component,
 }
 
-/// A wall, slab, roof plate, opening, roof opening or dormer solid where it stands.
+/// A wall, slab, roof plate, opening, roof opening, dormer or component solid where it stands.
 #[derive(Clone, Copy)]
 struct Item<'a> {
     kind: &'static str,
@@ -215,8 +217,8 @@ fn point(v: &Value) -> P2 {
 }
 
 impl<'a> Building<'a> {
-    /// Every wall, slab, opening and roof plate, in the document's order; an opening in a wall between two parts once
-    /// more where it goes through its host's partner.
+    /// Every wall, slab, opening, roof plate and component, in the document's order; an opening in a wall between two
+    /// parts once more where it goes through its host's partner.
     fn items(&self) -> Vec<Item<'a>> {
         let mut out = Vec::new();
         for part in list(self.doc, "parts") {
@@ -227,6 +229,7 @@ impl<'a> Building<'a> {
                     ("wall", Source::Wall, "walls"),
                     ("slab", Source::Slab, "slabs"),
                     ("opening", Source::Opening, "openings"),
+                    ("component", Source::Component, "components"),
                 ] {
                     out.extend(list(st, key).map(|item| Item { kind, source, part, storey, item }));
                 }
@@ -270,6 +273,13 @@ impl<'a> Building<'a> {
                     item,
                 }));
             }
+            out.extend(list(part, "components").map(|item| Item {
+                kind: "component",
+                source: Source::Component,
+                part,
+                storey: None,
+                item,
+            }));
         }
         out
     }
@@ -328,6 +338,49 @@ fn placement(wall: &Value, thickness: f64) -> (f64, f64) {
 
 fn within(c: f64, lo: f64, hi: f64, tol: f64) -> bool {
     c >= lo.min(hi) - tol && c <= lo.max(hi) + tol
+}
+
+/// An extrusion's frame (SOLIDS.md, "Components"): u and v, the axes its profile is drawn in, and its direction, each
+/// of unit length. Where the direction is vertical, u and v are the project's x and y; otherwise u is horizontal and
+/// to the direction's left seen from above, and v is the direction × u. None for a direction of no length.
+fn frame(body: &Value) -> Option<(P3, P3, P3)> {
+    let d = match body.get("direction") {
+        Some(d) => [mm(&d[0]), mm(&d[1]), mm(&d[2])],
+        None => [0.0, 0.0, 1.0],
+    };
+    if dot(d, d) == 0.0 {
+        return None;
+    }
+    let n = unit(d);
+    if d[0] == 0.0 && d[1] == 0.0 {
+        return Some(([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], n));
+    }
+    let u = unit([-d[1], d[0], 0.0]);
+    Some((u, cross(n, u), n))
+}
+
+/// Whether `p` lies inside the ring (by the crossings of a ray from it).
+fn inside(ring: &[P2], p: P2) -> bool {
+    let mut odd = false;
+    for (i, a) in ring.iter().enumerate() {
+        let b = ring[(i + 1) % ring.len()];
+        if (a[1] > p[1]) != (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0]) {
+            odd = !odd;
+        }
+    }
+    odd
+}
+
+/// How far `p` lies from the ring's nearest edge.
+fn off_edge(ring: &[P2], p: P2) -> f64 {
+    let mut least = f64::MAX;
+    for (i, a) in ring.iter().enumerate() {
+        let b = ring[(i + 1) % ring.len()];
+        let (e, d) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
+        let t = ((d[0] * e[0] + d[1] * e[1]) / (e[0] * e[0] + e[1] * e[1])).clamp(0.0, 1.0);
+        least = least.min(((d[0] - t * e[0]).powi(2) + (d[1] - t * e[1]).powi(2)).sqrt());
+    }
+    least
 }
 
 /// A solid lies where the building's facts put its item.
@@ -497,6 +550,49 @@ fn placed(b: &Building, at: Item, solid: &Value, corners: &[P3], volume: Option<
                 return Err("a dormer opening corner lies outside its dormer or height span".into());
             }
         }
+        Source::Component => {
+            let body = &at.item["body"];
+            if body["kind"] != "extrusion" {
+                return Err("it has a solid, and no extrusion to make it from".into());
+            }
+            let (u, v, n) = frame(body).ok_or("its direction has no length")?;
+            let ring = |r: &Value| r.as_array().into_iter().flatten().map(point).collect::<Vec<_>>();
+            let profile = ring(&body["profile"]);
+            let holes: Vec<Vec<P2>> = list(body, "holes").map(ring).collect();
+            let origin = [0, 1, 2].map(|k| mm(&body["at"][k]));
+            // Along the direction: the whole length, or the one layer's slice of it, the first layer at the profile.
+            let (mut from, mut to) = (0.0, mm(&body["length"]));
+            let mut material = at.item["material"]["name"].as_str().map(str::to_string);
+            if let Some(k) = solid["layer"].as_u64() {
+                let (name, layers) = b.construction(&at.item["construction"]).ok_or("it has no build-up")?;
+                let (thick, of) = layers.get(k as usize).ok_or("its build-up has no such layer")?;
+                from = layers[..k as usize].iter().map(|l| l.0).sum();
+                to = from + thick;
+                material = Some(of.clone().unwrap_or(name));
+            }
+            if solid["material"].as_str() != material.as_deref() {
+                return Err("its material is not its component's, or not its layer's".into());
+            }
+            for p in corners {
+                let d = sub(*p, origin);
+                let (q, along) = ([dot(d, u), dot(d, v)], dot(d, n));
+                if !within(along, from, to, point_tol) {
+                    return Err(format!("a corner {along} mm along its direction, outside {from} to {to}"));
+                }
+                let in_profile = inside(&profile, q) || off_edge(&profile, q) <= point_tol;
+                if !in_profile || holes.iter().any(|h| inside(h, q) && off_edge(h, q) > point_tol) {
+                    return Err(format!(
+                        "a corner at {q:?} in its profile's frame, outside its profile less its holes"
+                    ));
+                }
+            }
+            let section = plan_area(&profile).abs() - holes.iter().map(|h| plan_area(h).abs()).sum::<f64>();
+            if !volume.is_some_and(|v| near(v, section * (to - from))) {
+                return Err(
+                    "it does not hold its profile less its holes times its length or its layer's thickness".into()
+                );
+            }
+        }
     }
     Ok(())
 }
@@ -559,8 +655,8 @@ fn faults(file: &Value) -> Vec<String> {
         if !element.is_null() && !list(at.item, "elements").any(|e| e == element) {
             fault("its element is none of the item's".into());
         }
-        if !(solid["layer"].is_null() || solid["layer"].is_u64() && at.kind == "wall") {
-            fault("`layer` is a wall's layer, counted from 0".into());
+        if !(solid["layer"].is_null() || solid["layer"].is_u64() && ["wall", "component"].contains(&at.kind)) {
+            fault("`layer` is a wall's or a component's layer, counted from 0".into());
         }
         let faces = match faces(solid) {
             Ok(faces) => faces,
@@ -604,17 +700,17 @@ fn faults(file: &Value) -> Vec<String> {
             }
         }
     }
-    // A wall's layers together are the wall.
+    // A wall's or a component's layers together are the item.
     for (id, parts) in &layers {
         let sum: f64 = parts.iter().map(|p| p.1).sum();
         match whole.get(id) {
             Some(v) if sum <= v * (1.0 + tol.1) => {}
-            _ => faults.push(format!("{id}: its layers hold more than the wall, or there is no whole wall")),
+            _ => faults.push(format!("{id}: its layers hold more than the whole item, or there is no whole solid")),
         }
-        let wall = items.iter().find(|i| i.item["id"] == **id).unwrap().item;
-        let all = b.construction(&wall["construction"]).is_some_and(|(_, l)| l.len() == parts.len());
+        let item = items.iter().find(|i| i.item["id"] == **id).unwrap().item;
+        let all = b.construction(&item["construction"]).is_some_and(|(_, l)| l.len() == parts.len());
         if all && (sum - whole.get(id).copied().unwrap_or(0.0)).abs() > tol.1 * sum {
-            faults.push(format!("{id}: all its layers together do not hold what the wall holds"));
+            faults.push(format!("{id}: all its layers together do not hold what the whole item holds"));
         }
     }
 
@@ -680,8 +776,10 @@ fn faults(file: &Value) -> Vec<String> {
                 Source::DormerOpening(dormer) => !whole.contains_key(dormer["id"].as_str().unwrap_or_default()),
                 _ => false,
             },
+            // A component whose solid lies in its import.
+            Some((_, "imported")) => at.source == Source::Component && at.item["solid"].is_string(),
             // A built item the rules leave nothing of.
-            Some((_, "noBody")) => !separation,
+            Some((_, "noBody")) => !separation && !(at.source == Source::Component && at.item["solid"].is_string()),
             Some(_) => false,
         };
         if !fits {
@@ -746,6 +844,43 @@ fn a_faulty_file_is_found() {
     let door = |s: &Value| s["kind"] == "opening" && s["item"].as_str().is_some_and(|i| i.ends_with("27"));
     solids.remove(solids.iter().rposition(door).unwrap());
     assert!(!faults(&file).is_empty(), "the door's solid in the Anbau's half left out");
+
+    // Components, in Büro am Kanal: a column, a hollow mullion, the suspended ceiling and its layer, the stair kept as
+    // its import's solid.
+    let (_, office) = files().into_iter().find(|(name, _)| name == "buero-am-kanal").unwrap();
+    assert!(faults(&office).is_empty());
+    let at = |f: &Value, id: &str, layer: bool| {
+        let solids = f["solids"].as_array().unwrap();
+        solids.iter().position(|s| s["item"].as_str().unwrap().ends_with(id) && s["layer"].is_null() != layer).unwrap()
+    };
+    let broken = |change: &dyn Fn(&mut Value)| {
+        let mut file = office.clone();
+        change(&mut file);
+        !faults(&file).is_empty()
+    };
+    let column = at(&office, "70", false);
+    let mullion = at(&office, "76", false);
+    let ceiling_layer = at(&office, "75", true);
+    assert!(broken(&|f| _ = f["solids"][mullion]["faces"].as_array_mut().unwrap().pop()), "a hole's face missing");
+    assert!(broken(&|f| f["solids"][column]["faces"][0][0].as_array_mut().unwrap().reverse()), "a column's top turned");
+    assert!(broken(&|f| f["solids"][column]["volume"] = 270_100_000_u64.into()), "another volume");
+    // The column's every corner moved 400 mm east: still closed and as large, and outside its profile.
+    assert!(
+        broken(&|f| {
+            let faces = f["solids"][column]["faces"].as_array_mut().unwrap();
+            let rings = faces.iter_mut().flat_map(|face| face.as_array_mut().unwrap());
+            for p in rings.flat_map(|ring| ring.as_array_mut().unwrap()) {
+                p[0] = (p[0].as_f64().unwrap() + 400.0).into();
+            }
+        }),
+        "a column moved"
+    );
+    assert!(broken(&|f| f["solids"][column]["material"] = "Stahlbeton C25/30".into()), "another material");
+    assert!(broken(&|f| f["solids"][ceiling_layer]["material"] = "Akustikdecke 15".into()), "a layer's material");
+    assert!(broken(&|f| f["solids"][ceiling_layer]["layer"] = 1.into()), "a layer its build-up does not have");
+    assert!(broken(&|f| _ = f["solids"].as_array_mut().unwrap().remove(column)), "a column left out");
+    assert!(broken(&|f| f["without"][0]["rule"] = "noBody".into()), "a kept solid's component under noBody");
+    assert!(broken(&|f| _ = f["without"].as_array_mut().unwrap().pop()), "the stair left out");
 }
 
 /// The integral of a width times a height along a stretch, both linear on it: (from, to, width at each, height at
@@ -881,6 +1016,54 @@ fn by_hand() -> Vec<(&'static str, &'static str, &'static str, f64)> {
     put("anbau-mit-gaube", "wall", "1b", (8000.0 - aw) * bw * 2600.0 - door(bw));
     put("anbau-mit-gaube", "roof", "25", (4000.0 * 8000.0 - 1000.0 * 1000.0) * 200.0);
     put("anbau-mit-gaube", "opening", "26", 1000.0 * 1000.0 * 200.0);
+
+    // Büro am Kanal: 20 × 12 m, outer walls of 410 mm inside their lines and mitred, 3500 high, a south window of
+    // 2400 × 1500; the corridor wall, 125 mm on its line, between the outer walls' inner faces.
+    let (t, h) = (410.0, 3500.0);
+    put("buero-am-kanal", "wall", "0a", (20000.0 - t) * t * h - 2400.0 * 1500.0 * t);
+    put("buero-am-kanal", "opening", "16", 2400.0 * 1500.0 * t);
+    put("buero-am-kanal", "wall", "0b", (12000.0 - t) * t * h);
+    put("buero-am-kanal", "wall", "0c", (20000.0 - t) * t * h);
+    put("buero-am-kanal", "wall", "0d", (12000.0 - t) * t * h);
+    put("buero-am-kanal", "wall", "0e", (20000.0 - 2.0 * t) * 125.0 * h);
+    // The ground slab, 440 mm; the roof deck, 500 mm, less its 5000 × 2400 opening.
+    put("buero-am-kanal", "slab", "14", 20000.0 * 12000.0 * 440.0);
+    put("buero-am-kanal", "slab", "15", (20000.0 * 12000.0 - 5000.0 * 2400.0) * 500.0);
+    // Components: columns 300 × 300 × 3000, footings 1200 × 1200 × 500, the suspended ceiling 15 mm under the north
+    // offices between the walls' inner faces (its one layer as thick as it), and the curtain wall's hollow members, a
+    // 50 × 150 section less 44 × 144, mullions 3000 and transoms 7900 long.
+    for id in ["70", "71"] {
+        put("buero-am-kanal", "component", id, 300.0 * 300.0 * 3000.0);
+    }
+    for id in ["72", "73"] {
+        put("buero-am-kanal", "component", id, 1200.0 * 1200.0 * 500.0);
+    }
+    put("buero-am-kanal", "component", "75", (19590.0 - 410.0) * (11590.0 - 6125.0) * 15.0);
+    let member = 50.0 * 150.0 - 44.0 * 144.0;
+    for id in ["76", "77", "78", "79"] {
+        put("buero-am-kanal", "component", id, member * 3000.0);
+    }
+    for id in ["7a", "7b"] {
+        put("buero-am-kanal", "component", id, member * 7900.0);
+    }
+    // The roof pavilion, 3500 to 6500, 8 × 5 m: walls of 410 mm on three sides, and the curtain wall of 154 mm in the
+    // south, each mitred where it meets another. A mitre between walls of 410 and 154 runs from the corner of the
+    // lines to the crossing of the inner faces, so each wall loses a triangle of 410 × 154 / 2 there.
+    let (cw, h) = (154.0, 3000.0);
+    let mixed = t * cw / 2.0;
+    put("buero-am-kanal", "wall", "1a", (5000.0 * t - mixed - t * t / 2.0) * h);
+    put("buero-am-kanal", "wall", "1b", (8000.0 - t) * t * h);
+    put("buero-am-kanal", "wall", "1c", (5000.0 * t - mixed - t * t / 2.0) * h);
+    // The three glazed fields, 2390 high, through the curtain wall: the middle one whole, the outer ones reaching
+    // 385 mm into the mitre at their wall's end, where the wall is only (x − 12000) · 154 / 410 deep.
+    let (fw, fh) = (2650.0, 2390.0);
+    let wedge = cw / t * (t * t - 25.0 * 25.0) / 2.0;
+    let outer = (wedge + (fw - (t - 25.0)) * cw) * fh;
+    put("buero-am-kanal", "opening", "1d", outer);
+    put("buero-am-kanal", "opening", "1e", fw * fh * cw);
+    put("buero-am-kanal", "opening", "1f", outer);
+    put("buero-am-kanal", "wall", "19", (8000.0 * cw - 2.0 * mixed) * h - 2.0 * outer - fw * fh * cw);
+    put("buero-am-kanal", "slab", "20", 8000.0 * 5000.0 * 500.0);
     out
 }
 
