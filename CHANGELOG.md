@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### The two offices' levels as the format defines them
+
+- `examples/buero-am-markt` and `examples/buero-im-angebot` took a storey's `level` for its finished floor and put
+  each storey's screed and insulation into the slab under it. The format says a level is the top of the structural
+  slab and the floor build-up is the storey's `floor`. Both now say so: each storey's level is the top of its
+  structural slab (the office −0.18 m and 3.21 m, the bid −0.20 m and 3.44 m), its `floor` names a new construction
+  with the layers taken out of the slab below (the office 0.18 m and 0.09 m, the bid 0.20 m and 0.06 m), the slabs'
+  tops and the part's `ground` follow, the heights run from level to level (3.39 m; 3.64 m and 3.56 m), and each
+  opening's `sill` is raised by its storey's build-up, so every window and door stays where it was. The finished
+  floors, the ceilings and the roofs stay where they were.
+- Unchanged: the zones, the rooms and their areas, and the clear heights (the office 2.99 m and 2.83 m as its README
+  states; the bid 3.22 m and 3.10 m, which its README now states too). The READMEs say how the clear height follows
+  from level, floor build-up and slab. What changes for a method: a storey reaches from structural slab to structural
+  slab, so the envelope's walls are taller by the ground floor's build-up, and the ground slab's U-value from its own
+  construction leaves out the floor build-up on it, which a method takes from the storey's `floor`.
+
 ### The glazing's own U-value (draft)
 
 - `building.json`: `glazingUValue` on an opening, a roof opening and a dormer's opening, W/(m²·K), optional: the

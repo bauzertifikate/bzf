@@ -40,8 +40,11 @@ The areas are the clear areas between the walls' faces as the walls' layers give
 outer reference line, inner walls 145 mm centred), without door reveals; the open-plan office keeps its clear area
 less the 10 m² the tea kitchen states. A method works them out from the geometry and is the authority on them.
 
-The clear heights are 2.99 m on the EG and 2.83 m on the OG: the storey's 3.30 m less the build-up of the slab above
-(0.31 m and 0.47 m), the ground slab's build-up lying below the EG's level.
+The clear heights are 2.99 m on the EG and 2.83 m on the OG. A storey's level is the top of its structural slab and
+its height runs up to the next storey's level (3.39 m each); its floor build-up (`floor`, 0.18 m on the EG and 0.09 m
+on the OG) lies on that slab. The clear height is the storey's height less its floor build-up and less the slab above:
+3.39 − 0.18 − 0.22 (the concrete slab over the EG) on the EG, 3.39 − 0.09 − 0.47 (the flat roof) on the OG. The
+finished floors lie at ±0.00 and 3.30 m.
 
 The readings these zones rest on, each of which a method lists with its result:
 
