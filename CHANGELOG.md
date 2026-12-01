@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### A curtain wall's fields at its edge (draft)
+
+- `building.json` `wall.facade`: a field at a curtain wall's edge runs to the edge, not to the axis of the perimeter
+  mullion or transom, where no field or spandrel lies beyond it; a perimeter member then lies in that field. So the
+  fields and spandrels tile the wall, and the frame at the edge counts into the field's U_cw (EN ISO 12631 takes the
+  curtain wall's area to its boundary). README and MAPPINGS say the same. The meaning of `facade` and of every other
+  field is unchanged; a document stays valid.
+- The office (`examples/buero-am-kanal`): its three fields in the roof pavilion run to the wall's edges. The first
+  starts at 0 (was 25), the last ends at the wall's end, both 2 675 wide (were 2 650), and all three reach the wall's
+  top at 6 500 above the upper transom (height 2 425, was 2 390): 19.40 m² of fields (were 19.00), 4.60 m² of
+  spandrel (were 5.00). The same in both plan imports (Index a's first opening, `Feld 1–2`, starts at 0 and is
+  5 325 wide). Worked out again from the building: the spandrel's row in the table of values (A1 to A3 460.5 kg
+  CO₂-eq, was 500.2; 70.4 kg, was 76.5); the fields' rows are unchanged, since their panes are the same
+  (2.60 × 2.34 m, the assumption now says so); the figures 396.1 kg CO₂-eq/m² for the building as it stands (was
+  396.3), and the variants', which change only slabs and walls, lowered by the same 39.7 kg CO₂-eq over 247.9 m²
+  (359.8 and 369.6, were 360.0 and 369.8); the record names the building, the import and the table by their new
+  hashes. Expected solids (`examples/solids/buero-am-kanal.json`): the curtain wall's solids, now only its spandrel
+  band below the fields, and its three openings, as the check's volumes worked out by hand say.
+
 ### Facts, stages, variants and the way back into the source model (drafts)
 
 Additions that let one building document feed a DIN/TS 18599 energy balance and a life-cycle assessment from the same

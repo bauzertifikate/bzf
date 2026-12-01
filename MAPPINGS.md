@@ -164,7 +164,7 @@ From an IFC model, a reader takes `IfcColumn`, `IfcBeam`, `IfcFooting`, `IfcPile
 `IfcRamp`, `IfcRailing`, `IfcMember`, `IfcPlate` and `IfcCovering` as components of those kinds (a covering of type
 `FLOORING` as the storey's `floor` where it is the first, else as a component; a covering that insulates, as an
 `INSULATION` lining, as a layer of its item's construction, since a covering never enters a U-value); an `IfcCurtainWall` as a wall with
-`facade`, its panels as openings to the members' axes and its members; an `IfcExtrudedAreaSolid` as an extrusion
+`facade`, its panels as openings to the members' axes (to the wall's edge where nothing lies beyond) and its members; an `IfcExtrudedAreaSolid` as an extrusion
 `body` (an `IfcArbitraryProfileDefWithVoids` with its holes) where its section can be given in whole millimetres within
 1 % of its area and its `ExtrudedDirection` is at right angles to the profile, and otherwise (a thin section, a curved
 profile such as `IfcCircleProfileDef`, an oblique extrusion), like any other representation, as a kept solid; an

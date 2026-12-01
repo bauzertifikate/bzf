@@ -441,12 +441,12 @@
       ],
       "values": {
         "bzf:gwpA1A3": {
-          "value": 500.2,
+          "value": 460.5,
           "kind": "result",
           "unit": "kg CO2e"
         },
         "bzf:mass": {
-          "value": 76.5,
+          "value": 70.4,
           "kind": "result",
           "unit": "kg"
         },

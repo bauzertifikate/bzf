@@ -168,8 +168,8 @@ So every program that works on a project can add to it, whatever it reads of it.
     an instance of there (a column family's type) in `sourceType`, apart from its own ids in `source`. A component is
     never an envelope surface.
   - **A curtain wall** is a wall with `facade: "curtainWall"`: its glazed fields, each to the axes of the members
-    around it with the field's U-value, are its openings, its spandrels its construction, its mullions and transoms
-    components of kind `member` of the wall. A reader that does not know `facade` reads a wall with windows, which is
+    around it (to the wall's edge where nothing lies beyond) with the field's U-value, are its openings, its
+    spandrels its construction, its mullions and transoms components of kind `member` of the wall. A reader that does not know `facade` reads a wall with windows, which is
     right for the envelope. A covering (a suspended ceiling, a rear-ventilated cladding, a lining or floor build-up
     that does not insulate) is a component of kind `covering` and never enters a U-value; a layer that belongs to the
     thermal build-up goes into its item's construction. The storey's `floor` stays.

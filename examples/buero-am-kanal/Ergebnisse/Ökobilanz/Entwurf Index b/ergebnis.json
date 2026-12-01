@@ -10,9 +10,9 @@
   "figures": [
     {
       "state": "current",
-      "lifeCycleGwp": 396.3,
+      "lifeCycleGwp": 396.1,
       "lifeCycleGwpStages": {
-        "A1-A3": 396.3
+        "A1-A3": 396.1
       },
       "area": 247.9,
       "areaKind": "netFloorArea",
@@ -20,9 +20,9 @@
     },
     {
       "state": "019a5e03-0000-7000-8000-000000000040",
-      "lifeCycleGwp": 360.0,
+      "lifeCycleGwp": 359.8,
       "lifeCycleGwpStages": {
-        "A1-A3": 360.0
+        "A1-A3": 359.8
       },
       "area": 247.9,
       "areaKind": "netFloorArea",
@@ -30,9 +30,9 @@
     },
     {
       "state": "019a5e03-0000-7000-8000-000000000042",
-      "lifeCycleGwp": 369.8,
+      "lifeCycleGwp": 369.6,
       "lifeCycleGwpStages": {
-        "A1-A3": 369.8
+        "A1-A3": 369.6
       },
       "area": 247.9,
       "areaKind": "netFloorArea",
@@ -40,8 +40,8 @@
     }
   ],
   "inputs": {
-    "buildings/019a5e03-0000-7000-8000-000000000002.json": "8a0a36af2693eec750f88f6a64c084be85953144307aeb80158c24b750dd8534",
-    "imports/019a5e03-0000-7000-8000-000000000086.json": "5c1c4bb3e96533b0a300300ba84d6bbda5db1307f38a240b2869bd3d6cb777eb",
+    "buildings/019a5e03-0000-7000-8000-000000000002.json": "9aad866306cf03a6cc735e27293e4e69cf0942a088b01b5c82ce63a5365de0ce",
+    "imports/019a5e03-0000-7000-8000-000000000086.json": "ae3baf11f55086e4aecb4ae6b3214179672ef9828db95d0fe3a3e808a7f6e38f",
     "plans/019a5e03-0000-7000-8000-000000000011.json": "f3559f20239b81a1e7a4d0d4883eadb8755589670d9e762ffeafdc392bd3df65",
     "project.json": "85f74a7917a1a29ef830cef0e8f219dee131d97b4394dd08b858c0b790f45689",
     "variants/019a5e03-0000-7000-8000-000000000040.json": "d3a75801b2f30d574e5eec9de81491e192b16f53bf127ec23f106d291ddc9edf",
@@ -87,7 +87,7 @@
     },
     {
       "quantity": "Glasfläche der Felder der Pfosten-Riegel-Fassade",
-      "value": "Feld bis zu den Achsen abzüglich je 25 mm Pfosten und Riegel",
+      "value": "die Scheiben, 2,60 × 2,34 m je Feld; das Feld reicht bis zu den Achsen der Pfosten und Riegel, am Rand der Fassade bis zu ihrem Rand",
       "item": "019a5e03-0000-7000-8000-000000000019"
     },
     {
@@ -96,6 +96,6 @@
     }
   ],
   "files": {
-    "bauteilwerte.json": "7380ea052a016ceef56df255470d32458523ac5328df1aa06e2def9aaffe7992"
+    "bauteilwerte.json": "b0941424a9503941992eaf97552e5985a0117db8fc3e9700dafc08be22301642"
   }
 }

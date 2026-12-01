@@ -1054,11 +1054,11 @@ fn by_hand() -> Vec<(&'static str, &'static str, &'static str, f64)> {
     put("buero-am-kanal", "wall", "1a", (5000.0 * t - mixed - t * t / 2.0) * h);
     put("buero-am-kanal", "wall", "1b", (8000.0 - t) * t * h);
     put("buero-am-kanal", "wall", "1c", (5000.0 * t - mixed - t * t / 2.0) * h);
-    // The three glazed fields, 2390 high, through the curtain wall: the middle one whole, the outer ones reaching
-    // 385 mm into the mitre at their wall's end, where the wall is only (x − 12000) · 154 / 410 deep.
-    let (fw, fh) = (2650.0, 2390.0);
-    let wedge = cw / t * (t * t - 25.0 * 25.0) / 2.0;
-    let outer = (wedge + (fw - (t - 25.0)) * cw) * fh;
+    // The three glazed fields, 2425 high up to the wall's top, through the curtain wall: the middle one whole (2650
+    // between the mullions' axes), the outer ones (2675, to the wall's edge) reaching through the whole mitre at their
+    // wall's end, where the wall is only (x − 12000) · 154 / 410 deep.
+    let (fw, edge, fh) = (2650.0, 2675.0, 2425.0);
+    let outer = (mixed + (edge - t) * cw) * fh;
     put("buero-am-kanal", "opening", "1d", outer);
     put("buero-am-kanal", "opening", "1e", fw * fh * cw);
     put("buero-am-kanal", "opening", "1f", outer);
