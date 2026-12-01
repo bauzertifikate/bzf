@@ -1,0 +1,634 @@
+{
+  "schema": "1.2",
+  "id": "019a5e05-0000-7000-8000-000000000002",
+  "label": "Bürohaus Angebot",
+  "year": 2027,
+  "use": "nonResidential",
+  "category": "office",
+  "constructions": [
+    {
+      "id": "019a5e05-0000-7000-8000-000000000006",
+      "name": "AW KS 17,5 + WDVS 20",
+      "layers": [
+        {
+          "id": "019a5e05-0000-7000-8000-00000000000a",
+          "material": {
+            "name": "EPS 032",
+            "lambda": 0.032
+          },
+          "thickness": 0.2
+        },
+        {
+          "id": "019a5e05-0000-7000-8000-00000000000b",
+          "material": {
+            "name": "Kalksandstein",
+            "lambda": 0.99
+          },
+          "thickness": 0.175
+        }
+      ]
+    },
+    {
+      "id": "019a5e05-0000-7000-8000-000000000007",
+      "name": "Bodenplatte",
+      "layers": [
+        {
+          "id": "019a5e05-0000-7000-8000-00000000000f",
+          "material": {
+            "name": "XPS 035",
+            "lambda": 0.035
+          },
+          "thickness": 0.1
+        },
+        {
+          "id": "019a5e05-0000-7000-8000-00000000000e",
+          "material": {
+            "name": "Stahlbeton",
+            "lambda": 2.3
+          },
+          "thickness": 0.25
+        },
+        {
+          "id": "019a5e05-0000-7000-8000-00000000000d",
+          "material": {
+            "name": "EPS 035",
+            "lambda": 0.035
+          },
+          "thickness": 0.14
+        },
+        {
+          "id": "019a5e05-0000-7000-8000-00000000000c",
+          "material": {
+            "name": "Estrich",
+            "lambda": 1.4
+          },
+          "thickness": 0.06
+        }
+      ]
+    },
+    {
+      "id": "019a5e05-0000-7000-8000-000000000008",
+      "name": "Geschossdecke",
+      "layers": [
+        {
+          "id": "019a5e05-0000-7000-8000-000000000011",
+          "material": {
+            "name": "Stahlbeton",
+            "lambda": 2.3
+          },
+          "thickness": 0.22
+        },
+        {
+          "id": "019a5e05-0000-7000-8000-000000000010",
+          "material": {
+            "name": "Estrich",
+            "lambda": 1.4
+          },
+          "thickness": 0.06
+        }
+      ]
+    },
+    {
+      "id": "019a5e05-0000-7000-8000-000000000009",
+      "name": "Flachdach",
+      "layers": [
+        {
+          "id": "019a5e05-0000-7000-8000-000000000013",
+          "material": {
+            "name": "Stahlbeton",
+            "lambda": 2.3
+          },
+          "thickness": 0.22
+        },
+        {
+          "id": "019a5e05-0000-7000-8000-000000000012",
+          "material": {
+            "name": "PIR 024",
+            "lambda": 0.024
+          },
+          "thickness": 0.18
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "019a5e05-0000-7000-8000-000000000003",
+      "storeys": [
+        {
+          "id": "019a5e05-0000-7000-8000-000000000004",
+          "label": "EG",
+          "level": 0,
+          "height": 3500,
+          "walls": [
+            {
+              "id": "019a5e05-0000-7000-8000-000000000014",
+              "line": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ]
+              ],
+              "exterior": true,
+              "construction": "019a5e05-0000-7000-8000-000000000006"
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000015",
+              "line": [
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ]
+              ],
+              "exterior": true,
+              "construction": "019a5e05-0000-7000-8000-000000000006"
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000016",
+              "line": [
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "exterior": true,
+              "construction": "019a5e05-0000-7000-8000-000000000006"
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000017",
+              "line": [
+                [
+                  0,
+                  12000
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "exterior": true,
+              "construction": "019a5e05-0000-7000-8000-000000000006"
+            }
+          ],
+          "slabs": [
+            {
+              "id": "019a5e05-0000-7000-8000-00000000001f",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "top": 0,
+              "construction": "019a5e05-0000-7000-8000-000000000007"
+            }
+          ],
+          "openings": [
+            {
+              "id": "019a5e05-0000-7000-8000-000000000018",
+              "host": "019a5e05-0000-7000-8000-000000000014",
+              "offset": 1000,
+              "sill": 900,
+              "width": 6000,
+              "height": 1600,
+              "kind": "window",
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000019",
+              "host": "019a5e05-0000-7000-8000-000000000016",
+              "offset": 1000,
+              "sill": 900,
+              "width": 6000,
+              "height": 1600,
+              "kind": "window",
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-00000000001a",
+              "host": "019a5e05-0000-7000-8000-000000000015",
+              "offset": 4500,
+              "sill": 0,
+              "width": 1100,
+              "height": 2200,
+              "kind": "door",
+              "frame": "aluminium"
+            }
+          ],
+          "spaces": [
+            {
+              "id": "019a5e05-0000-7000-8000-00000000001b",
+              "label": "Einzelbüros EG",
+              "area": 120.0,
+              "occupancy": "medium",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "1"
+                }
+              ],
+              "evidence": [
+                {
+                  "fields": [
+                    "/area",
+                    "/classifications"
+                  ],
+                  "kind": "document",
+                  "note": "Raumprogramm des Bauherrn, Stand 11/2026"
+                }
+              ]
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-00000000001c",
+              "label": "Besprechung",
+              "area": 40.0,
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "4"
+                }
+              ],
+              "evidence": [
+                {
+                  "fields": [
+                    "/area",
+                    "/classifications"
+                  ],
+                  "kind": "document",
+                  "note": "Raumprogramm des Bauherrn, Stand 11/2026"
+                }
+              ]
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-00000000001d",
+              "label": "WC EG",
+              "area": 18.0,
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "16"
+                }
+              ],
+              "evidence": [
+                {
+                  "fields": [
+                    "/area",
+                    "/classifications"
+                  ],
+                  "kind": "document",
+                  "note": "Raumprogramm des Bauherrn, Stand 11/2026"
+                }
+              ]
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-00000000001e",
+              "label": "Flur EG",
+              "area": 40.0,
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "19"
+                }
+              ],
+              "evidence": [
+                {
+                  "fields": [
+                    "/area",
+                    "/classifications"
+                  ],
+                  "kind": "document",
+                  "note": "Raumprogramm des Bauherrn, Stand 11/2026"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "019a5e05-0000-7000-8000-000000000005",
+          "label": "OG",
+          "level": 3500,
+          "height": 3500,
+          "walls": [
+            {
+              "id": "019a5e05-0000-7000-8000-000000000020",
+              "line": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ]
+              ],
+              "exterior": true,
+              "construction": "019a5e05-0000-7000-8000-000000000006"
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000021",
+              "line": [
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ]
+              ],
+              "exterior": true,
+              "construction": "019a5e05-0000-7000-8000-000000000006"
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000022",
+              "line": [
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "exterior": true,
+              "construction": "019a5e05-0000-7000-8000-000000000006"
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000023",
+              "line": [
+                [
+                  0,
+                  12000
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "exterior": true,
+              "construction": "019a5e05-0000-7000-8000-000000000006"
+            }
+          ],
+          "slabs": [
+            {
+              "id": "019a5e05-0000-7000-8000-000000000029",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "top": 3500,
+              "construction": "019a5e05-0000-7000-8000-000000000008"
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-00000000002a",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "top": 7000,
+              "construction": "019a5e05-0000-7000-8000-000000000009"
+            }
+          ],
+          "openings": [
+            {
+              "id": "019a5e05-0000-7000-8000-000000000024",
+              "host": "019a5e05-0000-7000-8000-000000000020",
+              "offset": 1000,
+              "sill": 900,
+              "width": 6000,
+              "height": 1600,
+              "kind": "window",
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000025",
+              "host": "019a5e05-0000-7000-8000-000000000022",
+              "offset": 1000,
+              "sill": 900,
+              "width": 6000,
+              "height": 1600,
+              "kind": "window",
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            }
+          ],
+          "spaces": [
+            {
+              "id": "019a5e05-0000-7000-8000-000000000026",
+              "label": "Einzelbüros OG",
+              "area": 100.0,
+              "occupancy": "medium",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "1"
+                }
+              ],
+              "evidence": [
+                {
+                  "fields": [
+                    "/area",
+                    "/classifications"
+                  ],
+                  "kind": "document",
+                  "note": "Raumprogramm des Bauherrn, Stand 11/2026"
+                }
+              ]
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000027",
+              "label": "WC OG",
+              "area": 18.0,
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "16"
+                }
+              ],
+              "evidence": [
+                {
+                  "fields": [
+                    "/area",
+                    "/classifications"
+                  ],
+                  "kind": "document",
+                  "note": "Raumprogramm des Bauherrn, Stand 11/2026"
+                }
+              ]
+            },
+            {
+              "id": "019a5e05-0000-7000-8000-000000000028",
+              "label": "Flur OG",
+              "area": 40.0,
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "19"
+                }
+              ],
+              "evidence": [
+                {
+                  "fields": [
+                    "/area",
+                    "/classifications"
+                  ],
+                  "kind": "document",
+                  "note": "Raumprogramm des Bauherrn, Stand 11/2026"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "id": "019a5e05-0000-7000-8000-00000000002b",
+      "label": "Luft-Wasser-Wärmepumpe",
+      "kind": "heatPump",
+      "type": "outdoorAir",
+      "services": [
+        "heating"
+      ],
+      "carrier": "electricity",
+      "output": 30,
+      "year": 2027,
+      "feeds": [
+        "019a5e05-0000-7000-8000-00000000002c"
+      ]
+    },
+    {
+      "id": "019a5e05-0000-7000-8000-00000000002c",
+      "label": "Heizkreis",
+      "kind": "distribution",
+      "services": [
+        "heating"
+      ],
+      "flowTemperature": 35,
+      "insulation": "toStandard",
+      "feeds": [
+        "019a5e05-0000-7000-8000-00000000002d"
+      ]
+    },
+    {
+      "id": "019a5e05-0000-7000-8000-00000000002d",
+      "label": "Fußbodenheizung",
+      "kind": "emitters",
+      "type": "underfloor",
+      "services": [
+        "heating"
+      ]
+    },
+    {
+      "id": "019a5e05-0000-7000-8000-00000000002e",
+      "label": "Durchlauferhitzer",
+      "kind": "electricHeater",
+      "type": "instantaneousElectronic",
+      "services": [
+        "hotWater"
+      ],
+      "carrier": "electricity",
+      "count": 6
+    },
+    {
+      "id": "019a5e05-0000-7000-8000-00000000002f",
+      "label": "Lüftungsgerät Besprechung",
+      "kind": "ventilationUnit",
+      "type": "supplyAndExhaust",
+      "services": [
+        "ventilation"
+      ],
+      "airflow": 800,
+      "heatRecovery": 0.8,
+      "specificFanPower": 0.45,
+      "heatingCoil": false,
+      "coolingCoil": false,
+      "serves": [
+        "019a5e05-0000-7000-8000-00000000001c"
+      ]
+    },
+    {
+      "id": "019a5e05-0000-7000-8000-000000000030",
+      "label": "Beleuchtung",
+      "kind": "lighting",
+      "type": "led",
+      "year": 2027,
+      "services": [
+        "lighting"
+      ],
+      "power": 3.6
+    },
+    {
+      "id": "019a5e05-0000-7000-8000-000000000031",
+      "label": "Gebäudeautomation",
+      "kind": "automation",
+      "type": "bacs",
+      "automationClass": "B"
+    }
+  ]
+}

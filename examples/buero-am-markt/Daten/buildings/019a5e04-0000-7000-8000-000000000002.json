@@ -1,0 +1,1461 @@
+{
+  "schema": "1.2",
+  "id": "019a5e04-0000-7000-8000-000000000002",
+  "label": "Büro am Markt",
+  "address": {
+    "street": "Am Markt",
+    "number": "7",
+    "postcode": "88212",
+    "city": "Musterstadt",
+    "country": "DE"
+  },
+  "year": 2027,
+  "use": "nonResidential",
+  "category": "office",
+  "parts": [
+    {
+      "id": "019a5e04-0000-7000-8000-000000000003",
+      "storeys": [
+        {
+          "id": "019a5e04-0000-7000-8000-000000000004",
+          "label": "EG",
+          "level": 0,
+          "height": 3300,
+          "walls": [
+            {
+              "id": "019a5e04-0000-7000-8000-00000000001b",
+              "label": "Süd",
+              "line": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ]
+              ],
+              "construction": "019a5e04-0000-7000-8000-000000000006",
+              "exterior": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000001c",
+              "label": "Ost",
+              "line": [
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ]
+              ],
+              "construction": "019a5e04-0000-7000-8000-000000000006",
+              "exterior": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000001d",
+              "label": "Nord",
+              "line": [
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "construction": "019a5e04-0000-7000-8000-000000000006",
+              "exterior": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000001e",
+              "label": "West",
+              "line": [
+                [
+                  0,
+                  12000
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "construction": "019a5e04-0000-7000-8000-000000000006",
+              "exterior": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000021",
+              "label": "Büro 1 | Büro 2",
+              "line": [
+                [
+                  5000,
+                  0
+                ],
+                [
+                  5000,
+                  5000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000022",
+              "label": "Büro 2 | Büro 3",
+              "line": [
+                [
+                  10000,
+                  0
+                ],
+                [
+                  10000,
+                  5000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000023",
+              "label": "Büro 3 | Büro 4",
+              "line": [
+                [
+                  15000,
+                  0
+                ],
+                [
+                  15000,
+                  5000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000001f",
+              "label": "Flur Süd",
+              "line": [
+                [
+                  0,
+                  5000
+                ],
+                [
+                  20000,
+                  5000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000020",
+              "label": "Flur Nord",
+              "line": [
+                [
+                  0,
+                  7000
+                ],
+                [
+                  12000,
+                  7000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000024",
+              "label": "WC | Lager",
+              "line": [
+                [
+                  3000,
+                  7000
+                ],
+                [
+                  3000,
+                  12000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000025",
+              "label": "Lager | Besprechung",
+              "line": [
+                [
+                  6000,
+                  7000
+                ],
+                [
+                  6000,
+                  12000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000026",
+              "label": "Besprechung | Eingang",
+              "line": [
+                [
+                  12000,
+                  7000
+                ],
+                [
+                  12000,
+                  12000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            }
+          ],
+          "spaces": [
+            {
+              "id": "019a5e04-0000-7000-8000-000000000027",
+              "label": "Büro 1",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  5000,
+                  0
+                ],
+                [
+                  5000,
+                  5000
+                ],
+                [
+                  0,
+                  5000
+                ]
+              ],
+              "use": "NUF 2",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "1"
+                }
+              ],
+              "occupancy": "medium",
+              "condition": {
+                "kind": "heated"
+              }
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000028",
+              "label": "Büro 2",
+              "outline": [
+                [
+                  5000,
+                  0
+                ],
+                [
+                  10000,
+                  0
+                ],
+                [
+                  10000,
+                  5000
+                ],
+                [
+                  5000,
+                  5000
+                ]
+              ],
+              "use": "NUF 2",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "1"
+                }
+              ],
+              "occupancy": "medium",
+              "condition": {
+                "kind": "heated"
+              }
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000029",
+              "label": "Büro 3",
+              "outline": [
+                [
+                  10000,
+                  0
+                ],
+                [
+                  15000,
+                  0
+                ],
+                [
+                  15000,
+                  5000
+                ],
+                [
+                  10000,
+                  5000
+                ]
+              ],
+              "use": "NUF 2",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "1"
+                }
+              ],
+              "occupancy": "medium",
+              "condition": {
+                "kind": "heated"
+              }
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000002a",
+              "label": "Büro 4",
+              "outline": [
+                [
+                  15000,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  5000
+                ],
+                [
+                  15000,
+                  5000
+                ]
+              ],
+              "use": "NUF 2",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "1"
+                }
+              ],
+              "occupancy": "medium",
+              "condition": {
+                "kind": "heated"
+              }
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000002b",
+              "label": "Flur und Eingang",
+              "outline": [
+                [
+                  0,
+                  5000
+                ],
+                [
+                  20000,
+                  5000
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  12000,
+                  12000
+                ],
+                [
+                  12000,
+                  7000
+                ],
+                [
+                  0,
+                  7000
+                ]
+              ],
+              "use": "VF",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "19"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              }
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000002c",
+              "label": "WC",
+              "outline": [
+                [
+                  0,
+                  7000
+                ],
+                [
+                  3000,
+                  7000
+                ],
+                [
+                  3000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "16"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              }
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000002d",
+              "label": "Lager",
+              "outline": [
+                [
+                  3000,
+                  7000
+                ],
+                [
+                  6000,
+                  7000
+                ],
+                [
+                  6000,
+                  12000
+                ],
+                [
+                  3000,
+                  12000
+                ]
+              ],
+              "use": "NUF 4",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "20"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              }
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000002e",
+              "label": "Besprechung",
+              "outline": [
+                [
+                  6000,
+                  7000
+                ],
+                [
+                  12000,
+                  7000
+                ],
+                [
+                  12000,
+                  12000
+                ],
+                [
+                  6000,
+                  12000
+                ]
+              ],
+              "use": "NUF 2",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "4"
+                }
+              ],
+              "occupancy": "high",
+              "condition": {
+                "kind": "heated"
+              }
+            }
+          ],
+          "slabs": [
+            {
+              "id": "019a5e04-0000-7000-8000-00000000003e",
+              "label": "Bodenplatte",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "top": 0,
+              "construction": "019a5e04-0000-7000-8000-000000000008"
+            }
+          ],
+          "openings": [
+            {
+              "id": "019a5e04-0000-7000-8000-00000000002f",
+              "host": "019a5e04-0000-7000-8000-00000000001b",
+              "offset": 1500,
+              "sill": 900,
+              "width": 2000,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7,
+              "shading": "externalBlinds",
+              "shadingControl": "manual"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000030",
+              "host": "019a5e04-0000-7000-8000-00000000001b",
+              "offset": 6500,
+              "sill": 900,
+              "width": 2000,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7,
+              "shading": "externalBlinds",
+              "shadingControl": "manual"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000031",
+              "host": "019a5e04-0000-7000-8000-00000000001b",
+              "offset": 11500,
+              "sill": 900,
+              "width": 2000,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7,
+              "shading": "externalBlinds",
+              "shadingControl": "manual"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000032",
+              "host": "019a5e04-0000-7000-8000-00000000001b",
+              "offset": 16500,
+              "sill": 900,
+              "width": 2000,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7,
+              "shading": "externalBlinds",
+              "shadingControl": "manual"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000033",
+              "label": "Eingang",
+              "host": "019a5e04-0000-7000-8000-00000000001c",
+              "offset": 8000,
+              "sill": 0,
+              "width": 1200,
+              "height": 2100,
+              "kind": "door"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000034",
+              "host": "019a5e04-0000-7000-8000-00000000001c",
+              "offset": 10000,
+              "sill": 900,
+              "width": 1200,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000035",
+              "host": "019a5e04-0000-7000-8000-00000000001d",
+              "offset": 9500,
+              "sill": 900,
+              "width": 3000,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000036",
+              "host": "019a5e04-0000-7000-8000-00000000001d",
+              "offset": 18500,
+              "sill": 900,
+              "width": 800,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000037",
+              "host": "019a5e04-0000-7000-8000-00000000001f",
+              "offset": 2000,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000038",
+              "host": "019a5e04-0000-7000-8000-00000000001f",
+              "offset": 7000,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000039",
+              "host": "019a5e04-0000-7000-8000-00000000001f",
+              "offset": 12000,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000003a",
+              "host": "019a5e04-0000-7000-8000-00000000001f",
+              "offset": 17000,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000003b",
+              "host": "019a5e04-0000-7000-8000-000000000020",
+              "offset": 1000,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000003c",
+              "host": "019a5e04-0000-7000-8000-000000000020",
+              "offset": 4000,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000003d",
+              "host": "019a5e04-0000-7000-8000-000000000020",
+              "offset": 8500,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-000000000005",
+          "label": "OG",
+          "level": 3300,
+          "height": 3300,
+          "walls": [
+            {
+              "id": "019a5e04-0000-7000-8000-00000000003f",
+              "label": "OG Süd",
+              "line": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ]
+              ],
+              "construction": "019a5e04-0000-7000-8000-000000000006",
+              "exterior": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000040",
+              "label": "OG Ost",
+              "line": [
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ]
+              ],
+              "construction": "019a5e04-0000-7000-8000-000000000006",
+              "exterior": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000041",
+              "label": "OG Nord",
+              "line": [
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "construction": "019a5e04-0000-7000-8000-000000000006",
+              "exterior": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000042",
+              "label": "OG West",
+              "line": [
+                [
+                  0,
+                  12000
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "construction": "019a5e04-0000-7000-8000-000000000006",
+              "exterior": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000043",
+              "label": "Gruppenbüro | Großraum",
+              "line": [
+                [
+                  6000,
+                  0
+                ],
+                [
+                  6000,
+                  12000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000044",
+              "label": "Großraum | Flur",
+              "line": [
+                [
+                  14000,
+                  0
+                ],
+                [
+                  14000,
+                  12000
+                ]
+              ],
+              "placement": {
+                "offset": -73
+              },
+              "construction": "019a5e04-0000-7000-8000-000000000007"
+            }
+          ],
+          "spaces": [
+            {
+              "id": "019a5e04-0000-7000-8000-000000000047",
+              "label": "Gruppenbüro",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  6000,
+                  0
+                ],
+                [
+                  6000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "use": "NUF 2",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "2"
+                }
+              ],
+              "occupancy": "medium",
+              "condition": {
+                "kind": "heated"
+              }
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000045",
+              "label": "Großraumbüro",
+              "outline": [
+                [
+                  6000,
+                  0
+                ],
+                [
+                  14000,
+                  0
+                ],
+                [
+                  14000,
+                  12000
+                ],
+                [
+                  6000,
+                  12000
+                ]
+              ],
+              "use": "NUF 2",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "3"
+                }
+              ],
+              "occupancy": "high",
+              "condition": {
+                "kind": "heated"
+              }
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000046",
+              "label": "Teeküche",
+              "area": 10.0,
+              "within": "019a5e04-0000-7000-8000-000000000045",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "17"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              },
+              "evidence": [
+                {
+                  "fields": [
+                    "/area"
+                  ],
+                  "kind": "document",
+                  "note": "Möblierungsplan, Stand 11/2026"
+                }
+              ]
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000048",
+              "label": "Flur und Treppe OG",
+              "outline": [
+                [
+                  14000,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  14000,
+                  12000
+                ]
+              ],
+              "use": "VF",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "19"
+                }
+              ],
+              "condition": {
+                "kind": "heated"
+              }
+            }
+          ],
+          "slabs": [
+            {
+              "id": "019a5e04-0000-7000-8000-000000000053",
+              "label": "Geschossdecke",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "top": 3300,
+              "construction": "019a5e04-0000-7000-8000-000000000009"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000054",
+              "label": "Flachdach",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20000,
+                  0
+                ],
+                [
+                  20000,
+                  12000
+                ],
+                [
+                  0,
+                  12000
+                ]
+              ],
+              "top": 6600,
+              "construction": "019a5e04-0000-7000-8000-00000000000a"
+            }
+          ],
+          "openings": [
+            {
+              "id": "019a5e04-0000-7000-8000-000000000049",
+              "host": "019a5e04-0000-7000-8000-00000000003f",
+              "offset": 1500,
+              "sill": 900,
+              "width": 3000,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7,
+              "shading": "externalBlinds",
+              "shadingControl": "manual"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000004a",
+              "host": "019a5e04-0000-7000-8000-00000000003f",
+              "offset": 7000,
+              "sill": 900,
+              "width": 2500,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.35,
+              "lightTransmittance": 0.6,
+              "shading": "externalBlinds",
+              "shadingControl": "daylightTracking",
+              "lightRedirecting": true,
+              "solarControl": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000004b",
+              "host": "019a5e04-0000-7000-8000-00000000003f",
+              "offset": 10500,
+              "sill": 900,
+              "width": 2500,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.35,
+              "lightTransmittance": 0.6,
+              "shading": "externalBlinds",
+              "shadingControl": "daylightTracking",
+              "lightRedirecting": true,
+              "solarControl": true
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000004c",
+              "host": "019a5e04-0000-7000-8000-00000000003f",
+              "offset": 16000,
+              "sill": 900,
+              "width": 2000,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7,
+              "shading": "externalBlinds",
+              "shadingControl": "manual"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000004d",
+              "host": "019a5e04-0000-7000-8000-000000000041",
+              "offset": 7500,
+              "sill": 900,
+              "width": 2500,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000004e",
+              "host": "019a5e04-0000-7000-8000-000000000041",
+              "offset": 11000,
+              "sill": 900,
+              "width": 2500,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-00000000004f",
+              "host": "019a5e04-0000-7000-8000-000000000041",
+              "offset": 16000,
+              "sill": 900,
+              "width": 3000,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000050",
+              "host": "019a5e04-0000-7000-8000-000000000042",
+              "offset": 3000,
+              "sill": 900,
+              "width": 2500,
+              "height": 1500,
+              "kind": "window",
+              "uValue": 0.95,
+              "frame": "plastic",
+              "glazing": "triple",
+              "gValue": 0.5,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000051",
+              "host": "019a5e04-0000-7000-8000-000000000043",
+              "offset": 9000,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door"
+            },
+            {
+              "id": "019a5e04-0000-7000-8000-000000000052",
+              "host": "019a5e04-0000-7000-8000-000000000044",
+              "offset": 9000,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "constructions": [
+    {
+      "id": "019a5e04-0000-7000-8000-000000000006",
+      "name": "AW KS 17,5 + WDVS 16",
+      "layers": [
+        {
+          "id": "019a5e04-0000-7000-8000-00000000000b",
+          "material": {
+            "name": "EPS 035",
+            "lambda": 0.035,
+            "density": 20
+          },
+          "thickness": 0.16
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-00000000000c",
+          "material": {
+            "name": "Kalksandstein",
+            "lambda": 0.99,
+            "density": 1800
+          },
+          "thickness": 0.175
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-00000000000d",
+          "material": {
+            "name": "Innenputz",
+            "lambda": 0.7,
+            "density": 1400
+          },
+          "thickness": 0.015
+        }
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-000000000007",
+      "name": "IW KS 11,5",
+      "layers": [
+        {
+          "id": "019a5e04-0000-7000-8000-00000000000e",
+          "material": {
+            "name": "Innenputz",
+            "lambda": 0.7,
+            "density": 1400
+          },
+          "thickness": 0.015
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-00000000000f",
+          "material": {
+            "name": "Kalksandstein",
+            "lambda": 0.99,
+            "density": 1800
+          },
+          "thickness": 0.115
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-000000000010",
+          "material": {
+            "name": "Innenputz",
+            "lambda": 0.7,
+            "density": 1400
+          },
+          "thickness": 0.015
+        }
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-000000000008",
+      "name": "Bodenplatte",
+      "layers": [
+        {
+          "id": "019a5e04-0000-7000-8000-000000000014",
+          "material": {
+            "name": "XPS 035",
+            "lambda": 0.035,
+            "density": 35
+          },
+          "thickness": 0.1
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-000000000013",
+          "material": {
+            "name": "Stahlbeton",
+            "lambda": 2.3,
+            "density": 2400
+          },
+          "thickness": 0.25
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-000000000012",
+          "material": {
+            "name": "EPS 035",
+            "lambda": 0.035,
+            "density": 20
+          },
+          "thickness": 0.12
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-000000000011",
+          "material": {
+            "name": "Zementestrich",
+            "lambda": 1.4,
+            "density": 2000
+          },
+          "thickness": 0.06
+        }
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-000000000009",
+      "name": "Geschossdecke",
+      "layers": [
+        {
+          "id": "019a5e04-0000-7000-8000-000000000017",
+          "material": {
+            "name": "Stahlbeton",
+            "lambda": 2.3,
+            "density": 2400
+          },
+          "thickness": 0.22
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-000000000016",
+          "material": {
+            "name": "Trittschalldämmung",
+            "lambda": 0.04,
+            "density": 100
+          },
+          "thickness": 0.03
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-000000000015",
+          "material": {
+            "name": "Zementestrich",
+            "lambda": 1.4,
+            "density": 2000
+          },
+          "thickness": 0.06
+        }
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-00000000000a",
+      "name": "Flachdach",
+      "layers": [
+        {
+          "id": "019a5e04-0000-7000-8000-00000000001a",
+          "material": {
+            "name": "Stahlbeton",
+            "lambda": 2.3,
+            "density": 2400
+          },
+          "thickness": 0.22
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-000000000019",
+          "material": {
+            "name": "EPS 035",
+            "lambda": 0.035,
+            "density": 20
+          },
+          "thickness": 0.24
+        },
+        {
+          "id": "019a5e04-0000-7000-8000-000000000018",
+          "material": {
+            "name": "Bitumenbahn",
+            "lambda": 0.17,
+            "density": 1100
+          },
+          "thickness": 0.01
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "id": "019a5e04-0000-7000-8000-000000000055",
+      "label": "Gas-Brennwertkessel",
+      "kind": "boiler",
+      "type": "condensing",
+      "services": [
+        "heating"
+      ],
+      "carrier": "naturalGas",
+      "output": 35,
+      "year": 2027,
+      "location": "019a5e04-0000-7000-8000-00000000002d",
+      "feeds": [
+        "019a5e04-0000-7000-8000-000000000056"
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-000000000056",
+      "label": "Heizkreis",
+      "kind": "distribution",
+      "services": [
+        "heating"
+      ],
+      "flowTemperature": 55,
+      "insulation": "toStandard",
+      "feeds": [
+        "019a5e04-0000-7000-8000-000000000057",
+        "019a5e04-0000-7000-8000-000000000058"
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-000000000057",
+      "label": "Heizkörper",
+      "kind": "emitters",
+      "type": "radiators",
+      "services": [
+        "heating"
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-000000000058",
+      "label": "Lüftungsgerät Besprechung",
+      "kind": "ventilationUnit",
+      "type": "supplyAndExhaust",
+      "services": [
+        "ventilation"
+      ],
+      "year": 2027,
+      "airflow": 450,
+      "heatRecovery": 0.75,
+      "specificFanPower": 0.45,
+      "heatingCoil": true,
+      "coolingCoil": false,
+      "humidification": "none",
+      "humidityRequirement": "none",
+      "airflowControl": "C4",
+      "variableAirflow": false,
+      "location": "019a5e04-0000-7000-8000-00000000002d",
+      "serves": [
+        "019a5e04-0000-7000-8000-00000000002e"
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-000000000059",
+      "label": "Split-Klimagerät Großraum",
+      "kind": "coolingUnit",
+      "type": "split",
+      "services": [
+        "cooling"
+      ],
+      "carrier": "electricity",
+      "year": 2027,
+      "output": 7.0,
+      "seer": 7.1,
+      "compressorControl": "inverter",
+      "refrigerant": {
+        "substance": "R32",
+        "charge": 1.2
+      },
+      "serves": [
+        "019a5e04-0000-7000-8000-000000000045"
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-00000000005a",
+      "label": "Beleuchtung EG",
+      "kind": "lighting",
+      "type": "led",
+      "services": [
+        "lighting"
+      ],
+      "year": 2027,
+      "power": 1.6,
+      "lightDistribution": "direct",
+      "lightingControl": {
+        "daylight": "manual",
+        "presence": true
+      },
+      "serves": [
+        "019a5e04-0000-7000-8000-000000000004"
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-00000000005b",
+      "label": "Beleuchtung OG",
+      "kind": "lighting",
+      "type": "ledBand",
+      "services": [
+        "lighting"
+      ],
+      "year": 2027,
+      "power": 1.5,
+      "lightDistribution": "directIndirect",
+      "lightingControl": {
+        "daylight": "dimmedOff",
+        "presence": true,
+        "constantLight": true,
+        "separateDaylit": true
+      },
+      "serves": [
+        "019a5e04-0000-7000-8000-000000000005"
+      ]
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-00000000005c",
+      "label": "Durchlauferhitzer (WC, Teeküche)",
+      "kind": "electricHeater",
+      "type": "instantaneousElectronic",
+      "services": [
+        "hotWater"
+      ],
+      "carrier": "electricity",
+      "year": 2027,
+      "count": 3
+    },
+    {
+      "id": "019a5e04-0000-7000-8000-00000000005d",
+      "label": "Gebäudeautomation",
+      "kind": "automation",
+      "type": "bacs",
+      "automationClass": "C"
+    }
+  ]
+}

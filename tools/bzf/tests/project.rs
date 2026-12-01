@@ -37,7 +37,9 @@ fn has(notes: &[String], path: &str, what: &str) -> bool {
 #[test]
 fn the_example_projects_are_valid() {
     let schemas = Schemas::new();
-    for name in ["haus-am-hang", "werkstatt-am-bach", "anbau-mit-gaube", "buero-am-kanal"] {
+    for name in
+        ["haus-am-hang", "werkstatt-am-bach", "anbau-mit-gaube", "buero-am-kanal", "buero-am-markt", "buero-im-angebot"]
+    {
         let report = check(&read_folder(&examples().join(name)).unwrap(), &schemas);
         assert!(report.errors.is_empty(), "{name}: {:?}", report.errors);
         assert!(report.checked > 1, "{name}");
@@ -336,6 +338,154 @@ fn a_building_whose_facts_contradict_themselves_is_an_error() {
         });
         assert!(found(&errors, "has a DIN 277 classification"), "{errors:?}");
     }
+}
+
+/// The facts a balance by zones takes, as `bzf check` judges what their schema cannot: a shading control on something
+/// that moves and light redirected by blinds (errors), no supply air's coil, humidifier, humidity or variable flow on an
+/// exhaust unit (errors), and a fact of one kind of system on a system no method reads it on (a note, never an error).
+/// Each rule is a new strictness on a field of 0.4 alone: a document without these fields is judged as before.
+#[test]
+fn a_zone_fact_that_contradicts_itself_is_an_error() {
+    let schemas = Schemas::new();
+    let path = "Daten/buildings/019a5e04-0000-7000-8000-000000000002.json";
+    let office = |change: &dyn Fn(&mut Value)| -> (Vec<String>, Vec<String>) {
+        let mut tree = read_folder(&examples().join("buero-am-markt")).unwrap();
+        let mut building = json_of(&tree, path);
+        change(&mut building);
+        put(&mut tree, path, &building);
+        let report = check(&tree, &schemas);
+        (report.errors, report.notes)
+    };
+    let found = |found: &[String], what: &str| found.iter().any(|e| e.starts_with("buildings/") && e.contains(what));
+    let (errors, notes) = office(&|_| {});
+    assert!(errors.is_empty(), "{errors:?}");
+    assert!(!found(&notes, "no method reads it here"), "{notes:?}");
+
+    // A shading control on a shading that nothing moves; on blinds, or with the shading not stated, it stands.
+    for shading in ["none", "overhang"] {
+        let (errors, _) = office(&|b| b["parts"][0]["storeys"][0]["openings"][0]["shading"] = json!(shading));
+        assert!(found(&errors, &format!("on the shading \"{shading}\", which nothing moves")), "{errors:?}");
+    }
+    let (errors, _) = office(&|b| b["parts"][0]["storeys"][0]["openings"][0]["shading"] = json!("rollerShutter"));
+    assert!(errors.is_empty(), "{errors:?}");
+    let (errors, _) = office(&|b| {
+        b["parts"][0]["storeys"][0]["openings"][0].as_object_mut().unwrap().remove("shading");
+    });
+    assert!(errors.is_empty(), "{errors:?}");
+    // Light is redirected by blinds: not by no shading at all; `false` beside none stands.
+    let (errors, _) = office(&|b| {
+        let opening = &mut b["parts"][0]["storeys"][1]["openings"][1];
+        opening.as_object_mut().unwrap().remove("shadingControl");
+        opening["shading"] = json!("none");
+    });
+    assert!(found(&errors, "redirects light by its blinds and has the shading \"none\""), "{errors:?}");
+    let (errors, _) = office(&|b| {
+        let opening = &mut b["parts"][0]["storeys"][1]["openings"][1];
+        opening.as_object_mut().unwrap().remove("shadingControl");
+        opening["shading"] = json!("none");
+        opening["lightRedirecting"] = json!(false);
+    });
+    assert!(errors.is_empty(), "{errors:?}");
+
+    // The same on a roof opening and on a dormer's opening.
+    let house = "Daten/buildings/019a5e02-0000-7000-8000-000000000002.json";
+    let anbau = |change: &dyn Fn(&mut Value)| -> Vec<String> {
+        let mut tree = read_folder(&examples().join("anbau-mit-gaube")).unwrap();
+        let mut building = json_of(&tree, house);
+        change(&mut building);
+        put(&mut tree, house, &building);
+        check(&tree, &schemas).errors
+    };
+    assert!(anbau(&|_| {}).is_empty());
+    let errors = anbau(&|b| {
+        b["parts"][0]["roofOpenings"][0]["shading"] = json!("overhang");
+        b["parts"][0]["roofOpenings"][0]["shadingControl"] = json!("motorised");
+    });
+    assert!(found(&errors, "/parts/0/roofOpenings/0 has the shading control \"motorised\""), "{errors:?}");
+    let errors = anbau(&|b| b["parts"][0]["roofOpenings"][0]["shadingControl"] = json!("motorised"));
+    assert!(errors.is_empty(), "{errors:?}");
+    let errors = anbau(&|b| {
+        b["parts"][0]["dormers"][0]["openings"][0]["shading"] = json!("none");
+        b["parts"][0]["dormers"][0]["openings"][0]["shadingControl"] = json!("manual");
+        b["parts"][0]["dormers"][0]["openings"][0]["lightRedirecting"] = json!(true);
+    });
+    assert!(found(&errors, "/parts/0/dormers/0/openings/0 has the shading control \"manual\""), "{errors:?}");
+    assert!(found(&errors, "/parts/0/dormers/0/openings/0 redirects light"), "{errors:?}");
+
+    // A fact of one kind of system on another listed kind is a note, never an error.
+    let misplaced = [
+        (0, "lightingControl", json!({"presence": true}), "which is a lighting system's"),
+        (4, "lightDistribution", json!("direct"), "which is a lighting system's"),
+        (4, "heatingCoil", json!(false), "which is a ventilation unit's"),
+        (4, "coolingCoil", json!(true), "which is a ventilation unit's"),
+        (4, "humidification", json!("none"), "which is a ventilation unit's"),
+        (4, "humidityRequirement", json!("none"), "which is a ventilation unit's"),
+        (4, "airflowControl", json!("C1"), "which is a ventilation unit's"),
+        (4, "variableAirflow", json!(false), "which is a ventilation unit's"),
+        (4, "coolingOutput", json!(7.0), "which is a heat pump's that serves cooling"),
+        (3, "compressor", json!("screw"), "which is a cooling unit's or a heat pump's"),
+        (3, "compressorControl", json!("stages"), "which is a cooling unit's or a heat pump's"),
+        (3, "condenser", json!("air"), "which is a cooling unit's or a heat pump's"),
+        (0, "chilledWaterTemperature", json!(6), "which is a cooling unit's, or a heat pump's, distribution's"),
+        (1, "chilledWaterTemperature", json!(6), "which is a cooling unit's, or a heat pump's, distribution's"),
+    ];
+    for (system, field, value, whose) in misplaced {
+        let (errors, notes) = office(&|b| b["systems"][system][field] = value.clone());
+        assert!(errors.is_empty(), "{field}: {errors:?}");
+        assert!(
+            found(&notes, &format!("has `{field}`, {whose}")) && found(&notes, "no method reads it here"),
+            "{field}: {notes:?}"
+        );
+    }
+    // Where they are read: a heat pump that serves cooling has its cooling facts, a distribution serving cooling its
+    // chilled water; a heat pump that serves no cooling has none of them; a system of a newer kind is not judged.
+    let heat_pump = |services: Value| {
+        move |b: &mut Value| {
+            b["systems"][0] = json!({"id": "019a5e04-0000-7000-8000-000000000055", "kind": "heatPump", "type": "outdoorAir",
+                "services": services.clone(), "carrier": "electricity", "output": 30, "coolingOutput": 24, "seer": 4.2,
+                "compressor": "pistonScroll", "compressorControl": "inverter", "condenser": "air",
+                "chilledWaterTemperature": 16, "feeds": ["019a5e04-0000-7000-8000-000000000056"]});
+            b["systems"][1]["services"] = json!(["heating", "cooling"]);
+            b["systems"][1]["chilledWaterTemperature"] = json!(16);
+        }
+    };
+    let (errors, notes) = office(&heat_pump(json!(["heating", "cooling"])));
+    assert!(errors.is_empty(), "{errors:?}");
+    assert!(!found(&notes, "no method reads it here"), "{notes:?}");
+    let (errors, notes) = office(&heat_pump(json!(["heating"])));
+    assert!(errors.is_empty(), "{errors:?}");
+    for field in ["coolingOutput", "compressor", "compressorControl", "condenser", "chilledWaterTemperature"] {
+        assert!(found(&notes, &format!("is of kind heatPump and has `{field}`")), "{field}: {notes:?}");
+    }
+    let (errors, notes) = office(&|b| {
+        b["systems"][0]["kind"] = json!("fuelCell");
+        b["systems"][0]["lightingControl"] = json!({"presence": true});
+    });
+    assert!(errors.is_empty(), "{errors:?}");
+    assert!(!found(&notes, "no method reads it here"), "{notes:?}");
+
+    // An exhaust unit has no supply air to heat, cool, humidify or vary; `false`, `none` and a newer value stand.
+    for (field, value) in [
+        ("heatingCoil", json!(true)),
+        ("coolingCoil", json!(true)),
+        ("humidification", json!("steam")),
+        ("humidification", json!("evaporative")),
+        ("humidityRequirement", json!("withoutTolerance")),
+        ("variableAirflow", json!(true)),
+    ] {
+        let (errors, _) = office(&|b| {
+            b["systems"][3]["type"] = json!("exhaust");
+            b["systems"][3]["heatingCoil"] = json!(false);
+            b["systems"][3][field] = value.clone();
+        });
+        assert!(found(&errors, &format!("is an exhaust unit and has `{field}` {value}")), "{errors:?}");
+    }
+    let (errors, _) = office(&|b| {
+        b["systems"][3]["type"] = json!("exhaust");
+        b["systems"][3]["heatingCoil"] = json!(false);
+        b["systems"][3]["humidification"] = json!("ultrasonic");
+    });
+    assert!(errors.is_empty(), "{errors:?}");
 }
 
 #[test]

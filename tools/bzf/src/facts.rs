@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //! What a building document says against itself about the facts of 0.4 that its schema cannot catch: evidence, layer
-//! ids, stated spaces and classifications (common.json `evidence`, `layer`, `classification`; building.json `space`).
+//! ids, stated spaces and classifications (common.json `evidence`, `layer`, `classification`; building.json `space`),
+//! and the facts a balance by zones takes from systems and openings (building.json `system`, `opening`).
 
 use crate::schemas::settled;
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// The schemes of DIN 277, which a space holds in `use` and never as a classification.
@@ -41,10 +42,110 @@ fn list<'a>(value: &'a Value, key: &str) -> impl Iterator<Item = &'a Value> {
 /// The scheme of DIN/TS 18599-10's use profiles, whose numbers mean something only with their edition.
 const DIN_18599_10: &str = "de:din18599-10";
 
+/// The kinds of system building.json lists (`$defs/system/properties/kind`). A system of a newer kind is not judged.
+pub const KINDS: [&str; 21] = [
+    "boiler",
+    "heatPump",
+    "districtHeatingStation",
+    "electricHeater",
+    "stove",
+    "chp",
+    "solarThermal",
+    "photovoltaic",
+    "battery",
+    "thermalStorage",
+    "distribution",
+    "emitters",
+    "ventilationUnit",
+    "coolingUnit",
+    "chargingPoint",
+    "meter",
+    "automation",
+    "lighting",
+    "lift",
+    "escalator",
+    "tank",
+];
+
+/// Where a fact of 0.4 of one kind of system is read: the field, the systems it is read on (by kind, and whether their
+/// `services` must include `cooling`), and those systems in words.
+const ONE_KIND: [(&str, &[(&str, bool)], &str); 13] = [
+    ("lightDistribution", &[("lighting", false)], "a lighting system's"),
+    ("lightingControl", &[("lighting", false)], "a lighting system's"),
+    ("heatingCoil", &[("ventilationUnit", false)], "a ventilation unit's"),
+    ("coolingCoil", &[("ventilationUnit", false)], "a ventilation unit's"),
+    ("humidification", &[("ventilationUnit", false)], "a ventilation unit's"),
+    ("humidityRequirement", &[("ventilationUnit", false)], "a ventilation unit's"),
+    ("airflowControl", &[("ventilationUnit", false)], "a ventilation unit's"),
+    ("variableAirflow", &[("ventilationUnit", false)], "a ventilation unit's"),
+    ("coolingOutput", &[("heatPump", true)], "a heat pump's that serves cooling"),
+    (
+        "compressor",
+        &[("coolingUnit", false), ("heatPump", true)],
+        "a cooling unit's or a heat pump's that serves cooling",
+    ),
+    (
+        "compressorControl",
+        &[("coolingUnit", false), ("heatPump", true)],
+        "a cooling unit's or a heat pump's that serves cooling",
+    ),
+    (
+        "condenser",
+        &[("coolingUnit", false), ("heatPump", true)],
+        "a cooling unit's or a heat pump's that serves cooling",
+    ),
+    (
+        "chilledWaterTemperature",
+        &[("coolingUnit", false), ("heatPump", true), ("distribution", true), ("emitters", true)],
+        "a cooling unit's, or a heat pump's, distribution's or emitters' that serve cooling",
+    ),
+];
+
+/// What a system holds of the facts of 0.4 that no method reads on it: a fact of one kind of system on a system of
+/// another listed kind, or one that needs `cooling` among the services of one that has it not. A note, never an error:
+/// a later edition may read a fact on more kinds, and a building is never refused over a misplaced optional fact.
+fn system_notes(path: &str, system: &Value, found: &mut Vec<String>) {
+    let id = &system["id"];
+    let Some(kind) = system["kind"].as_str().filter(|kind| KINDS.contains(kind)) else { return };
+    let cools = list(system, "services").any(|service| service == "cooling");
+    for (field, on, whose) in ONE_KIND {
+        if system.get(field).is_some() && !on.iter().any(|(k, cooling)| *k == kind && (!cooling || cools)) {
+            found.push(format!(
+                "{path}: system {id} is of kind {kind} and has `{field}`, which is {whose}: no method reads it here"
+            ));
+        }
+    }
+}
+
+/// What an exhaust unit says against itself: a supply air's coil, humidifier, humidity or variable flow, where it has
+/// no supply air. Known values only: a newer value is never an error.
+fn exhaust_contradictions(path: &str, system: &Value, found: &mut Vec<String>) {
+    if system["kind"] != "ventilationUnit" || system["type"] != "exhaust" {
+        return;
+    }
+    let supply = [
+        ("heatingCoil", &[json!(true)][..]),
+        ("coolingCoil", &[json!(true)][..]),
+        ("humidification", &[json!("steam"), json!("evaporative"), json!("evaporativeControlled")][..]),
+        ("humidityRequirement", &[json!("withTolerance"), json!("withoutTolerance")][..]),
+        ("variableAirflow", &[json!(true)][..]),
+    ];
+    for (field, values) in supply {
+        if values.contains(&system[field]) {
+            found.push(format!(
+                "{path}: system {} is an exhaust unit and has `{field}` {}: an exhaust unit has no supply air",
+                system["id"], system[field]
+            ));
+        }
+    }
+}
+
 /// What the building documents among `documents` say against themselves about their facts: an evidence entry pointing
 /// at a value its item does not have, a layer id given twice or the id of something else, a `within` that names no
-/// drawn or bounded space of the same storey, a space's DIN 277 use written as a classification, and a use profile of
-/// DIN/TS 18599-10 without the edition its number is from. A document holding conflicts is judged as the apps read it, each conflict settled by its first value.
+/// drawn or bounded space of the same storey, a space's DIN 277 use written as a classification, a use profile of
+/// DIN/TS 18599-10 without the edition its number is from, a shading control on a shading nothing moves or light
+/// redirected by no shading, and a supply air's coil, humidifier, humidity or variable flow on an exhaust unit. A
+/// document holding conflicts is judged as the apps read it, each conflict settled by its first value.
 pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
     let mut found = Vec::new();
     for (path, doc) in documents.iter().filter(|(path, _)| path.starts_with("buildings/")) {
@@ -59,12 +160,26 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
                 others.extend(item["id"].as_str());
             }
             for c in list(item, "classifications") {
+                let at = if at.is_empty() { "the building" } else { at };
                 if c["scheme"].as_str() == Some(DIN_18599_10) {
-                    let at = if at.is_empty() { "the building" } else { at };
                     found.push(format!(
                         "{path}: the use profile at {at} names no edition (de:din18599-10:<edition>): the editions \
                          number the profiles differently, so its number {} cannot be read",
                         c["value"]
+                    ));
+                }
+            }
+            // A shading's control needs something movable to control, and light is redirected only by blinds.
+            if let Some(shading @ ("none" | "overhang")) = item["shading"].as_str() {
+                if let Some(control) = item.get("shadingControl") {
+                    found.push(format!(
+                        "{path}: the opening at {at} has the shading control {control} on the shading {shading:?}, \
+                         which nothing moves"
+                    ));
+                }
+                if shading == "none" && item["lightRedirecting"] == true {
+                    found.push(format!(
+                        "{path}: the opening at {at} redirects light by its blinds and has the shading \"none\""
                     ));
                 }
             }
@@ -117,13 +232,17 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
                 }
             }
         }
+        for system in list(&doc, "systems") {
+            exhaust_contradictions(path, system, &mut found);
+        }
     }
     found
 }
 
 /// What a reader should know of the facts of the building documents among `documents`, without it being an error: a
 /// space with neither outline, seed nor area, which no reader can place and a calculation leaves out (valid since
-/// 0.1), and a received file that evidence or a declaration names but `received.json` does not list.
+/// 0.1), a received file that evidence or a declaration names but `received.json` does not list, and a fact of one kind
+/// of system on a system that no method reads it on.
 pub fn notes(documents: &BTreeMap<String, Value>) -> Vec<String> {
     let mut found = Vec::new();
     let received: HashSet<&str> = (documents.get("received.json").into_iter())
@@ -143,6 +262,9 @@ pub fn notes(documents: &BTreeMap<String, Value>) -> Vec<String> {
                     ));
                 }
             }
+        }
+        for system in list(&doc, "systems") {
+            system_notes(path, system, &mut found);
         }
         let mut named: Vec<String> = Vec::new();
         objects(&doc, &mut String::new(), &mut |_, item| {

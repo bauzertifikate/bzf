@@ -608,6 +608,125 @@ fn the_facts_of_0_4_are_checked() {
     }
 }
 
+/// The facts of 0.4 a balance by zones takes from a non-residential building: a space's occupancy and hot-water use,
+/// the types of lamps, cooling units, fan coils, water heaters and steam generators, a lighting system's light
+/// distribution and control, a ventilation unit's coils, humidification, humidity requirement and airflow control, a
+/// cooling unit's or a cooling heat pump's output, compressor, its control, condenser and chilled water, an opening's
+/// shading control, light redirection and solar-control glazing.
+#[test]
+fn the_zone_facts_of_0_4_are_checked() {
+    let s = Schemas::new();
+    let space = |extra: Value| {
+        let mut space = json!({"id": ID, "seed": [1000, 1000]});
+        space.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        building(json!({"id": ID, "level": 0, "spaces": [space]}))
+    };
+    let system = |extra: Value| {
+        let mut sys = json!({"id": ID});
+        sys.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        json!({"schema": "1.2", "id": ID, "systems": [sys]})
+    };
+    let opening = |extra: Value| {
+        let mut o = json!({"id": ID, "host": ID, "offset": 500, "width": 1200, "height": 1400});
+        o.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        let mut roof = o.clone();
+        roof.as_object_mut().unwrap().remove("offset");
+        roof["at"] = json!([1000, 1000]);
+        let mut dormer = o.clone();
+        dormer.as_object_mut().unwrap().remove("host");
+        dormer["bottom"] = json!(200);
+        json!({"schema": "1.2", "id": ID, "parts": [{"id": ID,
+            "storeys": [{"id": ID, "level": 0, "openings": [o]}], "roofOpenings": [roof],
+            "dormers": [{"id": ID, "kind": "shed", "outline": [[0, 0], [2000, 0], [2000, 2000], [0, 2000]], "eaves": 4800,
+                "top": 5500, "openings": [dormer]}]}]})
+    };
+    let valid = [
+        // Occupancy and the hot-water use, newer ones kept.
+        space(json!({"occupancy": "medium", "hotWaterUse": "showers"})),
+        space(json!({"occupancy": "veryHigh", "hotWaterUse": "spa"})),
+        space(
+            json!({"classifications": [{"scheme": "de:din18599-10:2025-10", "value": "14"}], "hotWaterUse": "largeKitchenDishwasher"}),
+        ),
+        // Types are open text: lamps, cooling units, fan coils, hot-water heaters, a steam generator.
+        system(json!({"kind": "lighting", "type": "ledBand", "power": 1.2})),
+        system(json!({"kind": "coolingUnit", "type": "multiSplit", "output": 14.0, "compressorControl": "inverter"})),
+        system(json!({"kind": "coolingUnit", "type": "chiller", "output": 42, "chilledWaterTemperature": 6,
+            "compressor": "pistonScroll", "compressorControl": "stages", "condenser": "air"})),
+        system(
+            json!({"kind": "coolingUnit", "type": "chiller", "compressor": "magneticBearing", "condenser": "seaWater",
+            "compressorControl": "hotGasBypass"}),
+        ),
+        system(
+            json!({"kind": "emitters", "type": "fanCoil", "services": ["cooling"], "chilledWaterTemperature": 16.5}),
+        ),
+        system(json!({"kind": "electricHeater", "type": "instantaneousHydraulic", "services": ["hotWater"]})),
+        system(json!({"kind": "electricHeater", "type": "steam", "carrier": "electricity"})),
+        // A heat pump that also cools, with its cooling facts; a changeover network states both temperatures.
+        system(json!({"kind": "heatPump", "type": "outdoorAir", "services": ["heating", "cooling"], "output": 30,
+            "coolingOutput": 24, "seer": 4.4, "compressor": "pistonScroll", "condenser": "air", "chilledWaterTemperature": 16})),
+        system(json!({"kind": "distribution", "services": ["heating", "cooling"], "flowTemperature": 35,
+            "chilledWaterTemperature": 16})),
+        // A lighting system's distribution and control, every member, none, and newer ones kept.
+        system(json!({"kind": "lighting", "type": "led", "lightDistribution": "directIndirect",
+            "lightingControl": {"daylight": "dimmedOffLatched", "presence": true, "constantLight": false, "separateDaylit": true}})),
+        system(json!({"kind": "lighting", "lightingControl": {}})),
+        system(json!({"kind": "lighting", "lightDistribution": "wallWasher",
+            "lightingControl": {"daylight": "scene", "dali": true}})),
+        // A unit's coils, humidification, humidity requirement and airflow control; newer values kept.
+        system(
+            json!({"kind": "ventilationUnit", "type": "supplyAndExhaust", "heatingCoil": true, "coolingCoil": false,
+            "humidification": "evaporativeControlled", "humidityRequirement": "withTolerance", "airflowControl": "C3R",
+            "variableAirflow": true}),
+        ),
+        system(json!({"kind": "ventilationUnit", "humidification": "ultrasonic", "humidityRequirement": "dewPoint",
+            "airflowControl": "C7"})),
+        // Shading, its control, light redirection and solar-control glazing on every kind of opening.
+        opening(json!({"shading": "externalBlinds", "shadingControl": "daylightTracking", "lightRedirecting": true,
+            "solarControl": true, "gValue": 0.3})),
+        opening(json!({"shading": "internalBlinds", "shadingControl": "motorised", "lightRedirecting": false})),
+        opening(json!({"shading": "rollerShutter", "shadingControl": "manual", "solarControl": false})),
+        opening(json!({"shadingControl": "byWeatherStation"})),
+    ];
+    for doc in valid {
+        let errors = s.errors("building", &doc);
+        assert!(errors.is_empty(), "{doc}: {errors:?}");
+    }
+    let invalid = [
+        space(json!({"occupancy": 2})),
+        space(json!({"hotWaterUse": 11})),
+        space(json!({"hotWaterUse": ["showers"]})),
+        system(json!({"kind": "lighting", "lightDistribution": 1})),
+        system(json!({"kind": "lighting", "lightingControl": "presence"})),
+        system(json!({"kind": "lighting", "lightingControl": {"presence": "ja"}})),
+        system(json!({"kind": "lighting", "lightingControl": {"daylight": 3}})),
+        system(json!({"kind": "lighting", "lightingControl": {"constantLight": 1}})),
+        system(json!({"kind": "lighting", "lightingControl": {"separateDaylit": "nein"}})),
+        system(json!({"kind": "ventilationUnit", "heatingCoil": "ja"})),
+        system(json!({"kind": "ventilationUnit", "coolingCoil": 0})),
+        system(json!({"kind": "ventilationUnit", "humidification": false})),
+        system(json!({"kind": "ventilationUnit", "humidityRequirement": 50})),
+        system(json!({"kind": "ventilationUnit", "airflowControl": 4})),
+        system(json!({"kind": "ventilationUnit", "variableAirflow": "C2"})),
+        system(json!({"kind": "coolingUnit", "compressor": ["screw"]})),
+        system(json!({"kind": "coolingUnit", "compressorControl": 3})),
+        system(json!({"kind": "coolingUnit", "condenser": true})),
+        system(json!({"kind": "coolingUnit", "chilledWaterTemperature": "6/12"})),
+        system(json!({"kind": "heatPump", "coolingOutput": -1})),
+        system(json!({"kind": "heatPump", "coolingOutput": "24 kW"})),
+        opening(json!({"shadingControl": true})),
+        opening(json!({"lightRedirecting": "ja"})),
+        opening(json!({"solarControl": "ja"})),
+    ];
+    for doc in invalid {
+        assert!(!s.errors("building", &doc).is_empty(), "{doc} passed");
+    }
+
+    // `bzf check` judges a system's field by the kinds the schema lists: its list is the schema's.
+    let schema = read(&dir().join("building.json"));
+    let listed = &schema["$defs"]["system"]["properties"]["kind"]["anyOf"][0]["enum"];
+    assert_eq!(listed, &json!(bzf::facts::KINDS), "bzf::facts::KINDS is not the schema's list of kinds");
+}
+
 /// A building of one storey holding `extra` (components, walls, slabs) and a construction `ID`, with `top` at its
 /// top level (installed, systems).
 fn inventory(storey: Value, top: Value) -> Value {
@@ -1044,6 +1163,8 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         ("building", "werkstatt-am-bach/Daten/buildings/019a5e01-0000-7000-8000-000000000002.json"),
         ("building", "anbau-mit-gaube/Daten/buildings/019a5e02-0000-7000-8000-000000000002.json"),
         ("building", "buero-am-kanal/Daten/buildings/019a5e03-0000-7000-8000-000000000002.json"),
+        ("building", "buero-am-markt/Daten/buildings/019a5e04-0000-7000-8000-000000000002.json"),
+        ("building", "buero-im-angebot/Daten/buildings/019a5e05-0000-7000-8000-000000000002.json"),
         ("plan-state", "buero-am-kanal/Daten/plans/019a5e03-0000-7000-8000-000000000011.json"),
         ("plan-import", "buero-am-kanal/Daten/imports/019a5e03-0000-7000-8000-000000000086.json"),
         ("result", "buero-am-kanal/Ergebnisse/Ökobilanz/Entwurf Index b/ergebnis.json"),
@@ -1083,6 +1204,21 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         "\"solid\"",
         "\"outcome\"",
         "\"$conflict\"",
+        "\"occupancy\"",
+        "\"lightDistribution\"",
+        "\"lightingControl\"",
+        "\"heatingCoil\"",
+        "\"coolingCoil\"",
+        "\"humidification\"",
+        "\"humidityRequirement\"",
+        "\"airflowControl\"",
+        "\"variableAirflow\"",
+        "\"compressorControl\"",
+        "\"shadingControl\"",
+        "\"lightRedirecting\"",
+        "\"solarControl\"",
+        "\"instantaneousElectronic\"",
+        "\"ledBand\"",
     ] {
         assert!(text.contains(field), "no {field} in the examples");
     }

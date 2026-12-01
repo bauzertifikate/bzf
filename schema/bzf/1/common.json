@@ -205,12 +205,12 @@
       "anyOf": [{ "enum": ["unventilated", "slightlyVentilated", "wellVentilated"] }, { "$ref": "#/$defs/newerValue" }]
     },
     "construction": {
-      "description": "A build-up that walls, slabs and roofs refer to by id: its layers, outside to inside.",
+      "description": "A build-up that walls, slabs and roofs refer to by id: its layers, in the order `layers` gives.",
       "type": "object",
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "name": { "description": "Its name.", "type": "string" },
-        "layers": { "description": "Outside to inside.", "type": "array", "items": { "$ref": "#/$defs/layer" } },
+        "layers": { "description": "Its layers in order: a wall's from the outside in; a roof's from the outside in; a slab's from its underside up (for a slab on the ground or over outdoor air, outside to inside; for a slab between storeys, from the ceiling below to the floor above; for a slab that is the building's top, from the room up to the weather side). A writer of 0.4 writes a slab's layers so (since 0.4: the text said only \"outside to inside\" before, which says nothing for a slab between storeys).", "type": "array", "items": { "$ref": "#/$defs/layer" } },
         "classifications": {
           "description": "Draft until spec 1.0. Which class the build-up belongs to in a named vocabulary, as its source or the planner states it (`classification`). Since 0.4.",
           "type": "array",

@@ -201,6 +201,20 @@ So every program that works on a project can add to it, whatever it reads of it.
     are as that import gave them; a quantity is then measured from it, else from the stored geometry, and every other
     derivation works on the stored geometry. Profiles are whole millimetres: a section that cannot be given within 1 %
     of its area, a curved profile and an oblique extrusion are kept as a solid or go with stated quantities.
+- **Facts for a balance by zones** (drafts since 0.4). A non-residential building of several zones is balanced by
+  DIN/TS 18599 zone by zone; the zones are derived from what the building states, never stored. A space states its
+  use profile (`de:din18599-10:<edition>`), its `occupancy` (`low`, `medium`, `high`) and, where its profile has
+  several cases of hot water, its `hotWaterUse` (names of the format's own, mapped in MAPPINGS.md). The systems state
+  what they serve (`serves`, `feeds`) and what they are: a lighting system its lamps (`type`), `power`,
+  `lightDistribution` and `lightingControl`; a ventilation unit its `heatingCoil`, `coolingCoil`, `humidification`,
+  `humidityRequirement`, `airflowControl` and `variableAirflow`; a cooling unit, or a heat pump that also cools, its
+  `type`, cooling output, `seer`, `compressor`, `compressorControl`, `condenser` and `chilledWaterTemperature`, and the
+  emitters it feeds (`fanCoil`); a water heater its `type`. Openings state how their shading is moved
+  (`shadingControl`), whether it redirects light (`lightRedirecting`) and whether their glazing is solar-control
+  glazing (`solarControl`). The standard conditions of a use (set points, hours, outside air, illuminance, internal
+  gains, hot water per m²) are the method's by profile and edition and are never stored; a fact a building does not
+  state is left out, and a method takes its own reading for it and lists it with its results. A slab's layers run from
+  its underside up, a wall's and a roof's from the outside in (`common.json` `construction`).
 - **Facts, not results.** The model stores facts about the building, as entered or received. What a method works out
   from them is never stored in it, by any app: areas, quantities, the U-value of a layered construction, an energy
   balance, a life-cycle assessment, a roadmap's figures, a rating. A value that a product's data sheet states (a
@@ -417,7 +431,7 @@ bzf verify examples/haus-am-hang/Ergebnisse/Energieberatung/Energieausweis/ergeb
 
 | Command | What it does |
 |---|---|
-| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount, a component's profile that is no simple ring, two deliveries of one material for one item, a kept solid its import does not hold, an import's outcome naming an item no document has or orphaned keys no earlier import of its model held), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Ends with 1 if a rule is broken |
+| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount, a component's profile that is no simple ring, two deliveries of one material for one item, a kept solid its import does not hold, a shading control or light redirection on no shading, a coil or humidifier on an exhaust unit, an import's outcome naming an item no document has or orphaned keys no earlier import of its model held), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Ends with 1 if a rule is broken |
 | `bzf pack [--history \| --share] <folder> <file.bzf>` | Writes the folder as one `.bzf` file: a snapshot without the store, `--history` with it, `--share` only what may leave the organisation |
 | `bzf unpack <file.bzf> <folder>` | Unpacks into a folder that is new or empty, refusing what the rules for reading refuse |
 | `bzf hash <document.json>` | The hash that results and issues name the document by ([HASHES.md](HASHES.md)) |
@@ -455,7 +469,12 @@ a column the model dropped, its stated reinforcement kept as orphaned; a curtain
 wall that holds two of the model's elements, its inventory (precast columns with a stated reinforcement ratio, footings and a ground slab under
 one delivery of reinforcing steel, a stair kept as its import's exact solid, a suspended ceiling, a roof pavilion
 with a curtain wall, a lift, a heat pump with its refrigerant), two variants (the second over the first), and a
-life-cycle result with figures for the building and each variant and its table of values per item. People,
+life-cycle result with figures for the building and each variant and its table of values per item.
+[`examples/buero-am-markt/`](examples/buero-am-markt/) is a fictional office of 2027 with drawn rooms and their use
+profiles, its heating, a meeting room's unit, a split unit, lighting with its control and blinds with theirs; its
+README names the zones a DIN/TS 18599 balance is expected to form from it.
+[`examples/buero-im-angebot/`](examples/buero-im-angebot/) is a fictional office at bid stage: storeys, an envelope
+and a room programme of stated spaces, the least a building states for a first balance by zones. People,
 projects and records in the examples are fictional. Referenced photographs, plans, invoices and issued PDFs are not
 included.
 

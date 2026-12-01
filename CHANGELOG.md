@@ -370,6 +370,126 @@ one; a reader of 0.3.0 knows none of the inventory and leaves it out, as VERSION
   value, counts a ratio and modelled bars both, and assumes a ratio for an item whose reinforcement is modelled.
 - A reader that knows none of it reads a layer of several materials with the name and values it always had.
 
+### Facts for a balance by zones of a non-residential building (drafts)
+
+What a non-residential building of several zones states so that a DIN/TS 18599 balance can form its zones, and each
+zone's lighting, air handling, cooling and hot water, from the building document: the rooms' planned use and what is
+installed. All are optional. Every document valid before stays valid and means what it meant, except one whose writer
+kept an unknown field of one of the names below in a way the check now reports (Migration). The zones are derived and
+never stored; the standard conditions of a use (set points, hours, outside air, illuminance, internal gains, hot water
+per m²) are the method's, by profile and edition, and are never stored either.
+
+- `building.json` on a space: `occupancy`, how densely the room is planned to be used, `low`, `medium` or `high`, the
+  three occupancies DIN/TS 18599-10 gives a profile's internal gains for, read in the edition of the space's profile
+  (not `internalGains`, which states a deviation; a method that prescribes its own occupancy does not read it); and
+  `hotWaterUse`, what the room is equipped for in hot water where its profile has several cases: `staffHandWashing`,
+  `allHandWashing`, `barracks`, `residentialHome`, `careWard`, `hotelUpper`, `hotelMiddle`, `hotelLower`,
+  `kitchenPreparation`, `kitchenDishwasher`, `largeKitchenPreparation`, `largeKitchenDishwasher`, `showers`,
+  `noShowers`. These names are the format's own; MAPPINGS.md maps each to its row of DIN/TS 18599-10:2025-10
+  Tabelle 10.
+- `building.json` system `type`, known values written into its description (the field stays open text): a cooling unit
+  `windowUnit`, `split`, `multiSplit`, `vrf`, `rooftop` (its air handling a ventilation unit it feeds), `chiller`,
+  `sorption`, `passive`; emitters `fanCoil`; an electric heater for hot water `instantaneousHydraulic`,
+  `instantaneousElectronic`, `storage` (and `direct` for one of unstated control); a generator of steam `steam` (a
+  boiler, an electric heater, a district heating station for district steam); lighting by lamp and gear, from `led`,
+  `ledBand`, `ledTube` and `ledBulb` to `sodium` and `mercury`.
+- A heat pump that also cools stays one system, a `heatPump` with `cooling` among its `services`, with its cooling
+  facts: `coolingOutput` (kW; `output` stays its heat), `seer` (whose description now names it), `compressor`,
+  `compressorControl`, `condenser` and `chilledWaterTemperature`.
+- `building.json` on a lighting system: `lightDistribution` (`direct`, `directIndirect`, `indirect`) and
+  `lightingControl` (`daylight`: `permanent`, `manual`, `dimmed`, `dimmedOff`, `dimmedLatched`, `dimmedOffLatched`;
+  `presence`, `constantLight`, `separateDaylit`, each a boolean). A member left out is not stated; `false` states the
+  system has not got it. `power`'s description says that for lighting it is the luminaires' with their gear.
+- `building.json` on a ventilation unit: `heatingCoil` and `coolingCoil` (booleans; what heats or cools a coil feeds
+  the unit, an electric coil has no feeder), `humidification` (`none`, `steam`, `evaporative`,
+  `evaporativeControlled`; a steam humidifier's steam comes from the system of type `steam` that feeds the unit),
+  `humidityRequirement` (`none`, `withTolerance`, `withoutTolerance`), `airflowControl` (DIN EN 16798-3:2017-11's `C1`
+  to `C6`, and `C2R`, `C3R` for C2 and C3 room by room as DIN/TS 18599-7:2025-10 Tabelle 12 has them),
+  `variableAirflow` (a boolean).
+- `building.json` on a cooling unit or a heat pump serving cooling: `compressor` (`pistonScroll`, `screw`, `turbo`),
+  `compressorControl` (`onOff`, `stages`, `slideValve`, `inverter`, `inletVanes`, `digitalScroll`), `condenser`
+  (`air`, `evaporative`, `dryCooler`), `chilledWaterTemperature` (°C, the design supply temperature; also on a
+  distribution or emitters serving `cooling`). `flowTemperature` keeps its meaning, the heating's: a network serving
+  heating and cooling states both.
+- `building.json` on an opening, a roof opening and a dormer opening: `shadingControl` (`manual`, `motorised`,
+  `daylightTracking`, by what the device does), `lightRedirecting` (a boolean: its blinds redirect daylight; `shading`
+  still says what and where they are) and `solarControl` (a boolean, solar-control glazing beside the `gValue`).
+- `common.json` `construction`, a stable schema: the order of a construction's layers is written out. A wall's run from
+  the outside in, a roof's from the outside in, a slab's from its underside up (outside to inside for a slab on the
+  ground or over outdoor air). The text said only "outside to inside" before, which says nothing for a slab between
+  storeys.
+- Each new field's description says what a reader that does not know it does (it keeps it and reads the item as
+  before) and that, absent, the field is not stated, and a method takes its own reading and lists it.
+- MAPPINGS.md: what DIN/TS 18599 (2025-10) takes from each field, with its clause, and that a zone and its standard
+  conditions are derived.
+
+What `bzf check` reports:
+
+- Errors:
+  - a `shadingControl` on an opening whose `shading` is `none` or `overhang`, and `lightRedirecting` `true` beside the
+    shading `none`;
+  - on a ventilation unit of type `exhaust`: `heatingCoil`, `coolingCoil` or `variableAirflow` `true`, a known
+    `humidification` other than `none`, or a known `humidityRequirement` other than `none` (an exhaust unit has no
+    supply air).
+- Notes:
+  - a fact of one kind of system on a system of another listed kind, or a heat pump's, distribution's or emitters'
+    cooling fact where their `services` do not include `cooling`: no method reads it there. A note, never an error, so
+    that a later edition can read a fact on more kinds; a system of a kind newer than the schema's list is not judged.
+- The library's list of system kinds (`bzf::facts::KINDS`) is tested against the schema's.
+- Not yet: the rules do not reach the systems and openings a variant's changes add or set; its derived state is not
+  run through them, as for the earlier rules of facts.
+
+Examples:
+
+- New example project [`examples/buero-am-markt/`](examples/buero-am-markt/): a fictional office of 2027 with drawn
+  rooms of eight use profiles, a tea kitchen stated within the open-plan office, a boiler with radiators and a unit's
+  heating coil, a split unit with an inverter, lighting per storey with its control, instantaneous water heaters,
+  blinds with their control, light-redirecting blinds and solar-control glazing. Its README names the zones a balance
+  by DIN/TS 18599-1 is expected to form, with their rooms, areas, conditioning and every reading they rest on; the
+  format stores none of them.
+- New example project [`examples/buero-im-angebot/`](examples/buero-im-angebot/): a fictional office at bid stage, the
+  least a building states for a first balance by zones: storeys, an envelope of layered constructions, a room
+  programme of stated spaces with their profiles, and one statement per service. Its README names the zones and how a
+  method shares each storey's envelope among them.
+- Both are validated against the unchanged 0.3.0 schemas too.
+- Slabs whose layers ran top down are turned to run from the underside up: the ground slab and the roof deck of
+  [`examples/buero-am-kanal/`](examples/buero-am-kanal/) (in its building and in both imports of its model, so that
+  the ground slab's kept solid stays valid), and the storage floor of
+  [`examples/werkstatt-am-bach/`](examples/werkstatt-am-bach/). Their expected solids are unchanged (a slab has no
+  solids per layer). The office's life-cycle result names its building and its import by their new hashes; its figures
+  and its table are unchanged, as no figure depends on a layer's place in the order.
+
+Migration:
+
+- A writer that uses one of the additions writes building `1.2`, as for the other additions of 0.4.
+- A slab whose layers a writer wrote top down (for a roof deck, outside to inside by the earlier text) is read from its
+  underside up from here: a writer turns its layers, keeping their ids. Nothing in the format reads a slab's layer
+  order today (a U-value does not depend on it; a slab's solid is its whole thickness), so no figure moves; an
+  element that names a slab's layer by its index is renumbered with it.
+- Newly typed names. A document whose writer kept an unknown field of one of these names is not valid from here where
+  its shape is another, and is reported by `bzf check` where it is of this shape but contradicts the rules above; no
+  writer is known to have written one: on a space `occupancy`, `hotWaterUse`; on a system `lightDistribution`,
+  `lightingControl`, `heatingCoil`, `coolingCoil`, `humidification`, `humidityRequirement`, `airflowControl`,
+  `variableAirflow`, `coolingOutput`, `compressor`, `compressorControl`, `condenser`, `chilledWaterTemperature`; on an
+  opening, roof opening and dormer opening `shadingControl`, `lightRedirecting`, `solarControl`.
+- A cooling unit a writer recorded for a heat pump that also cools (`type` `heatPump`, say) is kept as a type this
+  edition does not list; a writer of 0.4 writes the heat pump once, as a `heatPump` serving `cooling`.
+- An electric heater of type `storage` is a storage heater for heating or a storage water heater for hot water, by its
+  `services`, as a writer would have meant it before; `direct` serving hot water is an instantaneous water heater of
+  unstated control.
+
+What an older reader makes of these (a reader of 0.3.0, or a validator or `bzf check` of a draft of 0.4 before them):
+
+- It validates and keeps every new field and value: the objects are open, and every new value of a listed set is a
+  newer value to it. Its `bzf check` reports none of the errors and notes above.
+- It reads a space without occupancy or hot-water use, a lighting system without distribution or control, a unit
+  without coils, humidification or airflow control, a cooling unit or heat pump without its cooling facts, and an
+  opening without shading control, light redirection or solar-control glazing: each as not stated, which its method
+  answers as it did before.
+- It takes a lamp, cooling-unit, fan-coil, water-heater or steam type it does not list as a type it does not know. It
+  reads a heat pump serving cooling as it did, without its cooling output.
+- It reads a slab's layers in the order they stand; for the order it took no meaning from before, nothing changes.
+
 ### Walls between parts, roof openings and dormers (drafts)
 
 Three additions to `building.json`, all optional. Every document valid under 0.3.0 stays valid and means what it

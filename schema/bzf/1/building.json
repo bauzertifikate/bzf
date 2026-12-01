@@ -350,6 +350,14 @@
           "additionalProperties": true
         },
         "internalGains": { "description": "Its internal heat gains, W/m², where they differ from the method's standard conditions for its use (EPBD Annex I 4(j)).", "type": "number", "minimum": 0 },
+        "occupancy": {
+          "description": "How densely the room is planned to be used, as the planner or the room programme states it: `low`, `medium` or `high`, the three occupancies DIN/TS 18599-10 gives a use profile's internal gains for (Anhang A), read in the edition of the space's `de:din18599-10` profile. A fact of the planned use, as the profile is; the gains, hours and set points a method takes for the profile at that occupancy are the method's and are never stored (they are not `internalGains`, which states a deviation). A method that prescribes its own occupancy for a certificate takes that one and does not read this. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know the field keeps it and reads the space as before. Since 0.4.",
+          "anyOf": [{ "enum": ["low", "medium", "high"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "hotWaterUse": {
+          "description": "What the room is equipped for in hot water, where the space's use profile has several cases of hot water by use: `staffHandWashing` or `allHandWashing` (a school's hand washing for its staff only, or for all), `barracks`, `residentialHome` or `careWard` (showers and washing in barracks, in homes and lodgings, on a hospital's or care home's wards), `hotelUpper`, `hotelMiddle` or `hotelLower` (a hotel's category), `kitchenPreparation` or `kitchenDishwasher` (a kitchen preparing food and rinsing by hand, or with a dishwasher; for a commercial kitchen, up to 500 meals a day), `largeKitchenPreparation` or `largeKitchenDishwasher` (a commercial kitchen of more than 500 meals a day), `showers` or `noShowers` (a workshop or hall with showers, or without). The names are the format's own, not a norm's: MAPPINGS.md gives the row of DIN/TS 18599-10:2025-10's hot water by use (Tabelle 10) that each stands for with each profile. A fact of the room's equipment; the hot water per m² a method takes for it is the method's and is never stored. One per space. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the space as before. Since 0.4.",
+          "anyOf": [{ "enum": ["staffHandWashing", "allHandWashing", "barracks", "residentialHome", "careWard", "hotelUpper", "hotelMiddle", "hotelLower", "kitchenPreparation", "kitchenDishwasher", "largeKitchenPreparation", "largeKitchenDishwasher", "showers", "noShowers"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
         "condition": { "$ref": "#/$defs/condition" },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "evidence": {
@@ -499,6 +507,18 @@
             { "$ref": "common.json#/$defs/newerValue" }
           ]
         },
+        "shadingControl": {
+          "description": "How its movable shading is moved, as installed or planned: `manual` (by a person, a motor switched by hand included), `motorised` (by a motor on a timer or a sun or wind sensor, closing fully), `daylightTracking` (its slats' angle or cut-off follows the daylight, and it opens again by itself). What a method makes of it (DIN/TS 18599-4:2025-10 Tabelle 16 credits only the last as automatic) is the method's. Only beside a movable `shading`: on `none` or an `overhang`, `bzf check` reports an error. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "anyOf": [{ "enum": ["manual", "motorised", "daylightTracking"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lightRedirecting": {
+          "description": "Whether its blinds or louvres redirect daylight into the depth of the room (light-redirecting slats), `true`, or not, `false`, as the product states it; `shading` still says what and where they are. A reader takes it beside blinds only; `true` on `shading` `none` is an error of `bzf check`. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "solarControl": {
+          "description": "Whether its glazing is solar-control glazing (Sonnenschutzverglasung), as the product or the planner states it, beside its `gValue`. A fact of the product; what a method makes of it (the reference building of GModG 2027 Anlage 2 Nr. 1.14 takes it into account) is the method's. Absent, it is not stated. A reader that does not know it keeps it and reads the glazing by its `gValue` as before. Since 0.4.",
+          "type": "boolean"
+        },
         "product": { "$ref": "common.json#/$defs/product" },
         "solid": {
           "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`host`, `offset`, `sill`, `width`, `height`). A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
@@ -552,6 +572,18 @@
             { "enum": ["none", "rollerShutter", "externalBlinds", "internalBlinds", "awning", "overhang"] },
             { "$ref": "common.json#/$defs/newerValue" }
           ]
+        },
+        "shadingControl": {
+          "description": "How its movable shading is moved, as installed or planned: `manual` (by a person, a motor switched by hand included), `motorised` (by a motor on a timer or a sun or wind sensor, closing fully), `daylightTracking` (its slats' angle or cut-off follows the daylight, and it opens again by itself). What a method makes of it (DIN/TS 18599-4:2025-10 Tabelle 16 credits only the last as automatic) is the method's. Only beside a movable `shading`: on `none` or an `overhang`, `bzf check` reports an error. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "anyOf": [{ "enum": ["manual", "motorised", "daylightTracking"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lightRedirecting": {
+          "description": "Whether its blinds or louvres redirect daylight into the depth of the room (light-redirecting slats), `true`, or not, `false`, as the product states it; `shading` still says what and where they are. A reader takes it beside blinds only; `true` on `shading` `none` is an error of `bzf check`. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "solarControl": {
+          "description": "Whether its glazing is solar-control glazing (Sonnenschutzverglasung), as the product or the planner states it, beside its `gValue`. A fact of the product; what a method makes of it (the reference building of GModG 2027 Anlage 2 Nr. 1.14 takes it into account) is the method's. Absent, it is not stated. A reader that does not know it keeps it and reads the glazing by its `gValue` as before. Since 0.4.",
+          "type": "boolean"
         },
         "product": { "$ref": "common.json#/$defs/product" },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
@@ -666,6 +698,18 @@
             { "enum": ["none", "rollerShutter", "externalBlinds", "internalBlinds", "awning", "overhang"] },
             { "$ref": "common.json#/$defs/newerValue" }
           ]
+        },
+        "shadingControl": {
+          "description": "How its movable shading is moved, as installed or planned: `manual` (by a person, a motor switched by hand included), `motorised` (by a motor on a timer or a sun or wind sensor, closing fully), `daylightTracking` (its slats' angle or cut-off follows the daylight, and it opens again by itself). What a method makes of it (DIN/TS 18599-4:2025-10 Tabelle 16 credits only the last as automatic) is the method's. Only beside a movable `shading`: on `none` or an `overhang`, `bzf check` reports an error. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "anyOf": [{ "enum": ["manual", "motorised", "daylightTracking"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lightRedirecting": {
+          "description": "Whether its blinds or louvres redirect daylight into the depth of the room (light-redirecting slats), `true`, or not, `false`, as the product states it; `shading` still says what and where they are. A reader takes it beside blinds only; `true` on `shading` `none` is an error of `bzf check`. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "solarControl": {
+          "description": "Whether its glazing is solar-control glazing (Sonnenschutzverglasung), as the product or the planner states it, beside its `gValue`. A fact of the product; what a method makes of it (the reference building of GModG 2027 Anlage 2 Nr. 1.14 takes it into account) is the method's. Absent, it is not stated. A reader that does not know it keeps it and reads the glazing by its `gValue` as before. Since 0.4.",
+          "type": "boolean"
         },
         "product": { "$ref": "common.json#/$defs/product" },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
@@ -972,7 +1016,7 @@
           ]
         },
         "type": {
-          "description": "Its type within its kind. Known values: a boiler `standard`, `lowTemperature` or `condensing`; a heat pump by its source, `outdoorAir`, `exhaustAir`, `ground` or `water`; an electric heater `storage` or `direct`; a thermal storage `hotWater`, `buffer` or `combined`; emitters `radiators`, `underfloor`, `wallOrCeiling` or `air`; a ventilation unit `exhaust` or `supplyAndExhaust`; a charging point `ac` or `dc`; a meter by what it measures (a carrier); automation `bacs`, `roomControl`, `indoorQualitySensors` or `indoorQualityControls`; a lift `traction` or `hydraulic`; an escalator `escalator` or `movingWalk`; a tank by what it holds, `heatingOil`, `water`, `rainwater` or `sprinkler`. Any other is kept.",
+          "description": "Its type within its kind. Known values: a boiler `standard`, `lowTemperature` or `condensing`; a heat pump by its source, `outdoorAir`, `exhaustAir`, `ground` or `water`; an electric heater `storage` or `direct`; a thermal storage `hotWater`, `buffer` or `combined`; emitters `radiators`, `underfloor`, `wallOrCeiling` or `air`; a ventilation unit `exhaust` or `supplyAndExhaust`; a charging point `ac` or `dc`; a meter by what it measures (a carrier); automation `bacs`, `roomControl`, `indoorQualitySensors` or `indoorQualityControls`; a lift `traction` or `hydraulic`; an escalator `escalator` or `movingWalk`; a tank by what it holds, `heatingOil`, `water`, `rainwater` or `sprinkler`. Since 0.4: a cooling unit `windowUnit` (a window or wall unit), `split`, `multiSplit`, `vrf`, `rooftop` (a compact unit on the roof whose coil is its own refrigerant circuit's evaporator; its air handling is written as a `ventilationUnit` it feeds, with the coil), `chiller` (a compression chiller on chilled water), `sorption` (an absorption or adsorption chiller) or `passive` (cooling without a compressor: from a ground probe or ground water through a heat exchanger, or by an earth-air heat exchanger), a room unit's size following from its `output`; a heat pump that also cools is one system, a `heatPump` with `cooling` among its `services` and its source as its type, with its cooling facts (`coolingOutput`, `seer`, `compressor`, `condenser`, `compressorControl`, `chilledWaterTemperature`), and is not written again as a cooling unit; a generator of steam (for a unit's steam humidifier) `steam`: a `boiler` by its `carrier`, an `electricHeater`, or a `districtHeatingStation` for district steam; emitters also `fanCoil` (fan coil units); an electric heater for hot water `instantaneousHydraulic` or `instantaneousElectronic` (an instantaneous water heater, hydraulically or electronically controlled; `direct` is one of unstated control) or `storage` (a storage water heater); lighting by its lamps and their gear, `led` (LED luminaires), `ledBand` (LED light bands), `ledTube` (LED tubes in place of fluorescent tubes), `ledBulb` (LED lamps in place of incandescent lamps), `fluorescentElectronic`, `fluorescentLowLoss` or `fluorescentMagnetic` (fluorescent tubes on electronic, low-loss or conventional gear), `t5` (T5 tubes on electronic gear), `compactElectronic`, `compactLowLoss`, `compactMagnetic` or `compactIntegrated` (compact fluorescent lamps, the last with their gear built in), `halogen`, `incandescent`, `highPressure` (a high-pressure discharge lamp of unstated kind), `metalHalideElectronic`, `metalHalideMagnetic`, `sodium` or `mercury`; lamps of several kinds are several lighting systems. Any other is kept.",
           "type": "string"
         },
         "services": { "description": "The energy services it serves.", "type": "array", "items": { "$ref": "common.json#/$defs/service" } },
@@ -988,8 +1032,8 @@
         "heatRecovery": { "description": "A ventilation unit's heat recovery efficiency, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "efficiency": { "description": "A generator's seasonal efficiency as its data sheet or an assessment gives it, as a fraction (EPBD Art. 16(1): energy performance of building services).", "type": "number", "exclusiveMinimum": 0 },
         "scop": { "description": "A heat pump's seasonal coefficient of performance (SCOP) or seasonal performance factor (Jahresarbeitszahl), as stated.", "type": "number", "exclusiveMinimum": 0 },
-        "seer": { "description": "A cooling unit's seasonal energy efficiency ratio (SEER), as stated (EPBD Annex I 4(d), Art. 16(1)).", "type": "number", "exclusiveMinimum": 0 },
-        "power": { "description": "Rated electrical input power, kW: built-in lighting (EPBD Annex I 4(f)), fans, pumps.", "type": "number", "minimum": 0 },
+        "seer": { "description": "A cooling unit's seasonal energy efficiency ratio (SEER), as stated (EPBD Annex I 4(d), Art. 16(1)); since 0.4 also a heat pump's whose `services` include `cooling`, for its cooling.", "type": "number", "exclusiveMinimum": 0 },
+        "power": { "description": "Rated electrical input power, kW: built-in lighting (EPBD Annex I 4(f)), fans, pumps. For lighting, that of the luminaires with their gear, not of the lamps alone.", "type": "number", "minimum": 0 },
         "airflow": { "description": "A ventilation unit's design air volume flow, m³/h (EPBD Annex I 4(e)).", "type": "number", "minimum": 0 },
         "specificFanPower": { "description": "A ventilation unit's specific fan power, W/(m³/h).", "type": "number", "minimum": 0 },
         "insulation": {
@@ -1037,6 +1081,66 @@
         "speed": { "description": "A lift's or escalator's rated speed, m/s. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
         "stops": { "description": "How many stops a lift serves. Since 0.4.", "type": "integer", "minimum": 2 },
         "travel": { "description": "A lift's travel or an escalator's rise, mm: from the lowest stop to the highest. Since 0.4.", "type": "integer", "minimum": 0 },
+        "lightDistribution": {
+          "description": "How a lighting system's luminaires send out their light: `direct`, `directIndirect` or `indirect`, the kinds of DIN/TS 18599-4:2025-10 Tabelle 5, as planned or installed. A method needs it only where the system's `power` is not stated. On a lighting system (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["direct", "directIndirect", "indirect"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lightingControl": {
+          "description": "How a lighting system is switched, as installed or planned. `daylight`, its control by daylight: `permanent` (on through the hours of use), `manual` (switched by a person), `dimmed` (dimmed by daylight, never switched off), `dimmedOff` (dimmed and switched off by daylight), `dimmedLatched` or `dimmedOffLatched` (as those two, but not switched on again by itself); `presence`, switched by presence detection; `constantLight`, a dimmable system held at a constant illuminance as its lamps age; `separateDaylit`, the luminaires near the windows are switched apart from the others. DIN/TS 18599-4:2025-10 reads them in Tabellen 26 and 29, 5.4.6 and 5.2.2. Each member is a fact of its own: `false` states that the system has not got it, a member left out is not stated, and a method takes its own reading for it, which it lists with its results. On a lighting system (`bzf check` notes it elsewhere). A reader that does not know it keeps it and reads the system as before, without a control. Since 0.4.",
+          "type": "object",
+          "properties": {
+            "daylight": { "anyOf": [{ "enum": ["permanent", "manual", "dimmed", "dimmedOff", "dimmedLatched", "dimmedOffLatched"] }, { "$ref": "common.json#/$defs/newerValue" }] },
+            "presence": { "type": "boolean" },
+            "constantLight": { "type": "boolean" },
+            "separateDaylit": { "type": "boolean" }
+          },
+          "additionalProperties": true
+        },
+        "heatingCoil": {
+          "description": "Whether a ventilation unit heats its supply air with a coil (`true`) or not (`false`), as installed or planned. What heats a water coil feeds the unit (`feeds` of the heating's distribution or generator); an electric coil has no feeder, and the unit's `carrier` is `electricity`. On a ventilation unit (`bzf check` notes it elsewhere), and never `true` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "coolingCoil": {
+          "description": "Whether a ventilation unit cools its supply air with a coil (`true`) or not (`false`), as installed or planned. What cools the coil feeds the unit (`feeds` of a chiller or a heat pump serving `cooling`, or of a room unit whose refrigerant circuit it is on). On a ventilation unit (`bzf check` notes it elsewhere), and never `true` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "humidification": {
+          "description": "How a ventilation unit humidifies its supply air, as installed or planned: `none`, `steam` (a steam humidifier), `evaporative` (an evaporative humidifier whose output is not controlled) or `evaporativeControlled` (one whose output is). A steam humidifier's steam comes from the system of type `steam` that feeds the unit (an electric steam generator, a boiler by its carrier, district steam). On a ventilation unit (`bzf check` notes it elsewhere), and only `none` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["none", "steam", "evaporative", "evaporativeControlled"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "humidityRequirement": {
+          "description": "The humidity a ventilation unit is planned to hold its supply air at, as DIN/TS 18599-3:2025-10 7.2 and Tabelle 7 tell them apart: `none`, `withTolerance` (a range as for usual occupied rooms) or `withoutTolerance` (a range held without tolerance, as for a museum or a laboratory). A planned fact of the installation, not a use profile's standard condition. On a ventilation unit (`bzf check` notes it elsewhere), and only `none` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["none", "withTolerance", "withoutTolerance"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "airflowControl": {
+          "description": "How a ventilation unit's air flow follows the demand, by the control classes of DIN EN 16798-3:2017-11 (IDA-C): `C1` constant, `C2` switched by hand, `C3` by time, `C4` by presence, `C5` by the number of people, `C6` by gas sensors (CO₂, mixed gas); `C2R` and `C3R` are C2 and C3 room by room rather than for all the unit serves, as DIN/TS 18599-7:2025-10 Tabelle 12 tells them apart. As installed or planned. On a ventilation unit (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["C1", "C2", "C2R", "C3", "C3R", "C4", "C5", "C6"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "variableAirflow": {
+          "description": "Whether a ventilation unit's supply flow varies with the cooling load of the rooms it serves (`true`, a variable air volume system) or not (`false`), as installed or planned. On a ventilation unit (`bzf check` notes it elsewhere), and never `true` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "coolingOutput": {
+          "description": "A heat pump's nominal cooling output, kW, where its `services` include `cooling`; its `output` stays its heat. A cooling unit states its cooling as `output`. On a heat pump whose `services` include `cooling` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "number",
+          "minimum": 0
+        },
+        "compressor": {
+          "description": "A chiller's or a heat pump's compressor, as its data sheet states it: `pistonScroll` (a piston or scroll compressor), `screw` or `turbo`; the kinds DIN/TS 18599-7:2025-10 Tabellen 24 and 26 tell apart. On a cooling unit, or a heat pump whose `services` include `cooling` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["pistonScroll", "screw", "turbo"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "compressorControl": {
+          "description": "How a chiller's, a heat pump's or a room unit's compressor follows the load, as its data sheet states it: `onOff` (switched on and off), `stages` (several compressors or stages switched), `slideValve` (a screw compressor's slide valve), `inverter` (its speed varied), `inletVanes` (a turbo compressor's inlet guide vanes), `digitalScroll` (a scroll compressor unloaded in pulses). The method maps it to its classes (DIN/TS 18599-7:2025-10 Tabellen 23 and 25 for a chiller, Tabelle 38 for a room unit). On a cooling unit, or a heat pump whose `services` include `cooling` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["onOff", "stages", "slideValve", "inverter", "inletVanes", "digitalScroll"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "condenser": {
+          "description": "How a chiller or a heat pump serving `cooling` rejects its heat, as planned or as its data sheet states it: `air` (air-cooled), `evaporative` (water-cooled over an evaporative cooling tower) or `dryCooler` (water-cooled over a dry cooler). On a cooling unit, or a heat pump whose `services` include `cooling` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["air", "evaporative", "dryCooler"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "chilledWaterTemperature": {
+          "description": "The chilled water's design supply temperature, °C, as planned (6 °C, 16 °C): on a cooling unit or a heat pump that makes chilled water, or on a distribution or emitters serving `cooling`. The temperature level a method reads from it is the method's. `flowTemperature` stays the heating's, so a network serving heating and cooling states both. On those kinds (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "number"
+        },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "classifications": {
           "description": "Which class the system belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",

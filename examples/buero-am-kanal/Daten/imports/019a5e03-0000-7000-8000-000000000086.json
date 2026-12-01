@@ -1250,13 +1250,13 @@
           "name": "Decke STB 25",
           "layers": [
             {
-              "id": "019a5e03-0000-7000-8000-000000000062",
+              "id": "019a5e03-0000-7000-8000-000000000064",
               "material": {
-                "name": "Bitumenbahn",
-                "lambda": 0.17,
-                "density": 1100
+                "name": "Stahlbeton C30/37",
+                "lambda": 2.3,
+                "density": 2400
               },
-              "thickness": 0.01
+              "thickness": 0.25
             },
             {
               "id": "019a5e03-0000-7000-8000-000000000063",
@@ -1268,13 +1268,13 @@
               "thickness": 0.24
             },
             {
-              "id": "019a5e03-0000-7000-8000-000000000064",
+              "id": "019a5e03-0000-7000-8000-000000000062",
               "material": {
-                "name": "Stahlbeton C30/37",
-                "lambda": 2.3,
-                "density": 2400
+                "name": "Bitumenbahn",
+                "lambda": 0.17,
+                "density": 1100
               },
-              "thickness": 0.25
+              "thickness": 0.01
             }
           ],
           "source": {
@@ -1294,15 +1294,6 @@
           "name": "Bodenplatte STB 30",
           "layers": [
             {
-              "id": "019a5e03-0000-7000-8000-000000000065",
-              "material": {
-                "name": "Stahlbeton C30/37",
-                "lambda": 2.3,
-                "density": 2400
-              },
-              "thickness": 0.3
-            },
-            {
               "id": "019a5e03-0000-7000-8000-000000000066",
               "material": {
                 "name": "XPS 035",
@@ -1310,6 +1301,15 @@
                 "density": 30
               },
               "thickness": 0.14
+            },
+            {
+              "id": "019a5e03-0000-7000-8000-000000000065",
+              "material": {
+                "name": "Stahlbeton C30/37",
+                "lambda": 2.3,
+                "density": 2400
+              },
+              "thickness": 0.3
             }
           ]
         },

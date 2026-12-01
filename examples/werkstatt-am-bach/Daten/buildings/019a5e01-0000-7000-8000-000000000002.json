@@ -570,15 +570,6 @@
       "name": "Lagerboden",
       "layers": [
         {
-          "id": "019a5e01-0000-7000-8000-000000000026",
-          "material": {
-            "name": "Holzwerkstoffplatte",
-            "lambda": 0.13,
-            "density": 600
-          },
-          "thickness": 0.02
-        },
-        {
           "id": "019a5e01-0000-7000-8000-000000000027",
           "material": {
             "name": "Holzbalken",
@@ -586,6 +577,15 @@
             "density": 500
           },
           "thickness": 0.18
+        },
+        {
+          "id": "019a5e01-0000-7000-8000-000000000026",
+          "material": {
+            "name": "Holzwerkstoffplatte",
+            "lambda": 0.13,
+            "density": 600
+          },
+          "thickness": 0.02
         }
       ]
     },
