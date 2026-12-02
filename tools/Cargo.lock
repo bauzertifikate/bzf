@@ -102,6 +102,7 @@ name = "bzf"
 version = "0.3.0"
 dependencies = [
  "base64ct",
+ "bzf-inventory",
  "bzf-solids",
  "jsonschema",
  "p256",
@@ -120,6 +121,14 @@ dependencies = [
  "bzf",
  "bzf-solids",
  "jsonschema",
+ "serde_json",
+]
+
+[[package]]
+name = "bzf-inventory"
+version = "0.3.0"
+dependencies = [
+ "bzf-solids",
  "serde_json",
 ]
 

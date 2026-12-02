@@ -8,7 +8,8 @@
 pub mod archive;
 pub mod canonical;
 pub mod facts;
-pub mod inventory;
+/// The inventory's rule: where each amount comes from, whether a kept solid counts (the crate `bzf-inventory`).
+pub use bzf_inventory as inventory;
 pub mod outcome;
 pub mod project;
 pub mod schemas;

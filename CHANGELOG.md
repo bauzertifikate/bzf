@@ -23,6 +23,54 @@
   from the walls of each storey, the thermal bridges at the method's value. Its figures are illustrative.
   `examples/Haus am Hang.bzf` packed again. README ("Results beside the model") and MAPPINGS say the same.
 
+### An element without a plate beside plated ones
+
+- `building.json` `installed`: where only some elements of an item carry plates, the item is still its plates (as
+  SOLIDS.md makes its solids), and an element of it without a plate has no source: its amount is what the method
+  assumes, and `bzf check` notes the item and the element. `bzf-inventory` had called that element's amount
+  `Elsewhere`, its owner's layer, which nothing counted. Items whose elements all carry plates, or none, are as before.
+
+### No geometry from an extrusion of no valid section
+
+- `building.json` `installed`: a component whose extrusion's profile is no simple ring, or whose holes do not lie apart
+  inside it, is an error (as before) and has no geometry: a quantity its source states gives its amount (`Stated`),
+  else the method assumes (`Open`), as for a component without a body. `bzf-inventory` said `Geometry` for it while
+  SOLIDS.md gives it no solid. A stated ratio in it needs that stated volume, else it is `Open` too. The check of the section is one function, used by both.
+
+### Two deliveries of reinforcement, whatever their names
+
+- `building.json` `installed`: two entries of the role `reinforcement` covering one item are an error, as two entries
+  of one material are, whatever their names; a calculation counts neither. `bzf check` now reports it
+  (`bzf-inventory`'s `contradictions` asks `Inventory::reinforcement`, which already said neither counts); before,
+  the document passed while its reinforcement counted for nothing. A document with such entries is now in error.
+
+### An opening counted by its area (draft)
+
+- `building.json` `installed`, the rule of where an amount comes from: an opening, in a wall, a roof or a dormer's
+  wall, holds no material of the building and is counted as a whole, by its product; its amount by geometry is its
+  area, `width` × `height` in m² in its wall's elevation or the roof's plane, and its count, one. Never its kept
+  solid, which is what it takes out of its wall. Without a width and a height above zero it has none, and is what the
+  method assumes. A curtain wall's field runs to its members' axes and its members are components counted as such, so
+  a method takes a dataset of the field's glazing alone. An entry covering an opening covers the material it names in
+  it, as in any item, and does not replace its area. Until now the rule gave an opening no amount.
+- Roof openings and dormers' openings are items of the inventory: an installed entry may cover them (`covers.items`),
+  where it was an error before. `bzf-inventory`: `area`, and `Kind::RoofOpening` and `Kind::DormerOpening`.
+- A reader rule: no document changes, every document valid before stays valid and means what it meant.
+
+### The inventory's rule as a library of its own
+
+- New library `bzf-inventory` in [`tools/inventory`](tools/inventory/): where an amount of a material in an item
+  comes from, whether an item's kept solid counts, which items an installed entry covers, and what a building says
+  against itself about its inventory, each one function, as `bzf check` has used them since 0.4. It is the code of
+  `bzf::inventory` moved unchanged, with `settled` (a document holding conflicts as the apps read it) and the tests
+  of the rule; `bzf::inventory` and `bzf::schemas::settled` are the same items, re-exported. It depends on
+  `serde_json` and `bzf-solids` only, so that a program can pin it by commit without the `bzf` program's archive,
+  signature and schema code. Its [README](tools/inventory/README.md) says what each function answers.
+- `Inventory::materials`, public: the main materials an item holds, as the rule reads them (an element's one layer of
+  its owner, a dormer's three constructions), so that a program asks the source of each without reading the
+  building's constructions a second way.
+- `bzf check` reports exactly what it did. No schema, rule or example changes.
+
 ### The two offices' levels as the format defines them
 
 - `examples/buero-am-markt` and `examples/buero-im-angebot` took a storey's `level` for its finished floor and put
