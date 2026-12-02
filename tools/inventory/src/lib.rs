@@ -12,6 +12,7 @@
 //! What each function answers, for a program that counts a building's materials:
 //!
 //! - [`items`] and [`Inventory::items`]: what the items of the inventory are, each with its [`Kind`], storey and part.
+//! - [`Inventory::materials`]: which materials an item holds, so that a program knows which names to ask about.
 //! - [`Inventory::amount`]: where the amount of one material in one item comes from ([`Amount`]): a delivery, two
 //!   deliveries (an error), the item's geometry, a quantity its source states, a ratio, a share of no stated basis,
 //!   modelled reinforcement, nothing in the building, or elsewhere (its elements, its owner's layer).
@@ -402,9 +403,12 @@ impl<'a> Inventory<'a> {
         Some(if changed.is_empty() { Kept::Valid } else { Kept::Changed(changed) })
     }
 
-    /// The main materials of `item`: a component's material, and the layers' materials (and those of their parts) of
-    /// the constructions it names, for an element the one layer of its owner's construction it is.
-    fn materials(&self, item: &Item<'a>) -> Vec<&'a Value> {
+    /// The main materials of `item`, as the building writes them (common.json `material`): a component's material,
+    /// and the layers' materials (and those of their parts) of the constructions it names, for an element the one
+    /// layer of its owner's construction it is, for a dormer those of its front, cheeks and roof. The names a program
+    /// asks [`Inventory::amount`] for: each material's name, unless it is only its constituents (`constituentsOnly`),
+    /// and the names of each one's `constituents`. An opening and a system hold none.
+    pub fn materials(&self, item: &Item<'a>) -> Vec<&'a Value> {
         let v = item.value;
         let mut out: Vec<&Value> = v.get("material").into_iter().collect();
         let mut layers_of = |id: Option<&str>, only: Option<usize>| {

@@ -314,6 +314,37 @@ fn an_item_made_of_elements_is_counted_once_by_its_elements() {
     assert_eq!(amount(&tree, e2, "KVH"), Amount::Elsewhere);
 }
 
+/// The names of the main materials of the item `id`, in the order the building gives them.
+fn materials(docs: &Docs, id: &str) -> Vec<String> {
+    with_inventory(docs, |inv| {
+        let item = inv.item(id).unwrap();
+        inv.materials(&item).iter().map(|m| m["name"].as_str().unwrap().to_string()).collect()
+    })
+}
+
+/// The materials an item holds, which a program asks the source of: a component's own, a wall's layers, an element's
+/// one layer of its owner, none for an opening or a system.
+#[test]
+fn an_item_holds_its_materials_by_its_own_fields_or_its_owners() {
+    let office = office();
+    assert_eq!(materials(&office, COLUMN), [CONCRETE]);
+    assert_eq!(materials(&office, GROUND), ["XPS 035", CONCRETE]);
+    let window = office[BUILDING]["parts"][0]["storeys"][0]["openings"][0]["id"].as_str().unwrap();
+    assert!(materials(&office, window).is_empty());
+    assert!(materials(&office, "019a5e03-0000-7000-8000-000000000083").is_empty(), "the heat pump");
+    const WALL: &str = "019a5e03-0000-7000-8000-0000000000e5";
+    let e2 = "019a5e03-0000-7000-8000-0000000000e7";
+    let timber = with_building(|b| {
+        b["constructions"].as_array_mut().unwrap().push(json!({"id": "019a5e03-0000-7000-8000-0000000000e8", "layers": [
+            {"material": {"name": "Holzfaser"}, "thickness": 0.06}, {"material": {"name": "KVH"}, "thickness": 0.16}]}));
+        ground_storey(b)["walls"].as_array_mut().unwrap().push(json!({"id": WALL, "line": [[0, 0], [0, -4000]],
+            "construction": "019a5e03-0000-7000-8000-0000000000e8", "elements": [e2]}));
+        ground_storey(b)["elements"] = json!([{"id": e2, "of": WALL, "layer": 1}]);
+    });
+    assert_eq!(materials(&timber, WALL), ["Holzfaser", "KVH"]);
+    assert_eq!(materials(&timber, e2), ["KVH"]);
+}
+
 /// A component of kind `reinforcement` of `of`, of `material` (none for `""`), with a stated mass and no body.
 fn bar_of(id: &str, of: &str, material: &str) -> Value {
     let mut c = json!({"id": id, "label": "Bewehrung", "kind": "reinforcement", "of": of,

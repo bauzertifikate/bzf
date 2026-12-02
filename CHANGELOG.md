@@ -11,6 +11,9 @@
   of the rule; `bzf::inventory` and `bzf::schemas::settled` are the same items, re-exported. It depends on
   `serde_json` and `bzf-solids` only, so that a program can pin it by commit without the `bzf` program's archive,
   signature and schema code. Its [README](tools/inventory/README.md) says what each function answers.
+- `Inventory::materials`, public: the main materials an item holds, as the rule reads them (an element's one layer of
+  its owner, a dormer's three constructions), so that a program asks the source of each without reading the
+  building's constructions a second way.
 - `bzf check` reports exactly what it did. No schema, rule or example changes.
 
 ### The two offices' levels as the format defines them
