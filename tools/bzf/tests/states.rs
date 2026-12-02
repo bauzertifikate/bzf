@@ -1,58 +1,128 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
-//! Which states of a roadmap a reader can derive, against the public vectors in `vectors/states.json`, and what a
-//! reader of edition 0.3 can tell of the example's roadmap, whose hydraulic balance is a change of the op `app`.
+//! The states this program derives (by `bzf-states`, with its edition and the building document's rules it checks),
+//! against the public vectors in `vectors/states.json`, and what a reader that does not know the app can tell of the
+//! example's roadmap, whose hydraulic balance is a change of the op `app`.
 
-use bzf::project::{BUILDING_OPS, states};
 use bzf::schemas::Schemas;
+use bzf::variant::{knowledge, rules};
+use bzf_states::{Error, Reader, State, derive};
 use serde_json::Value;
+use std::collections::BTreeMap;
 use std::path::Path;
 
 fn vectors() -> Value {
     serde_json::from_str(include_str!("../../../vectors/states.json")).unwrap()
 }
 
-fn strings(value: &Value) -> Vec<&str> {
-    value.as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect()
+fn state(asked: &Value) -> State {
+    match asked {
+        Value::String(s) if s == "current" => State::Current,
+        Value::Object(o) if o.contains_key("variant") => State::Variant(o["variant"].as_str().unwrap().into()),
+        Value::Object(o) if o.contains_key("step") => State::Step(o["step"].as_str().unwrap().into()),
+        Value::Object(o) if o.contains_key("target") => State::Target(o["target"].as_str().unwrap().into()),
+        other => panic!("no state {other}"),
+    }
 }
 
+/// Every variant case of the vectors, as this program derives it: the states marked `byRules` broken too, since it
+/// checks the building document's rules. Each document of a case is one a reader may meet: valid as its schema has it.
 #[test]
-fn states_are_known_as_the_vectors_say() {
+fn the_vectors_states_are_as_this_program_derives_them() {
     let schemas = Schemas::new();
-    let cases = vectors()["cases"].as_array().unwrap().clone();
-    assert!(cases.len() >= 7);
-    for case in &cases {
+    let knows = knowledge();
+    let vectors = vectors();
+    let mut checked = 0;
+    for case in vectors["variants"]["cases"].as_array().unwrap() {
         let about = case["about"].as_str().unwrap();
-        // Each roadmap is one a reader may meet: valid as the schema has it.
+        let building = case.get("building").unwrap_or(&vectors["variants"]["building"]);
+        let id = building["id"].as_str().unwrap();
+        let path = format!("buildings/{id}.json");
+        let mut documents: BTreeMap<String, Value> =
+            case["documents"].as_object().unwrap().iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+        documents.insert(path.clone(), building.clone());
+        if building["schema"].as_str().is_some_and(|s| s.starts_with("1.")) {
+            assert!(schemas.errors("building", building).is_empty(), "{about}");
+        }
+        let reader = Reader::new(Some(&knows), rules(&schemas, &documents, path));
+        for asked in case["states"].as_array().unwrap() {
+            let result = derive(id, &documents, &state(&asked["state"]), &reader);
+            let verdict = match &result {
+                Ok(_) => "derives",
+                Err(Error::Broken { .. }) => "broken",
+                Err(Error::Unknown { .. }) => "unknown",
+                Err(Error::Closed { .. }) => "closed",
+            };
+            assert_eq!(verdict, asked["verdict"], "{about}: {}: {result:?}", asked["state"]);
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 74);
+}
+
+/// The roadmap cases: a state the vectors call known to a reader that knows `apps` derives with no change of another
+/// app; an unknown one is unknown, or holds a change of an app that reader does not know.
+#[test]
+fn a_roadmap_s_states_are_known_as_the_vectors_say() {
+    let schemas = Schemas::new();
+    let vectors = vectors();
+    let building = &vectors["building"];
+    assert!(schemas.errors("building", building).is_empty());
+    let id = building["id"].as_str().unwrap();
+    let cases = vectors["cases"].as_array().unwrap();
+    assert!(cases.len() >= 7);
+    for case in cases {
+        let about = case["about"].as_str().unwrap();
         let errors = schemas.errors("roadmap", &case["roadmap"]);
         assert!(errors.is_empty(), "{about}: {errors:?}");
-        let found = states(&case["roadmap"], &strings(&case["ops"]), &strings(&case["apps"]));
-        let expected: Vec<(String, bool)> = case["states"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|pair| (pair[0].as_str().unwrap().to_string(), pair[1] == "known"))
-            .collect();
-        assert_eq!(found, expected, "{about}");
+        let apps: Vec<&str> = case["apps"].as_array().unwrap().iter().map(|a| a.as_str().unwrap()).collect();
+        let rid = case["roadmap"]["id"].as_str().unwrap();
+        let documents = BTreeMap::from([
+            (format!("buildings/{id}.json"), building.clone()),
+            (format!("roadmaps/{rid}.json"), case["roadmap"].clone()),
+        ]);
+        for pair in case["states"].as_array().unwrap() {
+            let (name, known) = (pair[0].as_str().unwrap(), pair[1] == "known");
+            let asked = match name {
+                "current" => State::Current,
+                "target" => State::Target(rid.into()),
+                step => State::Step(step.into()),
+            };
+            let told = match derive(id, &documents, &asked, &Reader::plain()) {
+                Ok(derived) => derived.apps().iter().all(|app| apps.contains(app)),
+                Err(Error::Unknown { .. }) => false,
+                Err(e) => panic!("{about}, {name}: {e}"),
+            };
+            assert_eq!(told, known, "{about}, {name}");
+        }
     }
 }
 
 /// The example's first planned step balances the heating hydraulically, a change only the Energieberatung's own
-/// document model knows. A reader of edition 0.3 (or one that does not know that app) can tell the building as it
-/// stands and nothing after it; a reader that knows the app, every state.
+/// document model knows. A reader that does not know that app can tell the building as it stands and nothing after
+/// it; a reader that knows the app, every state.
 #[test]
 fn a_reader_that_does_not_know_the_app_cannot_tell_the_example_s_later_states() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../examples/haus-am-hang/Daten/roadmaps/019a5e00-0000-7000-8000-00000000002c.json");
-    let roadmap: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-    let ids = [
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/haus-am-hang/Daten");
+    let read = |path: &str| -> Value { serde_json::from_slice(&std::fs::read(data.join(path)).unwrap()).unwrap() };
+    let building = "buildings/019a5e00-0000-7000-8000-000000000002.json";
+    let roadmap = "roadmaps/019a5e00-0000-7000-8000-00000000002c.json";
+    let documents = BTreeMap::from([(building.to_string(), read(building)), (roadmap.to_string(), read(roadmap))]);
+    let steps = [
         "019a5e00-0000-7000-8000-000000000021",
         "019a5e00-0000-7000-8000-000000000022",
         "019a5e00-0000-7000-8000-000000000023",
     ];
-    let named = |known: [bool; 5]| -> Vec<(String, bool)> {
-        let names = ["current", ids[0], ids[1], ids[2], "target"];
-        names.iter().zip(known).map(|(name, known)| (name.to_string(), known)).collect()
+    let mut states = vec![State::Current];
+    states.extend(steps.iter().map(|s| State::Step(s.to_string())));
+    states.push(State::Target("019a5e00-0000-7000-8000-00000000002c".into()));
+    let known = |apps: &[&str]| -> Vec<bool> {
+        let told =
+            |state: &State| match derive("019a5e00-0000-7000-8000-000000000002", &documents, state, &Reader::plain()) {
+                Ok(derived) => derived.apps().iter().all(|app| apps.contains(app)),
+                Err(_) => false,
+            };
+        states.iter().map(told).collect()
     };
-    assert_eq!(states(&roadmap, &BUILDING_OPS, &[]), named([true, false, false, false, false]));
-    assert_eq!(states(&roadmap, &BUILDING_OPS, &["energieberatung"]), named([true; 5]));
+    assert_eq!(known(&[]), [true, false, false, false, false]);
+    assert_eq!(known(&["energieberatung"]), [true; 5]);
 }

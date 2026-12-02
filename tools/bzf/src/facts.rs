@@ -69,7 +69,7 @@ pub const KINDS: [&str; 21] = [
 
 /// Where a fact of 0.4 of one kind of system is read: the field, the systems it is read on (by kind, and whether their
 /// `services` must include `cooling`), and those systems in words.
-const ONE_KIND: [(&str, &[(&str, bool)], &str); 13] = [
+const ONE_KIND: [(&str, &[(&str, bool)], &str); 20] = [
     ("lightDistribution", &[("lighting", false)], "a lighting system's"),
     ("lightingControl", &[("lighting", false)], "a lighting system's"),
     ("heatingCoil", &[("ventilationUnit", false)], "a ventilation unit's"),
@@ -99,6 +99,53 @@ const ONE_KIND: [(&str, &[(&str, bool)], &str); 13] = [
         &[("coolingUnit", false), ("heatPump", true), ("distribution", true), ("emitters", true)],
         "a cooling unit's, or a heat pump's, distribution's or emitters' that serve cooling",
     ),
+    ("balancing", &[("distribution", false)], "a distribution's"),
+    ("pumpControl", &[("distribution", false)], "a distribution's"),
+    ("circulation", &[("distribution", false)], "a distribution's"),
+    ("roomTemperatureControl", &[("emitters", false)], "emitters'"),
+    ("radiatorPlacement", &[("emitters", false)], "emitters'"),
+    ("sharing", GENERATORS, "a heat generator's"),
+    ("switchingOrder", GENERATORS, "a heat generator's"),
+];
+
+/// The heat generators, on which the facts of a plant's load sharing are read.
+const GENERATORS: &[(&str, bool)] = &[
+    ("boiler", false),
+    ("heatPump", false),
+    ("districtHeatingStation", false),
+    ("electricHeater", false),
+    ("stove", false),
+    ("chp", false),
+];
+
+/// The scheme of the rows of Tabelle 2 of the Bek. 2020 (BAnz AT 04.12.2020 B1), a construction's by its name.
+const BEK_2020: &str = "de:bek2020";
+
+/// The names of the rows of Tabelle 2 of the Bek. 2020 for opaque constructions (common.json
+/// `construction.classifications`).
+pub const BEK_2020_ROWS: [&str; 22] = [
+    "dach_massiv",
+    "dach_holz",
+    "decke_massiv",
+    "decke_holzbalken",
+    "wand_zweischalig_ohne_daemmung",
+    "wand_zweischalig_mit_daemmung",
+    "wand_vollziegel_bis_20cm",
+    "wand_vollziegel_20_30cm",
+    "wand_vollziegel_ueber_30cm",
+    "wand_hochlochziegel",
+    "wand_sonstige_massiv_bis_20cm",
+    "wand_sonstige_ueber_20cm",
+    "wand_holz_gedaemmt",
+    "wand_fachwerk_lehm",
+    "wand_fachwerk_ziegel",
+    "wand_holz_sonstige",
+    "kellerdecke_stahlbeton",
+    "kellerdecke_holzbalken",
+    "kellerdecke_ziegel",
+    "boden_stahlbeton",
+    "boden_ziegel_holz",
+    "boden_holz_hohlraum",
 ];
 
 /// What a system holds of the facts of 0.4 that no method reads on it: a fact of one kind of system on a system of
@@ -241,8 +288,9 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
 
 /// What a reader should know of the facts of the building documents among `documents`, without it being an error: a
 /// space with neither outline, seed nor area, which no reader can place and a calculation leaves out (valid since
-/// 0.1), a received file that evidence or a declaration names but `received.json` does not list, and a fact of one kind
-/// of system on a system that no method reads it on.
+/// 0.1), a received file that evidence or a declaration names but `received.json` does not list, a fact of one kind
+/// of system on a system that no method reads it on, and a row of Tabelle 2 of the Bek. 2020 the table does not have
+/// (a newer one is kept, never an error).
 pub fn notes(documents: &BTreeMap<String, Value>) -> Vec<String> {
     let mut found = Vec::new();
     let received: HashSet<&str> = (documents.get("received.json").into_iter())
@@ -267,7 +315,17 @@ pub fn notes(documents: &BTreeMap<String, Value>) -> Vec<String> {
             system_notes(path, system, &mut found);
         }
         let mut named: Vec<String> = Vec::new();
-        objects(&doc, &mut String::new(), &mut |_, item| {
+        objects(&doc, &mut String::new(), &mut |at, item| {
+            for c in list(item, "classifications").filter(|c| c["scheme"] == BEK_2020) {
+                if !c["value"].as_str().is_some_and(|row| BEK_2020_ROWS.contains(&row)) {
+                    let at = if at.is_empty() { "the building" } else { at };
+                    found.push(format!(
+                        "{path}: the classification at {at} names {} of de:bek2020, which is no row of Tabelle 2 the \
+                         format lists: no method reads it",
+                        c["value"]
+                    ));
+                }
+            }
             let entries = list(item, "evidence").chain(list(item, "declarations"));
             named.extend(entries.filter_map(|entry| entry["file"].as_str()).map(String::from));
         });

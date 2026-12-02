@@ -31,7 +31,7 @@
           "default": "open"
         },
         "changes": {
-          "description": "What it changes in its base state, applied in order, in the roadmap's change ops (roadmap.json `$defs/change`): `set`, `add` and `remove` change the building document's items by id; `app` changes what only an app's own documents hold (a dataset an assessment assigns to a layer), never the building document. A reader that knows neither an op nor the app of an `app` change keeps the change as it came and treats the variant's state as unknown: it derives no figures for it and shows none as if the change were not there.",
+          "description": "What it changes in its base state, applied in order, in the roadmap's change ops (roadmap.json `$defs/change`): `set`, `add` and `remove` change the building document's items by id; `app` changes what only an app's own documents hold (a dataset an assessment assigns to a layer), never the building document. A reader that knows neither an op nor the app of an `app` change keeps the change as it came and treats the variant's state as unknown: it derives no figures for it and shows none as if the change were not there. A change that does not apply, a reference the state leaves without its item, an id held twice and a building that breaks the building document's own rules make it broken (README, \"Deriving a state\").",
           "type": "array",
           "items": { "$ref": "roadmap.json#/$defs/change" }
         },

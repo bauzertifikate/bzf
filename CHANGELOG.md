@@ -27,6 +27,71 @@
   from the walls of each storey, the thermal bridges at the method's value. Its figures are illustrative.
   `examples/Haus am Hang.bzf` packed again. README ("Results beside the model") and MAPPINGS say the same.
 
+### The facts of a heating plant and a construction's documented U (draft)
+
+- `common.json` `construction.uValue`, W/(m²·K), optional: the construction's thermal transmittance as a whole as a
+  document states it (a data sheet, an earlier proof), for a reader that cannot work it out from the layers. A reader
+  that can work the U-value out from complete layers (every layer with its conductivity, its `parts` or `air`; DIN EN
+  ISO 6946) takes the layers. Its proof is in the construction's `evidence` (`/uValue`), as for any value. Checked as
+  the other transmittances are (above zero).
+- `common.json` `classification`: the known scheme `de:bek2020`, a construction's row of Tabelle 2 of the
+  Bekanntmachung der Regeln zur Datenaufnahme und Datenverwendung im Wohngebäudebestand (BAnz AT 04.12.2020 B1), by
+  the row's name: `dach_massiv`, `dach_holz`, `decke_massiv`, `decke_holzbalken`, `wand_zweischalig_ohne_daemmung`,
+  `wand_zweischalig_mit_daemmung`, `wand_vollziegel_bis_20cm`, `wand_vollziegel_20_30cm`,
+  `wand_vollziegel_ueber_30cm`, `wand_hochlochziegel`, `wand_sonstige_massiv_bis_20cm`, `wand_sonstige_ueber_20cm`,
+  `wand_holz_gedaemmt`, `wand_fachwerk_lehm`, `wand_fachwerk_ziegel`, `wand_holz_sonstige`, `kellerdecke_stahlbeton`,
+  `kellerdecke_holzbalken`, `kellerdecke_ziegel`, `boden_stahlbeton`, `boden_ziegel_holz`, `boden_holz_hohlraum`.
+  It states what the construction is, as recorded on site, never a U-value; a method that takes the table's value by
+  the building's year says so. `construction.classifications` lists the names; `bzf check` notes a name not among
+  them, never an error.
+- `building.json` on a distribution: `balancing` (`none`, `staticPerRadiator`, `staticPerRadiatorAndGroup`,
+  `staticPerRadiatorDynamicPerGroup`, `dynamicPerRadiator`), `pumpControl` (`uncontrolled`, `constantPressure`,
+  `variablePressure`) and `circulation` (a boolean, read on a distribution serving `hotWater`).
+- `building.json` on emitters: `roomTemperatureControl` `{kind, certified}` (`kind` `uncontrolled`, `leadRoom`,
+  `twoPoint`, `twoPointHysteresis`, `pController`, `piController`, `piControllerOptimised`; `certified` a boolean)
+  and `radiatorPlacement` (`opaqueWall`, `glass`, `glassProtected`, `innerWall`).
+- `building.json` on a heat generator (a boiler, a heat pump, a district heating station, an electric heater, a stove,
+  a CHP unit): `sharing` (`sequence`, `parallel`, `bivalent`, `hybrid`, `powerShares`; the generators of one plant
+  state the same value) and `switchingOrder` (an integer from 1, the generator's place in the switching order; not
+  `stage`, which names the stage of the work in `plan-state.json` and `result.json`).
+- `building.json` `system.type`: the known values the readers of a heating plant take now named: an electric heater
+  `central` and `airHeating`, a ventilation unit `supply`. Any other value is kept as before.
+- `common.json` `construction.classifications`: each `de:bek2020` name with the component it is for and what it is,
+  the table's own wording deciding where they differ.
+- Each is optional, and a newer value of each closed vocabulary is kept. A fact of a heating plant on a kind of system
+  it does not belong to is a note of `bzf check`, never an error. MAPPINGS names the clause of DIN/TS 18599-5 and -8,
+  Bek. 2020 and DIN EN ISO 6946 that takes each; README says the same.
+- Every document valid before stays valid and means what it meant. A reader that does not know the fields (0.3.0, or
+  0.4 before them) keeps them and reads the construction by its layers and the systems as before.
+### Deriving a state, one rule and one library (draft)
+
+- README, new "Deriving a state", for a roadmap's steps and variants alike, and the library `bzf-states` in
+  [`tools/states`](tools/states/) that is this rule (`serde_json` only; its [README](tools/states/README.md) says
+  what it answers). `bzf check` tells a project's variants by it; its own reader of variants, which tracked ids only,
+  is gone, and so is `project::states` (the roadmap's states are told by the library too).
+- `field` of a `set` may be a JSON pointer within the item (draft); an `id` is never set, at any depth; one change
+  never brings one id twice, nor an id the state holds elsewhere; `remove` takes what the item holds; a member of a
+  change its op does not name never changes what the op does; `null` takes a field out.
+- A state is broken where it leaves a reference without its item that the building as it stands does not (every id
+  field of `building.json`, not only `of` and `host`), where an id is held twice, and where its building breaks the
+  building document's own rules (its schema, the errors `bzf check` reports of a building). A change of a planned
+  step that does not apply breaks that step's state and every later one; it was skipped before. A building, variant
+  or roadmap of another major version, or a variant or roadmap whose members the derivation reads are not as its
+  schema says, has no state; a change that leaves a value or member the reader's edition does not name leaves the
+  state unknown, and what a reader cannot tell comes before what breaks.
+- What a state rests on, a result's `inputs` for it: the documents the derivation read, up to and including an
+  adopted variant, not what lies under it (`result.json` `inputs`, README "Variants" rule 1). `bzf check` asked for
+  the roadmap under an adopted variant before.
+- `roadmap.json` `$defs/change`: a reader that takes the figures depending on an app's changes from a result of a
+  program that applied them may derive the state otherwise.
+- `vectors/states.json`: the roadmap cases have a building; new `variants` with 34 cases (74 states) over one building:
+  the rows of the variant's states, a base chain, references, removals, pointers, ids, documents of the wrong shape,
+  values a reader does not know, roadmap steps.
+- What moves: no example's check (every example's `bzf check` output is byte for byte as before). A variant or a
+  state over a step that was "open" for a value or structure the old reader did not look at is now broken (a removed
+  storey's wall set, a construction or space removed while named, a pointer to no place, a value the schema does not
+  allow, an id set or brought twice, an add of a held id in a step), and the notes name the change and the document.
+
 ### An element without a plate beside plated ones
 
 - `building.json` `installed`: where only some elements of an item carry plates, the item is still its plates (as

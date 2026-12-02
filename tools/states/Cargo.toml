@@ -1,0 +1,13 @@
+[package]
+name = "bzf-states"
+description = "The states of a BZF building (the building as it stands, after a roadmap's step, a roadmap's target, a variant's) derived from its documents: the format's rule as a library"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+name = "bzf_states"
+
+[dependencies]
+serde_json.workspace = true

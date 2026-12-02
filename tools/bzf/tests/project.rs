@@ -428,6 +428,13 @@ fn a_zone_fact_that_contradicts_itself_is_an_error() {
         (3, "condenser", json!("air"), "which is a cooling unit's or a heat pump's"),
         (0, "chilledWaterTemperature", json!(6), "which is a cooling unit's, or a heat pump's, distribution's"),
         (1, "chilledWaterTemperature", json!(6), "which is a cooling unit's, or a heat pump's, distribution's"),
+        (0, "balancing", json!("none"), "which is a distribution's"),
+        (2, "pumpControl", json!("constantPressure"), "which is a distribution's"),
+        (7, "circulation", json!(true), "which is a distribution's"),
+        (1, "roomTemperatureControl", json!({"kind": "pController"}), "which is emitters'"),
+        (0, "radiatorPlacement", json!("glass"), "which is emitters'"),
+        (1, "sharing", json!("parallel"), "which is a heat generator's"),
+        (4, "switchingOrder", json!(1), "which is a heat generator's"),
     ];
     for (system, field, value, whose) in misplaced {
         let (errors, notes) = office(&|b| b["systems"][system][field] = value.clone());
@@ -449,6 +456,19 @@ fn a_zone_fact_that_contradicts_itself_is_an_error() {
             b["systems"][1]["chilledWaterTemperature"] = json!(16);
         }
     };
+    // A heating plant's facts on the kinds they are read on: no note.
+    let (errors, notes) = office(&|b| {
+        b["systems"][1]["balancing"] = json!("staticPerRadiator");
+        b["systems"][1]["pumpControl"] = json!("variablePressure");
+        b["systems"][1]["circulation"] = json!(false);
+        b["systems"][2]["roomTemperatureControl"] = json!({"kind": "piController", "certified": false});
+        b["systems"][2]["radiatorPlacement"] = json!("opaqueWall");
+        b["systems"][0]["sharing"] = json!("sequence");
+        b["systems"][0]["switchingOrder"] = json!(1);
+        b["systems"][7]["sharing"] = json!("parallel");
+    });
+    assert!(errors.is_empty(), "{errors:?}");
+    assert!(!found(&notes, "no method reads it here"), "{notes:?}");
     let (errors, notes) = office(&heat_pump(json!(["heating", "cooling"])));
     assert!(errors.is_empty(), "{errors:?}");
     assert!(!found(&notes, "no method reads it here"), "{notes:?}");
@@ -486,6 +506,33 @@ fn a_zone_fact_that_contradicts_itself_is_an_error() {
         b["systems"][3]["humidification"] = json!("ultrasonic");
     });
     assert!(errors.is_empty(), "{errors:?}");
+}
+
+/// A construction's row of Tabelle 2 of the Bek. 2020 is one the format lists; another is kept and noted, never an
+/// error.
+#[test]
+fn a_construction_s_row_of_the_bek_2020_is_one_of_its_table() {
+    let schemas = Schemas::new();
+    let path = "Daten/buildings/019a5e04-0000-7000-8000-000000000002.json";
+    let office = |row: &str| -> (Vec<String>, Vec<String>) {
+        let mut tree = read_folder(&examples().join("buero-am-markt")).unwrap();
+        let mut building = json_of(&tree, path);
+        building["constructions"][0]["classifications"] = json!([{"scheme": "de:bek2020", "value": row}]);
+        building["constructions"][0]["uValue"] = json!(1.4);
+        building["constructions"][0]["evidence"] = json!([{"fields": ["/uValue"], "kind": "document"}]);
+        put(&mut tree, path, &building);
+        let report = check(&tree, &schemas);
+        (report.errors, report.notes)
+    };
+    let found = |found: &[String], what: &str| found.iter().any(|e| e.starts_with("buildings/") && e.contains(what));
+    for row in bzf::facts::BEK_2020_ROWS {
+        let (errors, notes) = office(row);
+        assert!(errors.is_empty(), "{row}: {errors:?}");
+        assert!(!found(&notes, "de:bek2020"), "{row}: {notes:?}");
+    }
+    let (errors, notes) = office("wand_lehmstein");
+    assert!(errors.is_empty(), "{errors:?}");
+    assert!(found(&notes, "/constructions/0 names \"wand_lehmstein\" of de:bek2020, which is no row"), "{notes:?}");
 }
 
 #[test]

@@ -3,7 +3,7 @@
 //! model"), checked as any reader can check them, on the example office and changes made to it.
 
 use bzf::canonical::hash;
-use bzf::project::{BUILDING_OPS, Tree, check, documents, read_folder, share};
+use bzf::project::{Tree, check, documents, read_folder, share};
 use bzf::schemas::Schemas;
 use bzf::variant::{self, State};
 use serde_json::{Value, json};
@@ -49,6 +49,11 @@ fn with_table(change: impl FnOnce(&mut Value)) -> Tree {
     changed(tree, RESULT, |record| record["files"]["bauteilwerte.json"] = json!(named))
 }
 
+/// What this program tells of the variant `id` with `docs`, applying the changes of `apps`.
+fn state(id: &str, docs: &std::collections::BTreeMap<String, Value>, apps: &[&str]) -> State {
+    variant::state(id, docs, apps, &Schemas::new())
+}
+
 fn has(found: &[String], what: &str) -> bool {
     found.iter().any(|line| line.contains(what))
 }
@@ -62,8 +67,8 @@ fn the_example_office_is_valid_and_its_variants_open() {
     assert!(has(&report.notes, &format!("{RESULT}: current")), "{:?}", report.notes);
     assert!(has(&report.notes, "1 element row is of an item the model never had"), "{:?}", report.notes);
     let docs = documents(&office());
-    assert_eq!(variant::state(DECK, &docs, &BUILDING_OPS, &[]), State::Open);
-    assert_eq!(variant::state(WALLS, &docs, &BUILDING_OPS, &[]), State::Open);
+    assert_eq!(state(DECK, &docs, &[]), State::Open);
+    assert_eq!(state(WALLS, &docs, &[]), State::Open);
 }
 
 /// Whether a variant is broken is derived, never stored: a change of the building breaks it, a reader says so, and
@@ -80,33 +85,32 @@ fn a_variant_whose_target_is_gone_is_broken_not_refused() {
     let report = check(&tree, &schemas);
     assert!(report.errors.is_empty(), "{:?}", report.errors);
     assert!(has(&report.notes, &format!("variants/{DECK}.json: broken")), "{:?}", report.notes);
-    assert!(has(&report.notes, &format!("it sets \"construction\" of {SLAB}")), "{:?}", report.notes);
-    // The variant over it is broken with it.
+    assert!(has(&report.notes, &format!("it names {SLAB}, which is not in its base state")), "{:?}", report.notes);
+    // The variant over it is broken with it, at the base's change.
     let docs = documents(&tree);
     assert_eq!(
-        variant::state(WALLS, &docs, &BUILDING_OPS, &[]),
-        State::Broken(vec![format!("its base {DECK} is broken")])
+        state(WALLS, &docs, &[]),
+        State::Broken(vec![format!(
+            "it names {SLAB}, which is not in its base state (in variants/{DECK}.json, change 1)"
+        )])
     );
     // The result is stale, and says so: it is no error either.
     assert!(has(&report.notes, &format!("{RESULT}: stale")), "{:?}", report.notes);
 
     // The target returns: open again.
     let docs = documents(&office());
-    assert_eq!(variant::state(DECK, &docs, &BUILDING_OPS, &[]), State::Open);
+    assert_eq!(state(DECK, &docs, &[]), State::Open);
 
     // Dropped: kept, never applied, and a variant over it has no base state. Adopted: its changes are in the building,
     // so the variant over it changes the building as it stands.
     let dropped = changed(office(), &variant_path(DECK), |v| v["status"] = json!("dropped"));
     let docs = documents(&dropped);
-    assert_eq!(variant::state(DECK, &docs, &BUILDING_OPS, &[]), State::Dropped);
-    assert_eq!(
-        variant::state(WALLS, &docs, &BUILDING_OPS, &[]),
-        State::Broken(vec![format!("its base {DECK} is dropped")])
-    );
+    assert_eq!(state(DECK, &docs, &[]), State::Dropped);
+    assert_eq!(state(WALLS, &docs, &[]), State::Broken(vec![format!("its base {DECK} is dropped")]));
     let adopted = changed(office(), &variant_path(DECK), |v| v["status"] = json!("adopted"));
     let docs = documents(&adopted);
-    assert_eq!(variant::state(DECK, &docs, &BUILDING_OPS, &[]), State::Adopted);
-    assert_eq!(variant::state(WALLS, &docs, &BUILDING_OPS, &[]), State::Open);
+    assert_eq!(state(DECK, &docs, &[]), State::Adopted);
+    assert_eq!(state(WALLS, &docs, &[]), State::Open);
 
     // An item it adds that its base state already holds breaks it, and is no error: a sibling variant that adds the
     // same construction, once the other is adopted and its construction is in the building.
@@ -115,12 +119,12 @@ fn a_variant_whose_target_is_gone_is_broken_not_refused() {
         v.as_object_mut().unwrap().remove("base");
         v["changes"].as_array_mut().unwrap().insert(0, deck["changes"][0].clone());
     });
-    assert_eq!(variant::state(WALLS, &documents(&tree), &BUILDING_OPS, &[]), State::Open);
+    assert_eq!(state(WALLS, &documents(&tree), &[]), State::Open);
     let added = deck["changes"][0]["item"].clone();
     tree = changed(tree, &variant_path(DECK), |v| v["status"] = json!("adopted"));
     tree = changed(tree, BUILDING, |b| b["constructions"].as_array_mut().unwrap().push(added));
     let held = "it adds 019a5e03-0000-7000-8000-000000000041, which its base state already holds";
-    assert_eq!(variant::state(WALLS, &documents(&tree), &BUILDING_OPS, &[]), State::Broken(vec![held.into()]));
+    assert_eq!(state(WALLS, &documents(&tree), &[]), State::Broken(vec![held.into()]));
     let report = check(&tree, &schemas);
     assert!(report.errors.is_empty(), "{:?}", report.errors);
     assert!(has(&report.notes, held), "{:?}", report.notes);
@@ -128,10 +132,10 @@ fn a_variant_whose_target_is_gone_is_broken_not_refused() {
     // An affected item that is not there breaks it too; one it adds itself does not.
     let tree = changed(office(), &variant_path(DECK), |v| v["affects"] = json!([SLAB, OTHER]));
     let docs = documents(&tree);
-    assert!(matches!(variant::state(DECK, &docs, &BUILDING_OPS, &[]), State::Broken(why) if why[0].contains(OTHER)));
+    assert!(matches!(state(DECK, &docs, &[]), State::Broken(why) if why[0].contains(OTHER)));
     let tree =
         changed(office(), &variant_path(DECK), |v| v["affects"] = json!(["019a5e03-0000-7000-8000-000000000041"]));
-    assert_eq!(variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]), State::Open);
+    assert_eq!(state(DECK, &documents(&tree), &[]), State::Open);
 }
 
 /// A change the reader does not apply leaves the variant's state unknown: an `app` change of an app whose documents it
@@ -141,12 +145,9 @@ fn a_change_the_reader_cannot_apply_leaves_the_state_unknown() {
     let app = json!({"op": "app", "app": "lca-beispiel", "change": {"assign": SLAB}});
     let tree = changed(office(), &variant_path(DECK), |v| v["changes"].as_array_mut().unwrap().push(app));
     let docs = documents(&tree);
-    assert_eq!(
-        variant::state(DECK, &docs, &BUILDING_OPS, &[]),
-        State::Unknown("a change of the app lca-beispiel".into())
-    );
-    assert_eq!(variant::state(DECK, &docs, &BUILDING_OPS, &["lca-beispiel"]), State::Open);
-    assert!(matches!(variant::state(WALLS, &docs, &BUILDING_OPS, &[]), State::Unknown(why) if why.contains(DECK)));
+    assert_eq!(state(DECK, &docs, &[]), State::Unknown("a change of the app lca-beispiel".into()));
+    assert_eq!(state(DECK, &docs, &["lca-beispiel"]), State::Open);
+    assert!(matches!(state(WALLS, &docs, &[]), State::Unknown(why) if why.contains(DECK)));
     let report = check(&tree, &Schemas::new());
     assert!(report.errors.is_empty(), "{:?}", report.errors);
     assert!(has(&report.notes, "its state cannot be derived by this program"), "{:?}", report.notes);
@@ -156,14 +157,11 @@ fn a_change_the_reader_cannot_apply_leaves_the_state_unknown() {
     let tree = changed(office(), &variant_path(DECK), |v| {
         v["changes"] = json!([{"op": "duplicate", "target": SLAB, "as": OTHER}, {"op": "set", "target": OTHER, "field": "top", "value": 3600}]);
     });
-    assert_eq!(
-        variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]),
-        State::Unknown("a change of the op \"duplicate\"".into())
-    );
+    assert_eq!(state(DECK, &documents(&tree), &[]), State::Unknown("a change of the op \"duplicate\"".into()));
 
     let tree = changed(office(), &variant_path(DECK), |v| v["status"] = json!("parked"));
     let docs = documents(&tree);
-    assert!(matches!(variant::state(DECK, &docs, &BUILDING_OPS, &[]), State::Unknown(_)));
+    assert!(matches!(state(DECK, &docs, &[]), State::Unknown(_)));
 }
 
 /// A variant over a roadmap step: its base state is the building with the planned steps up to it applied, so it may
@@ -187,7 +185,7 @@ fn a_variant_over_a_roadmap_step() {
             .unwrap()
             .push(json!({"op": "set", "target": added, "field": "output", "value": 12}));
     });
-    assert_eq!(variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]), State::Open);
+    assert_eq!(state(DECK, &documents(&tree), &[]), State::Open);
     let report = check(&tree, &Schemas::new());
     // The result's figures for the variant now rest on the roadmap too, which it does not name.
     assert!(
@@ -199,13 +197,11 @@ fn a_variant_over_a_roadmap_step() {
     let roadmap_path = "Daten/roadmaps/019a5e03-0000-7000-8000-000000000050.json";
     let declined = changed(tree.clone(), roadmap_path, |r| r["steps"][0]["status"] = json!("declined"));
     let docs = documents(&declined);
-    assert!(
-        matches!(variant::state(DECK, &docs, &BUILDING_OPS, &[]), State::Broken(why) if why[0].contains("declined"))
-    );
+    assert!(matches!(state(DECK, &docs, &[]), State::Broken(why) if why[0].contains("declined")));
     let done = changed(tree, roadmap_path, |r| r["steps"][0]["status"] = json!("done"));
     let docs = documents(&done);
     // Done: its changes are in the building, which does not hold the heat pump here, so the set is broken.
-    assert!(matches!(variant::state(DECK, &docs, &BUILDING_OPS, &[]), State::Broken(why) if why[0].contains(added)));
+    assert!(matches!(state(DECK, &docs, &[]), State::Broken(why) if why[0].contains(added)));
 }
 
 /// What breaks a rule: a base that is not there, of another building, or leading back to the variant; a building the
@@ -223,7 +219,7 @@ fn what_breaks_a_variants_rule_is_an_error() {
     let found = errors(&tree);
     assert!(has(&found, &format!("variants/{DECK}.json: its base leads back to itself")), "{found:?}");
     assert!(has(&found, &format!("variants/{WALLS}.json: its base leads back to itself")), "{found:?}");
-    assert!(matches!(variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]), State::Broken(_)));
+    assert!(matches!(state(DECK, &documents(&tree), &[]), State::Broken(_)));
 
     let tree = changed(office(), &variant_path(DECK), |v| v["building"] = json!(OTHER));
     let found = errors(&tree);
@@ -257,19 +253,19 @@ fn a_variant_leaving_a_reference_without_its_item_is_broken() {
     assert!(report.errors.is_empty(), "{:?}", report.errors);
     let note = format!("{CEILING} names {SLAB} in `of`, which is not in its state");
     assert!(has(&report.notes, &note), "{:?}", report.notes);
-    assert!(matches!(variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]), State::Broken(_)));
+    assert!(matches!(state(DECK, &documents(&tree), &[]), State::Broken(_)));
     // Removed along with it by the variant itself: open.
     let tree = remove(&[CEILING, SLAB]);
-    assert_eq!(variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]), State::Open);
+    assert_eq!(state(DECK, &documents(&tree), &[]), State::Open);
     // Re-pointed by the variant: open.
     let tree = changed(remove(&[SLAB]), &variant_path(DECK), |v| {
         v["changes"].as_array_mut().unwrap().push(json!({"op": "set", "target": CEILING, "field": "of",
             "value": "019a5e03-0000-7000-8000-000000000020"}))
     });
-    assert_eq!(variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]), State::Open);
+    assert_eq!(state(DECK, &documents(&tree), &[]), State::Open);
     // A window whose wall the variant removes.
     let tree = remove(&[SOUTH]);
-    let found = format!("{:?}", variant::state(DECK, &documents(&tree), &BUILDING_OPS, &[]));
+    let found = format!("{:?}", state(DECK, &documents(&tree), &[]));
     assert!(found.contains(&format!("{WINDOW} names {SOUTH} in `host`")), "{found}");
 }
 

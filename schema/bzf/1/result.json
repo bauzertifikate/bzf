@@ -65,7 +65,7 @@
         "additionalProperties": { "$ref": "common.json#/$defs/hash" }
       },
       "inputs": {
-        "description": "The documents it was made from, path → the hash of the document's canonical JSON (RFC 8785): the building, the project root, a roadmap for the states after its steps, and the program's own document where its settings lie in one. Only what the calculation read: a document that is not listed does not make the result stale.",
+        "description": "The documents it was made from, path → the hash of the document's canonical JSON (RFC 8785): the building, the project root, a roadmap for the states after its steps, a variant and the variants it rests on for the variant's state (README, \"Deriving a state\": the documents the derivation read, up to an adopted variant and not under it), and the program's own document where its settings lie in one. Only what the calculation read: a document that is not listed does not make the result stale.",
         "type": "object",
         "additionalProperties": { "$ref": "common.json#/$defs/hash" }
       },
