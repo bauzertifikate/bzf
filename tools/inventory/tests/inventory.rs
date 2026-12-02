@@ -583,3 +583,43 @@ fn an_extrusion_of_no_valid_section_has_no_geometry() {
     assert_eq!(amount(&crossed, COLUMN, REBAR), Amount::Open, "a ratio has no volume to apply to");
     assert!(inventory::contradictions(&crossed).iter().any(|f| f.contains("no simple ring")));
 }
+
+/// An item only some of whose elements carry plates is still its plates; an element of it without a plate is counted
+/// by nothing, its amount open and noted. All plated and none plated stay as they were.
+#[test]
+fn an_element_without_a_plate_beside_plated_ones_is_open_and_noted() {
+    const WALL: &str = "019a5e03-0000-7000-8000-0000000000e5";
+    let (e1, e2) = ("019a5e03-0000-7000-8000-0000000000e6", "019a5e03-0000-7000-8000-0000000000e7");
+    let wall = |plates: [bool; 2]| {
+        with_building(move |b| {
+            b["constructions"].as_array_mut().unwrap().push(json!({"id": "019a5e03-0000-7000-8000-0000000000e8", "layers": [
+                {"material": {"name": "Holzfaser"}, "thickness": 0.06}, {"material": {"name": "KVH"}, "thickness": 0.16}]}));
+            ground_storey(b)["walls"].as_array_mut().unwrap().push(json!({"id": WALL, "line": [[0, 0], [0, -4000]],
+                "construction": "019a5e03-0000-7000-8000-0000000000e8", "elements": [e1, e2]}));
+            let plate = json!({"plane": {"points": [[0, 0, 0], [0, -4000, 0], [0, 0, 1]]},
+                "outline": [[0, 0], [4000, 0], [4000, 3000], [0, 3000]], "thickness": 60});
+            let element = |id: &str, layer: u64, plated: bool| {
+                let mut e = json!({"id": id, "of": WALL, "layer": layer});
+                if plated {
+                    e["plate"] = plate.clone();
+                }
+                e
+            };
+            ground_storey(b)["elements"] = json!([element(e1, 0, plates[0]), element(e2, 1, plates[1])]);
+        })
+    };
+    let said = format!("wall {WALL}, element {e2}: only some elements carry plates: this element's layer is counted");
+    let noted = |docs: &Docs| inventory::notes(docs).iter().any(|n| n.contains(&said));
+    let partly = wall([true, false]);
+    assert_eq!(amount(&partly, WALL, "KVH"), Amount::Elsewhere);
+    assert_eq!(amount(&partly, e1, "Holzfaser"), Amount::Geometry);
+    assert_eq!(amount(&partly, e2, "KVH"), Amount::Open);
+    assert!(noted(&partly), "{:?}", inventory::notes(&partly));
+    let all = wall([true, true]);
+    assert_eq!(amount(&all, e2, "KVH"), Amount::Geometry);
+    assert!(!noted(&all));
+    let none = wall([false, false]);
+    assert_eq!(amount(&none, WALL, "KVH"), Amount::Geometry);
+    assert_eq!(amount(&none, e2, "KVH"), Amount::Elsewhere);
+    assert!(!noted(&none));
+}

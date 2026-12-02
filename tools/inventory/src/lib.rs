@@ -468,13 +468,26 @@ impl<'a> Inventory<'a> {
         out
     }
 
-    /// Whether `item` holds no amount of its own: an item made of elements with plates, or an element without a plate.
-    fn elsewhere(&self, item: &Item) -> bool {
+    /// What an item made of elements, or an element, holds of its own, where that is nothing: an item whose elements
+    /// carry plates is its plates (`Elsewhere`); an element without a plate is its owner's layer (`Elsewhere`), unless
+    /// only some elements of its owner carry plates: then its owner is its plates and nothing counts the element's
+    /// layer (`Open`, noted by [`notes`]). None for any other item and for an element with a plate.
+    fn elsewhere(&self, item: &Item) -> Option<Amount> {
         match item.kind {
-            Kind::Wall | Kind::Slab | Kind::Roof => self.elements.get(item.id()).is_some_and(|(_, plated)| *plated),
-            Kind::Element => !item.value["plate"].is_object(),
-            _ => false,
+            Kind::Wall | Kind::Slab | Kind::Roof => {
+                self.elements.get(item.id()).is_some_and(|(_, plated)| *plated).then_some(Amount::Elsewhere)
+            }
+            Kind::Element if !item.value["plate"].is_object() => {
+                Some(if self.partly_plated(item) { Amount::Open } else { Amount::Elsewhere })
+            }
+            _ => None,
         }
+    }
+
+    /// Whether `element`, which carries no plate, is of an item some of whose elements carry plates.
+    fn partly_plated(&self, element: &Item) -> bool {
+        let owner = element.value["of"].as_str();
+        owner.and_then(|of| self.elements.get(of)).is_some_and(|(_, plated)| *plated)
     }
 
     /// Where `item`'s own amount of a main material comes from, deliveries aside: its geometry, a quantity its source
@@ -511,8 +524,8 @@ impl<'a> Inventory<'a> {
     /// of kind `reinforcement`, its own material). An item made of elements, and an element without a plate, hold no
     /// amount of their own. Every case of that rule, in one place.
     pub fn amount(&self, item: &Item, material: &str) -> Amount {
-        if self.elsewhere(item) {
-            return Amount::Elsewhere;
+        if let Some(amount) = self.elsewhere(item) {
+            return amount;
         }
         let mains = self.materials(item);
         let only = |m: &Value| m["constituentsOnly"] == true;
@@ -563,8 +576,8 @@ impl<'a> Inventory<'a> {
     /// no constituent); else its first constituent of that role, as [`Inventory::amount`] has it; else nothing stated
     /// (`Open`: the method's assumption, listed).
     pub fn reinforcement(&self, item: &Item) -> Amount {
-        if self.elsewhere(item) {
-            return Amount::Elsewhere;
+        if let Some(amount) = self.elsewhere(item) {
+            return amount;
         }
         match self.by_role.get(item.id()).map(Vec::as_slice) {
             Some([one]) => return Amount::Delivered(one.to_string()),
@@ -790,8 +803,9 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
 
 /// What a reader should know of the inventory of the building documents among `documents`, without it being an error:
 /// an installed entry that covers no item, or whose material is the name of no material of its building; an item's
-/// kept solid that cannot be read or held to its fields or that no longer counts; and an element's kept solid its
-/// import does not hold or that names no plan state (valid since 0.3).
+/// kept solid that cannot be read or held to its fields or that no longer counts; an element without a plate of an item
+/// only some of whose elements carry plates; and an element's kept solid its import does not hold or that names no
+/// plan state (valid since 0.3).
 pub fn notes(documents: &BTreeMap<String, Value>) -> Vec<String> {
     let mut found = Vec::new();
     for (path, doc) in documents.iter().filter(|(path, _)| path.starts_with("buildings/")) {
@@ -837,6 +851,18 @@ pub fn notes(documents: &BTreeMap<String, Value>) -> Vec<String> {
                 item.id(),
                 ids.len()
             ));
+        }
+        // An element without a plate of an item only some of whose elements carry plates: counted by nothing.
+        for item in inventory.items().iter().filter(|i| i.kind == Kind::Element && !i.value["plate"].is_object()) {
+            if inventory.partly_plated(item) {
+                let of = item.value["of"].as_str().unwrap_or_default();
+                let owner = inventory.item(of).map_or("item", |o| o.kind.name());
+                found.push(format!(
+                    "{path}: {owner} {of}, element {}: only some elements carry plates: this element's layer is \
+                     counted by nothing",
+                    item.id()
+                ));
+            }
         }
         for item in inventory.items() {
             let (id, name) = (item.id(), item.kind.name());

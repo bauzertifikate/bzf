@@ -188,7 +188,8 @@ So every program that works on a project can add to it, whatever it reads of it.
     of the `role` `reinforcement`), the item's components of kind `reinforcement` whatever their names, then the
     stated ratio times the item's own volume, then assumed; an item with modelled reinforcement assumes none. An entry covers its material in every item it covers, whether or not the item states
     it; its total is counted once, and a split per item is the method's, listed with its results. An item made of
-    elements is counted by its elements. Two deliveries of one material covering one item are an error, and so
+    elements is counted by its elements; where only some carry plates, an element without one is counted by nothing
+    the building states: its amount is open, and noted. Two deliveries of one material covering one item are an error, and so
     are two of the role `reinforcement`, whatever their names. A component whose extrusion has no valid section has no
     geometry, and its amount is what the method assumes. So no amount is taken from two sources; where solids overlap, [SOLIDS.md](SOLIDS.md) "Limits" applies. An opening, in a wall, a
     roof or a dormer, holds no material: it is counted as a whole, by its product, by its area (width × height, in m²)

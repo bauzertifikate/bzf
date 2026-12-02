@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### An element without a plate beside plated ones
+
+- `building.json` `installed`: where only some elements of an item carry plates, the item is still its plates (as
+  SOLIDS.md makes its solids), and an element of it without a plate has no source: its amount is what the method
+  assumes, and `bzf check` notes the item and the element. `bzf-inventory` had called that element's amount
+  `Elsewhere`, its owner's layer, which nothing counted. Items whose elements all carry plates, or none, are as before.
+
 ### No geometry from an extrusion of no valid section
 
 - `building.json` `installed`: a component whose extrusion's profile is no simple ring, or whose holes do not lie apart
