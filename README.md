@@ -279,8 +279,12 @@ So every program that works on a project can add to it, whatever it reads of it.
   state after its step, every later state and the target as unknown: it derives no figures for them and shows none
   as if the change were not there; the roadmap's own data (steps, measures, what they affect, targets) it can still
   show. A writer that does not know the app does not mark such a step done. The measure's `affects` and
-  `components` name what the change touches, for every reader. [`vectors/states.json`](vectors/states.json) has
-  cases of which states a reader can derive.
+  `components` name what the change touches, for every reader. A reader that takes the figures depending on an app's
+  changes from a result of a program that applied them may derive the state otherwise: the building's figures are
+  its own, the app's are that program's. A change of a planned step that does not apply breaks the state after that
+  step and every later state; it is never skipped. How a state is derived is the same for a roadmap's steps and for
+  variants (below, "Deriving a state"). [`vectors/states.json`](vectors/states.json) has cases of which states a
+  reader can derive.
 - **Stages and models** (a draft since 0.4). A plan state says what its delivery is for (`stage`: `concept`,
   `permit`, `tender`, `bid`, `design`, `construction`, `asBuilt`, or a national stage with its country) and, where
   its files are exports of a model that arrives again and again, which model (`model`: the kind, the model's own id
@@ -328,26 +332,58 @@ So every program that works on a project can add to it, whatever it reads of it.
   1. The state of a variant is its base state with its changes applied in order. Its base is the building as it
      stands; or, with `base`, the state after a step of a roadmap of the same building, or another variant's state.
      A reader that shows it derives it this way and never writes it into the building document. A result's figures
-     for it name the variant's id as their `state`, and the result names among its inputs the variant, every variant
-     it rests on and the roadmap of a step one of them rests on.
+     for it name the variant's id as their `state`, and the result names among its inputs the documents the
+     derivation read: the variant, every variant it rests on through `base` up to and including an adopted one (whose
+     own base the derivation does not read, since its changes are in the building), and the roadmap of a step one of
+     them rests on.
   2. A variant is open (`status` left out), adopted or dropped; these are stored. Whether an open variant is
-     **broken** is not stored but derived: it is broken where a change names an item that is not in its base state
-     (a `set` or `remove` whose target is gone, an `add` into an item that is gone, an `add` of an item its base
-     state already holds, as after a sibling variant was adopted, an item in `affects` that is gone, an item of its
-     state that names by `of` or `host` an item the variant removed, since 0.4; nothing is removed along with it), or where its
-     base has no state (a declined step, a dropped or broken variant). A reader derives no figures
+     **broken** is not stored but derived: it is broken where a change does not apply to its base state (a `set` or
+     `remove` whose target is gone, an `add` into an item that is gone, an `add` of an item its base state already
+     holds, as after a sibling variant was adopted), where an item in `affects` is gone, where its state leaves a
+     reference without its item or its building breaks the building document's own rules (below, "Deriving a state";
+     nothing is removed along with it), or where its base has no state (a declined step, a dropped or broken
+     variant). A reader derives no figures
      for a broken variant, says why, and keeps it as it is; it is open again once the item returns or a person
      re-points or removes the change. A broken variant is no error of the document; a `base` that is not in the
      project, is of another building or leads back to the variant is one, as a roadmap naming an id no document has
      is. A variant whose changes the reader cannot apply (an `app` change of an app whose documents it lacks, a newer
-     op), or of a status it does not know, has an unknown state, as a roadmap's step has; after a newer op it cannot
-     tell which items there are, so a later change cannot break it.
+     op), or of a status it does not know, has an unknown state, as a roadmap's step has; what the reader cannot tell
+     comes before what breaks, since a document one cannot read whole cannot be called broken.
   3. A writer that marks a variant adopted applies its changes to the building document in the same revision, as for
      a step it marks done, and its `app` changes to the apps' documents; the revision names it (`appliedVariants`,
      `revision.json`), so its parent holds the building before. A writer that does not know the app of an `app`
      change does not mark the variant adopted. The variant is then kept as the record of what was chosen and never applied again; an id in
      its changes may be gone. The base of a variant over an adopted variant, or over a done step, is the building as it
      stands. A dropped variant is kept and never applied.
+- **Deriving a state** (a draft since 0.4). The state after a roadmap's step and a variant's state are derived the
+  same way, and [`bzf-states`](tools/states/) is this rule as a library:
+  1. *The changes.* `set` writes a member of the item named by `target`: `field` is the member's name, or, beginning
+     with `/`, a JSON pointer (RFC 6901) within the item, whose parent must be there and whose array index must be
+     there (no `-`, no leading zero, no member without a name); a value `null` takes the member out. An `id` is never
+     set, by name or by pointer at any depth. `add` puts `item` at the end of the list `list` of the item `into`
+     (the list is made where the item has none). `remove` takes the item out of the building with everything it
+     holds (a storey's walls, a construction's layers); an item that names it is not removed. One change never
+     brings one id twice, nor an id the state already holds elsewhere. A member of a change that its op does not
+     name never changes what the op does: a change that would is a newer op.
+  2. *What breaks a state.* After the changes of each variant of a base chain and of each planned step, the state is
+     broken where it leaves a reference without its item that the building as it stands does not leave: an item
+     named by `of`, `host`, `construction`, `frontConstruction`, `cheekConstruction`, `roofConstruction`, `floor`,
+     `within`, `on`, `location`, `between`, `serves`, `feeds`, `elements` or `items` that is not in the state;
+     where an id is held by two items that the building as it stands does not hold twice; and where its building
+     breaks the building document's own rules (its schema, and what `bzf check` calls an error of a building) that
+     the building as it stands does not break. A broken state breaks every state over it: the variants over it and
+     the steps after it.
+  3. *What a reader cannot tell.* A building, variant or roadmap of a major version the reader does not read has no
+     state it can derive, the building as it stands included; nor has a variant or roadmap whose members the
+     derivation reads (`changes`, `base`, `affects`, `steps`, `measures`) are not as its schema says, or whose `id` is
+     not its file's (broken). A state whose changes leave a value of a closed set, or a member, that the reader's
+     edition of the building's schema does not name, at a place they wrote, is unknown to that reader: a state is its
+     difference to the building, and a difference the reader cannot read is no state it can show. Within a variant
+     and over a roadmap's steps up to the one asked for, anything the reader cannot tell makes the state unknown,
+     whatever else fails in it.
+  4. *What the state rests on.* The documents the derivation read, each once: the building, the variants met through
+     `base` (an adopted one too, not what lies under it), the roadmap of every step met. A result's `inputs` names
+     these, so that it goes stale when one of them changes and only then.
 - **Values back into the source model** (a draft since 0.4). A program that has worked out values per item for a
   building read from a source model (a GWP per wall, a U-value per wall type, a dataset per material) writes them in a
   table beside its result record, `bauteilwerte.json` ([`item-values.json`](schema/bzf/1/item-values.json)), and the
@@ -457,7 +493,9 @@ makes each file again from its building document within the tolerance. [SOLIDS.m
 tolerance; where the library and the text differ, the text is the rule. The rule of where an amount of the
 inventory comes from, and whether a kept solid counts, is the library `bzf-inventory` in
 [`tools/inventory`](tools/inventory/), which `bzf check` uses; its [README](tools/inventory/README.md) says what each
-of its functions answers.
+of its functions answers. How a state of a building is derived (README, "Deriving a state") is the library `bzf-states` in
+[`tools/states`](tools/states/), by which `bzf check` tells a project's variants; its cases are in
+[`vectors/states.json`](vectors/states.json).
 
 [`examples/haus-am-hang/`](examples/haus-am-hang/) is a fictional house of 1968, with a gas boiler, consumption,
 an issued certificate, renovation steps, costs and consent records, two result records, one of them made with a
@@ -504,8 +542,8 @@ The tests validate both and check that every example field is declared in the sc
 | JSON Schemas, IDS definition and example data | [CC0 1.0](LICENSES/CC0-1.0.txt) |
 | Code in `tools/`, scripts and CI configuration | [Apache-2.0](LICENSES/Apache-2.0.txt) OR [MIT](LICENSES/MIT.txt) |
 
-The reference implementation of [SOLIDS.md](SOLIDS.md) in `tools/solids` and the inventory's rule in `tools/inventory`
-are code in `tools/` and under the same licences, Apache-2.0 OR MIT.
+The reference implementation of [SOLIDS.md](SOLIDS.md) in `tools/solids`, the inventory's rule in `tools/inventory`
+and the derivation of states in `tools/states` are code in `tools/` and under the same licences, Apache-2.0 OR MIT.
 
 Attribution for the documentation: Bauzertifikate contributors. The same terms apply to contributions to each part.
 The repository's licences do not change the ownership or licences of real building data stored in BZF files.
