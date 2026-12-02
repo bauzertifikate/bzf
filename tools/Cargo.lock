@@ -104,6 +104,7 @@ dependencies = [
  "base64ct",
  "bzf-inventory",
  "bzf-solids",
+ "bzf-states",
  "jsonschema",
  "p256",
  "ryu-js",
@@ -138,6 +139,13 @@ version = "0.3.0"
 dependencies = [
  "libm",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "bzf-states"
+version = "0.3.0"
+dependencies = [
  "serde_json",
 ]
 

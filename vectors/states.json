@@ -681,5 +681,3735 @@
         ]
       ]
     }
-  ]
+  ],
+  "building": {
+    "schema": "1.2",
+    "id": "019a5e02-0000-7000-8000-000000000001",
+    "parts": [
+      {
+        "id": "019a5e02-0000-7000-8000-000000000030",
+        "storeys": [
+          {
+            "id": "019a5e02-0000-7000-8000-000000000031",
+            "level": 0,
+            "height": 2750,
+            "walls": [
+              {
+                "id": "019a5e02-0000-7000-8000-000000000010",
+                "line": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    8000,
+                    0
+                  ]
+                ],
+                "construction": "019a5e02-0000-7000-8000-000000000013"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "constructions": [
+      {
+        "id": "019a5e02-0000-7000-8000-000000000013",
+        "name": "Bestand"
+      },
+      {
+        "id": "019a5e02-0000-7000-8000-000000000011",
+        "name": "Gedämmt"
+      }
+    ]
+  },
+  "variants": {
+    "building": {
+      "schema": "1.2",
+      "id": "019a5e06-0000-7000-8000-000000000002",
+      "label": "Vektorbau",
+      "year": 2027,
+      "use": "nonResidential",
+      "category": "office",
+      "parts": [
+        {
+          "id": "019a5e06-0000-7000-8000-000000000003",
+          "storeys": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000004",
+              "label": "EG",
+              "level": 0,
+              "height": 3500,
+              "walls": [
+                {
+                  "id": "019a5e06-0000-7000-8000-00000000000a",
+                  "label": "Süd",
+                  "line": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      20000,
+                      0
+                    ]
+                  ],
+                  "construction": "019a5e06-0000-7000-8000-000000000005",
+                  "exterior": true,
+                  "phase": "new"
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-00000000000e",
+                  "label": "Flurwand",
+                  "line": [
+                    [
+                      0,
+                      6000
+                    ],
+                    [
+                      20000,
+                      6000
+                    ]
+                  ],
+                  "construction": "019a5e06-0000-7000-8000-000000000008",
+                  "exterior": false,
+                  "phase": "new"
+                }
+              ],
+              "slabs": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000015",
+                  "label": "Dachdecke",
+                  "outline": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      20000,
+                      0
+                    ],
+                    [
+                      20000,
+                      12000
+                    ],
+                    [
+                      0,
+                      12000
+                    ]
+                  ],
+                  "top": 3500,
+                  "construction": "019a5e06-0000-7000-8000-000000000006",
+                  "phase": "new"
+                }
+              ],
+              "openings": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000016",
+                  "label": "Fenster Süd 1",
+                  "host": "019a5e06-0000-7000-8000-00000000000a",
+                  "offset": 2000,
+                  "sill": 900,
+                  "width": 2400,
+                  "height": 1500,
+                  "kind": "window",
+                  "gValue": 0.5,
+                  "phase": "new"
+                }
+              ],
+              "components": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000075",
+                  "label": "Abhangdecke Büros Nord",
+                  "kind": "covering",
+                  "of": "019a5e06-0000-7000-8000-000000000015",
+                  "construction": "019a5e06-0000-7000-8000-000000000080",
+                  "phase": "new"
+                }
+              ],
+              "spaces": [
+                {
+                  "id": "019a5e06-0000-7000-8000-00000000001c",
+                  "label": "Büros",
+                  "outline": [
+                    [
+                      0,
+                      6000
+                    ],
+                    [
+                      20000,
+                      6000
+                    ],
+                    [
+                      20000,
+                      12000
+                    ],
+                    [
+                      0,
+                      12000
+                    ]
+                  ]
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-00000000001b",
+                  "label": "Teeküche",
+                  "area": 12,
+                  "within": "019a5e06-0000-7000-8000-00000000001c"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "constructions": [
+        {
+          "id": "019a5e06-0000-7000-8000-000000000005",
+          "name": "AW STB 25 + WDVS 16",
+          "layers": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000060",
+              "material": {
+                "name": "EPS 035",
+                "lambda": 0.035,
+                "density": 20
+              },
+              "thickness": 0.16
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000061",
+              "material": {
+                "name": "Stahlbeton C30/37",
+                "lambda": 2.3,
+                "density": 2400
+              },
+              "thickness": 0.25
+            }
+          ]
+        },
+        {
+          "id": "019a5e06-0000-7000-8000-000000000006",
+          "name": "Decke STB 25",
+          "layers": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000064",
+              "material": {
+                "name": "Stahlbeton C30/37",
+                "lambda": 2.3,
+                "density": 2400
+              },
+              "thickness": 0.25
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000063",
+              "material": {
+                "name": "EPS 035",
+                "lambda": 0.035,
+                "density": 20
+              },
+              "thickness": 0.24
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000062",
+              "material": {
+                "name": "Bitumenbahn",
+                "lambda": 0.17,
+                "density": 1100
+              },
+              "thickness": 0.01
+            }
+          ]
+        },
+        {
+          "id": "019a5e06-0000-7000-8000-000000000008",
+          "name": "Trockenbauwand 12,5",
+          "layers": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000067",
+              "material": {
+                "name": "Gipskarton",
+                "lambda": 0.25,
+                "density": 800
+              },
+              "thickness": 0.025
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000068",
+              "material": {
+                "name": "Mineralwolle 040",
+                "lambda": 0.04,
+                "density": 30
+              },
+              "thickness": 0.075
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000069",
+              "material": {
+                "name": "Gipskarton",
+                "lambda": 0.25,
+                "density": 800
+              },
+              "thickness": 0.025
+            }
+          ]
+        },
+        {
+          "id": "019a5e06-0000-7000-8000-000000000080",
+          "name": "Akustikdecke 15",
+          "layers": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000081",
+              "material": {
+                "name": "Mineralfaser-Akustikplatte 15",
+                "lambda": 0.06,
+                "density": 300
+              },
+              "thickness": 0.015
+            }
+          ]
+        }
+      ],
+      "systems": [
+        {
+          "id": "019a5e06-0000-7000-8000-000000000083",
+          "label": "Luft-Wasser-Wärmepumpe",
+          "kind": "heatPump",
+          "type": "outdoorAir",
+          "services": [
+            "heating",
+            "hotWater"
+          ],
+          "carrier": "electricity",
+          "output": 24,
+          "refrigerant": {
+            "substance": "R290",
+            "charge": 2.4
+          },
+          "phase": "new",
+          "product": {
+            "maker": "Beispielhersteller",
+            "name": "WP 24 (Beispiel)"
+          }
+        },
+        {
+          "id": "019a5e06-0000-7000-8000-000000000084",
+          "label": "PV",
+          "kind": "photovoltaic",
+          "peakPower": 10,
+          "feeds": [
+            "019a5e06-0000-7000-8000-000000000083"
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "about": "An open variant: its changes over the building as it stands, resting on the building and the variant.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": "current",
+            "verdict": "derives",
+            "reads": [
+              "buildings/019a5e06-0000-7000-8000-000000000002.json"
+            ]
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/parts/0/storeys/0/slabs/0/construction",
+                "019a5e06-0000-7000-8000-0000000000a1"
+              ],
+              [
+                "/constructions/4/id",
+                "019a5e06-0000-7000-8000-0000000000a1"
+              ]
+            ],
+            "reads": [
+              "buildings/019a5e06-0000-7000-8000-000000000002.json",
+              "variants/019a5e06-0000-7000-8000-0000000000a0.json"
+            ],
+            "chain": [
+              "variants/019a5e06-0000-7000-8000-0000000000a0.json"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "A chain of three: each variant over its base's state, from the deepest base up.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000a0",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-000000000005"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000c0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000c0",
+            "label": "Variante 0c0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000b0",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000083",
+                "field": "output",
+                "value": 30
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000c0"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/parts/0/storeys/0/slabs/0/construction",
+                "019a5e06-0000-7000-8000-0000000000a1"
+              ],
+              [
+                "/parts/0/storeys/0/walls/1/construction",
+                "019a5e06-0000-7000-8000-000000000005"
+              ],
+              [
+                "/systems/0/output",
+                30
+              ]
+            ],
+            "chain": [
+              "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "variants/019a5e06-0000-7000-8000-0000000000c0.json"
+            ],
+            "reads": [
+              "buildings/019a5e06-0000-7000-8000-000000000002.json",
+              "variants/019a5e06-0000-7000-8000-0000000000c0.json",
+              "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "variants/019a5e06-0000-7000-8000-0000000000a0.json"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "An adopted variant has no state of its own; a variant over it changes the building as it stands and rests on the adopted variant's document, not on what lies under it.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ],
+            "status": "adopted"
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000a0",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-000000000005"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "closed"
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/parts/0/storeys/0/slabs/0/construction",
+                "019a5e06-0000-7000-8000-000000000006"
+              ]
+            ],
+            "chain": [
+              "variants/019a5e06-0000-7000-8000-0000000000b0.json"
+            ],
+            "reads": [
+              "buildings/019a5e06-0000-7000-8000-000000000002.json",
+              "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "variants/019a5e06-0000-7000-8000-0000000000a0.json"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "A dropped variant has no state; a variant over it is broken.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ],
+            "status": "dropped"
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000a0",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-000000000005"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "closed"
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken"
+          }
+        ]
+      },
+      {
+        "about": "A variant of a status the reader does not know, and one over it: unknown.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ],
+            "status": "parked"
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000a0",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-000000000005"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "unknown"
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "unknown"
+          }
+        ]
+      },
+      {
+        "about": "A variant of another major version, and one over it: unknown.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "2.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000a0",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-000000000005"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "unknown"
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "unknown"
+          }
+        ]
+      },
+      {
+        "about": "A building of another major version: no state, the building as it stands included.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": "current",
+            "verdict": "unknown",
+            "at": {
+              "document": "buildings/019a5e06-0000-7000-8000-000000000002.json"
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "unknown",
+            "at": {
+              "document": "buildings/019a5e06-0000-7000-8000-000000000002.json"
+            }
+          }
+        ],
+        "building": {
+          "schema": "2.0",
+          "id": "019a5e06-0000-7000-8000-000000000002",
+          "label": "Vektorbau",
+          "year": 2027,
+          "use": "nonResidential",
+          "category": "office",
+          "parts": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000003",
+              "storeys": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000004",
+                  "label": "EG",
+                  "level": 0,
+                  "height": 3500,
+                  "walls": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000000a",
+                      "label": "Süd",
+                      "line": [
+                        [
+                          0,
+                          0
+                        ],
+                        [
+                          20000,
+                          0
+                        ]
+                      ],
+                      "construction": "019a5e06-0000-7000-8000-000000000005",
+                      "exterior": true,
+                      "phase": "new"
+                    },
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000000e",
+                      "label": "Flurwand",
+                      "line": [
+                        [
+                          0,
+                          6000
+                        ],
+                        [
+                          20000,
+                          6000
+                        ]
+                      ],
+                      "construction": "019a5e06-0000-7000-8000-000000000008",
+                      "exterior": false,
+                      "phase": "new"
+                    }
+                  ],
+                  "slabs": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-000000000015",
+                      "label": "Dachdecke",
+                      "outline": [
+                        [
+                          0,
+                          0
+                        ],
+                        [
+                          20000,
+                          0
+                        ],
+                        [
+                          20000,
+                          12000
+                        ],
+                        [
+                          0,
+                          12000
+                        ]
+                      ],
+                      "top": 3500,
+                      "construction": "019a5e06-0000-7000-8000-000000000006",
+                      "phase": "new"
+                    }
+                  ],
+                  "openings": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-000000000016",
+                      "label": "Fenster Süd 1",
+                      "host": "019a5e06-0000-7000-8000-00000000000a",
+                      "offset": 2000,
+                      "sill": 900,
+                      "width": 2400,
+                      "height": 1500,
+                      "kind": "window",
+                      "gValue": 0.5,
+                      "phase": "new"
+                    }
+                  ],
+                  "components": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-000000000075",
+                      "label": "Abhangdecke Büros Nord",
+                      "kind": "covering",
+                      "of": "019a5e06-0000-7000-8000-000000000015",
+                      "construction": "019a5e06-0000-7000-8000-000000000080",
+                      "phase": "new"
+                    }
+                  ],
+                  "spaces": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000001c",
+                      "label": "Büros",
+                      "outline": [
+                        [
+                          0,
+                          6000
+                        ],
+                        [
+                          20000,
+                          6000
+                        ],
+                        [
+                          20000,
+                          12000
+                        ],
+                        [
+                          0,
+                          12000
+                        ]
+                      ]
+                    },
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000001b",
+                      "label": "Teeküche",
+                      "area": 12,
+                      "within": "019a5e06-0000-7000-8000-00000000001c"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "constructions": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000005",
+              "name": "AW STB 25 + WDVS 16",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000060",
+                  "material": {
+                    "name": "EPS 035",
+                    "lambda": 0.035,
+                    "density": 20
+                  },
+                  "thickness": 0.16
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000061",
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "thickness": 0.25
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000006",
+              "name": "Decke STB 25",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000064",
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "thickness": 0.25
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000063",
+                  "material": {
+                    "name": "EPS 035",
+                    "lambda": 0.035,
+                    "density": 20
+                  },
+                  "thickness": 0.24
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000062",
+                  "material": {
+                    "name": "Bitumenbahn",
+                    "lambda": 0.17,
+                    "density": 1100
+                  },
+                  "thickness": 0.01
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000008",
+              "name": "Trockenbauwand 12,5",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000067",
+                  "material": {
+                    "name": "Gipskarton",
+                    "lambda": 0.25,
+                    "density": 800
+                  },
+                  "thickness": 0.025
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000068",
+                  "material": {
+                    "name": "Mineralwolle 040",
+                    "lambda": 0.04,
+                    "density": 30
+                  },
+                  "thickness": 0.075
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000069",
+                  "material": {
+                    "name": "Gipskarton",
+                    "lambda": 0.25,
+                    "density": 800
+                  },
+                  "thickness": 0.025
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000080",
+              "name": "Akustikdecke 15",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000081",
+                  "material": {
+                    "name": "Mineralfaser-Akustikplatte 15",
+                    "lambda": 0.06,
+                    "density": 300
+                  },
+                  "thickness": 0.015
+                }
+              ]
+            }
+          ],
+          "systems": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000083",
+              "label": "Luft-Wasser-Wärmepumpe",
+              "kind": "heatPump",
+              "type": "outdoorAir",
+              "services": [
+                "heating",
+                "hotWater"
+              ],
+              "carrier": "electricity",
+              "output": 24,
+              "refrigerant": {
+                "substance": "R290",
+                "charge": 2.4
+              },
+              "phase": "new",
+              "product": {
+                "maker": "Beispielhersteller",
+                "name": "WP 24 (Beispiel)"
+              }
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000084",
+              "label": "PV",
+              "kind": "photovoltaic",
+              "peakPower": 10,
+              "feeds": [
+                "019a5e06-0000-7000-8000-000000000083"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "about": "A base that is no variant or step: broken.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000ff",
+            "changes": []
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken"
+          }
+        ]
+      },
+      {
+        "about": "A base leading back to the variant: broken.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000b0",
+            "changes": []
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000a0",
+            "changes": []
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken"
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken"
+          }
+        ]
+      },
+      {
+        "about": "A variant of another building, and one over it: broken.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-0000000000ff",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000a0",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-000000000005"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken"
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken"
+          }
+        ]
+      },
+      {
+        "about": "A variant whose id is not its file's: broken.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000d0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": []
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000d0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000d0.json"
+            }
+          }
+        ]
+      },
+      {
+        "about": "The slab the variant sets is gone from the building, with the ceiling hung from it: broken at that change, and the variant over it.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000a0",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-000000000005"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 1
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 1
+            }
+          }
+        ],
+        "building": {
+          "schema": "1.2",
+          "id": "019a5e06-0000-7000-8000-000000000002",
+          "label": "Vektorbau",
+          "year": 2027,
+          "use": "nonResidential",
+          "category": "office",
+          "parts": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000003",
+              "storeys": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000004",
+                  "label": "EG",
+                  "level": 0,
+                  "height": 3500,
+                  "walls": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000000a",
+                      "label": "Süd",
+                      "line": [
+                        [
+                          0,
+                          0
+                        ],
+                        [
+                          20000,
+                          0
+                        ]
+                      ],
+                      "construction": "019a5e06-0000-7000-8000-000000000005",
+                      "exterior": true,
+                      "phase": "new"
+                    },
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000000e",
+                      "label": "Flurwand",
+                      "line": [
+                        [
+                          0,
+                          6000
+                        ],
+                        [
+                          20000,
+                          6000
+                        ]
+                      ],
+                      "construction": "019a5e06-0000-7000-8000-000000000008",
+                      "exterior": false,
+                      "phase": "new"
+                    }
+                  ],
+                  "slabs": [],
+                  "openings": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-000000000016",
+                      "label": "Fenster Süd 1",
+                      "host": "019a5e06-0000-7000-8000-00000000000a",
+                      "offset": 2000,
+                      "sill": 900,
+                      "width": 2400,
+                      "height": 1500,
+                      "kind": "window",
+                      "gValue": 0.5,
+                      "phase": "new"
+                    }
+                  ],
+                  "components": [],
+                  "spaces": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000001c",
+                      "label": "Büros",
+                      "outline": [
+                        [
+                          0,
+                          6000
+                        ],
+                        [
+                          20000,
+                          6000
+                        ],
+                        [
+                          20000,
+                          12000
+                        ],
+                        [
+                          0,
+                          12000
+                        ]
+                      ]
+                    },
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000001b",
+                      "label": "Teeküche",
+                      "area": 12,
+                      "within": "019a5e06-0000-7000-8000-00000000001c"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "constructions": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000005",
+              "name": "AW STB 25 + WDVS 16",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000060",
+                  "material": {
+                    "name": "EPS 035",
+                    "lambda": 0.035,
+                    "density": 20
+                  },
+                  "thickness": 0.16
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000061",
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "thickness": 0.25
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000006",
+              "name": "Decke STB 25",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000064",
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "thickness": 0.25
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000063",
+                  "material": {
+                    "name": "EPS 035",
+                    "lambda": 0.035,
+                    "density": 20
+                  },
+                  "thickness": 0.24
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000062",
+                  "material": {
+                    "name": "Bitumenbahn",
+                    "lambda": 0.17,
+                    "density": 1100
+                  },
+                  "thickness": 0.01
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000008",
+              "name": "Trockenbauwand 12,5",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000067",
+                  "material": {
+                    "name": "Gipskarton",
+                    "lambda": 0.25,
+                    "density": 800
+                  },
+                  "thickness": 0.025
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000068",
+                  "material": {
+                    "name": "Mineralwolle 040",
+                    "lambda": 0.04,
+                    "density": 30
+                  },
+                  "thickness": 0.075
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000069",
+                  "material": {
+                    "name": "Gipskarton",
+                    "lambda": 0.25,
+                    "density": 800
+                  },
+                  "thickness": 0.025
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000080",
+              "name": "Akustikdecke 15",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000081",
+                  "material": {
+                    "name": "Mineralfaser-Akustikplatte 15",
+                    "lambda": 0.06,
+                    "density": 300
+                  },
+                  "thickness": 0.015
+                }
+              ]
+            }
+          ],
+          "systems": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000083",
+              "label": "Luft-Wasser-Wärmepumpe",
+              "kind": "heatPump",
+              "type": "outdoorAir",
+              "services": [
+                "heating",
+                "hotWater"
+              ],
+              "carrier": "electricity",
+              "output": 24,
+              "refrigerant": {
+                "substance": "R290",
+                "charge": 2.4
+              },
+              "phase": "new",
+              "product": {
+                "maker": "Beispielhersteller",
+                "name": "WP 24 (Beispiel)"
+              }
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000084",
+              "label": "PV",
+              "kind": "photovoltaic",
+              "peakPower": 10,
+              "feeds": [
+                "019a5e06-0000-7000-8000-000000000083"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "about": "A sibling adding the construction an adopted variant brought into the building: broken, its id already held.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "construction",
+                "value": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-000000000015"
+            ],
+            "status": "adopted"
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000e0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000e0",
+            "label": "Variante 0e0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000e0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000e0.json",
+              "change": 0
+            }
+          }
+        ],
+        "building": {
+          "schema": "1.2",
+          "id": "019a5e06-0000-7000-8000-000000000002",
+          "label": "Vektorbau",
+          "year": 2027,
+          "use": "nonResidential",
+          "category": "office",
+          "parts": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000003",
+              "storeys": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000004",
+                  "label": "EG",
+                  "level": 0,
+                  "height": 3500,
+                  "walls": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000000a",
+                      "label": "Süd",
+                      "line": [
+                        [
+                          0,
+                          0
+                        ],
+                        [
+                          20000,
+                          0
+                        ]
+                      ],
+                      "construction": "019a5e06-0000-7000-8000-000000000005",
+                      "exterior": true,
+                      "phase": "new"
+                    },
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000000e",
+                      "label": "Flurwand",
+                      "line": [
+                        [
+                          0,
+                          6000
+                        ],
+                        [
+                          20000,
+                          6000
+                        ]
+                      ],
+                      "construction": "019a5e06-0000-7000-8000-000000000008",
+                      "exterior": false,
+                      "phase": "new"
+                    }
+                  ],
+                  "slabs": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-000000000015",
+                      "label": "Dachdecke",
+                      "outline": [
+                        [
+                          0,
+                          0
+                        ],
+                        [
+                          20000,
+                          0
+                        ],
+                        [
+                          20000,
+                          12000
+                        ],
+                        [
+                          0,
+                          12000
+                        ]
+                      ],
+                      "top": 3500,
+                      "construction": "019a5e06-0000-7000-8000-000000000006",
+                      "phase": "new"
+                    }
+                  ],
+                  "openings": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-000000000016",
+                      "label": "Fenster Süd 1",
+                      "host": "019a5e06-0000-7000-8000-00000000000a",
+                      "offset": 2000,
+                      "sill": 900,
+                      "width": 2400,
+                      "height": 1500,
+                      "kind": "window",
+                      "gValue": 0.5,
+                      "phase": "new"
+                    }
+                  ],
+                  "components": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-000000000075",
+                      "label": "Abhangdecke Büros Nord",
+                      "kind": "covering",
+                      "of": "019a5e06-0000-7000-8000-000000000015",
+                      "construction": "019a5e06-0000-7000-8000-000000000080",
+                      "phase": "new"
+                    }
+                  ],
+                  "spaces": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000001c",
+                      "label": "Büros",
+                      "outline": [
+                        [
+                          0,
+                          6000
+                        ],
+                        [
+                          20000,
+                          6000
+                        ],
+                        [
+                          20000,
+                          12000
+                        ],
+                        [
+                          0,
+                          12000
+                        ]
+                      ]
+                    },
+                    {
+                      "id": "019a5e06-0000-7000-8000-00000000001b",
+                      "label": "Teeküche",
+                      "area": 12,
+                      "within": "019a5e06-0000-7000-8000-00000000001c"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "constructions": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000005",
+              "name": "AW STB 25 + WDVS 16",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000060",
+                  "material": {
+                    "name": "EPS 035",
+                    "lambda": 0.035,
+                    "density": 20
+                  },
+                  "thickness": 0.16
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000061",
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "thickness": 0.25
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000006",
+              "name": "Decke STB 25",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000064",
+                  "material": {
+                    "name": "Stahlbeton C30/37",
+                    "lambda": 2.3,
+                    "density": 2400
+                  },
+                  "thickness": 0.25
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000063",
+                  "material": {
+                    "name": "EPS 035",
+                    "lambda": 0.035,
+                    "density": 20
+                  },
+                  "thickness": 0.24
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000062",
+                  "material": {
+                    "name": "Bitumenbahn",
+                    "lambda": 0.17,
+                    "density": 1100
+                  },
+                  "thickness": 0.01
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000008",
+              "name": "Trockenbauwand 12,5",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000067",
+                  "material": {
+                    "name": "Gipskarton",
+                    "lambda": 0.25,
+                    "density": 800
+                  },
+                  "thickness": 0.025
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000068",
+                  "material": {
+                    "name": "Mineralwolle 040",
+                    "lambda": 0.04,
+                    "density": 30
+                  },
+                  "thickness": 0.075
+                },
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000069",
+                  "material": {
+                    "name": "Gipskarton",
+                    "lambda": 0.25,
+                    "density": 800
+                  },
+                  "thickness": 0.025
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000080",
+              "name": "Akustikdecke 15",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-000000000081",
+                  "material": {
+                    "name": "Mineralfaser-Akustikplatte 15",
+                    "lambda": 0.06,
+                    "density": 300
+                  },
+                  "thickness": 0.015
+                }
+              ]
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-0000000000a1",
+              "name": "HBV-Decke",
+              "layers": [
+                {
+                  "id": "019a5e06-0000-7000-8000-0000000000a2",
+                  "material": {
+                    "name": "Brettschichtholz",
+                    "lambda": 0.13,
+                    "density": 450
+                  },
+                  "thickness": 0.14
+                }
+              ]
+            }
+          ],
+          "systems": [
+            {
+              "id": "019a5e06-0000-7000-8000-000000000083",
+              "label": "Luft-Wasser-Wärmepumpe",
+              "kind": "heatPump",
+              "type": "outdoorAir",
+              "services": [
+                "heating",
+                "hotWater"
+              ],
+              "carrier": "electricity",
+              "output": 24,
+              "refrigerant": {
+                "substance": "R290",
+                "charge": 2.4
+              },
+              "phase": "new",
+              "product": {
+                "maker": "Beispielhersteller",
+                "name": "WP 24 (Beispiel)"
+              }
+            },
+            {
+              "id": "019a5e06-0000-7000-8000-000000000084",
+              "label": "PV",
+              "kind": "photovoltaic",
+              "peakPower": 10,
+              "feeds": [
+                "019a5e06-0000-7000-8000-000000000083"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "about": "`affects` naming an item in neither the base state nor the variant's own: broken; one the variant adds: derives.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-0000000000ff"
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              }
+            ],
+            "affects": [
+              "019a5e06-0000-7000-8000-0000000000a1"
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json"
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "derives"
+          }
+        ]
+      },
+      {
+        "about": "A removed slab leaves the ceiling hung from it (`of`) without its item: broken at the remove, nothing removed along with it. Removed with it, or re-pointed: derives. Re-pointed to an item that is not there: broken at the set.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000015"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000075"
+              },
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000015"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000c0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000c0",
+            "label": "Variante 0c0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000015"
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000075",
+                "field": "of",
+                "value": "019a5e06-0000-7000-8000-0000000000a3"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000d0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000d0",
+            "label": "Variante 0d0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000004",
+                "list": "slabs",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a3",
+                  "label": "Neue Decke",
+                  "outline": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      20000,
+                      0
+                    ],
+                    [
+                      20000,
+                      12000
+                    ],
+                    [
+                      0,
+                      12000
+                    ]
+                  ],
+                  "top": 3500,
+                  "construction": "019a5e06-0000-7000-8000-000000000006"
+                }
+              },
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000015"
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000075",
+                "field": "of",
+                "value": "019a5e06-0000-7000-8000-0000000000a3"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "derives"
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000c0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000c0.json",
+              "change": 1
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000d0"
+            },
+            "verdict": "derives"
+          }
+        ]
+      },
+      {
+        "about": "References beyond `of`: a window's `host`, a wall's `construction`, a space's `within`, a generator's `feeds`. A state that leaves one without its item, where the building as it stands does not, is broken.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-00000000000a"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000008"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000c0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000c0",
+            "label": "Variante 0c0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-00000000001c"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000d0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000d0",
+            "label": "Variante 0d0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000083"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000c0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000c0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000d0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000d0.json",
+              "change": 0
+            }
+          }
+        ]
+      },
+      {
+        "about": "A removed item takes what it holds: after a storey is removed, a set on one of its walls is broken; an item added and removed again is gone.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000004"
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "label",
+                "value": "x"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "name": "HBV-Decke",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Brettschichtholz",
+                        "lambda": 0.13,
+                        "density": 450
+                      },
+                      "thickness": 0.14
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-0000000000a1"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 1
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/constructions/4",
+                null
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "about": "A set on an item a change before removed: broken at the set.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000084"
+              },
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-000000000083"
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000083",
+                "field": "output",
+                "value": 30
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 2
+            }
+          }
+        ]
+      },
+      {
+        "about": "`field` is a member of the item, or a JSON pointer within it: a layer by its own id, a layer's thickness by pointer; a value null takes a member out.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000061",
+                "field": "thickness",
+                "value": 0.2
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000006",
+                "field": "/layers/1/thickness",
+                "value": 0.3
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000016",
+                "field": "gValue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/constructions/0/layers/1/thickness",
+                0.2
+              ],
+              [
+                "/constructions/1/layers/1/thickness",
+                0.3
+              ],
+              [
+                "/parts/0/storeys/0/openings/0/gValue",
+                null
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "about": "A pointer to a place the item does not have, with a leading zero, or to a member without a name: broken.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000006",
+                "field": "/layers/9/thickness",
+                "value": 0.2
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000006",
+                "field": "/",
+                "value": 1
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000c0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000c0",
+            "label": "Variante 0c0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000006",
+                "field": "/layers/01/thickness",
+                "value": 0.2
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000c0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000c0.json",
+              "change": 0
+            }
+          }
+        ]
+      },
+      {
+        "about": "An id is never set, by name or by pointer at any depth.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "id",
+                "value": "019a5e06-0000-7000-8000-0000000000ff"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "/id",
+                "value": "019a5e06-0000-7000-8000-0000000000ff"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000c0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000c0",
+            "label": "Variante 0c0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000005",
+                "field": "/layers/0/id",
+                "value": "019a5e06-0000-7000-8000-000000000061"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000c0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000c0.json",
+              "change": 0
+            }
+          }
+        ]
+      },
+      {
+        "about": "One change never brings one id twice: two layers of one id, a layer with its construction's id, a set of a list of two items of one id.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Holz",
+                        "lambda": 0.13
+                      },
+                      "thickness": 0.1
+                    },
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a2",
+                      "material": {
+                        "name": "Holz",
+                        "lambda": 0.13
+                      },
+                      "thickness": 0.1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "constructions",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a1",
+                  "layers": [
+                    {
+                      "id": "019a5e06-0000-7000-8000-0000000000a1",
+                      "material": {
+                        "name": "Holz"
+                      },
+                      "thickness": 0.1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000c0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000c0",
+            "label": "Variante 0c0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000005",
+                "field": "layers",
+                "value": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000000a2",
+                    "material": {
+                      "name": "Holz",
+                      "lambda": 0.13
+                    },
+                    "thickness": 0.1
+                  },
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000000a2",
+                    "material": {
+                      "name": "Holz",
+                      "lambda": 0.13
+                    },
+                    "thickness": 0.1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000c0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000c0.json",
+              "change": 0
+            }
+          }
+        ]
+      },
+      {
+        "about": "A variant whose `changes` or `base` is not as its schema says has no state: broken.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": {
+              "op": "remove",
+              "target": "019a5e06-0000-7000-8000-000000000083"
+            }
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002"
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000c0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000c0",
+            "label": "Variante 0c0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [],
+            "base": 40
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000d0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000d0",
+            "label": "Variante 0d0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [],
+            "base": null
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json"
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000b0.json"
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000c0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000c0.json"
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000d0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000d0.json"
+            }
+          }
+        ]
+      },
+      {
+        "about": "A state whose building its schema does not allow (a slab's `top` a text) is broken, for a reader that checks the building document's rules.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000015",
+                "field": "top",
+                "value": "hoch"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 0
+            },
+            "byRules": true
+          }
+        ]
+      },
+      {
+        "about": "A change that leaves a value or member the reader's edition of the schema does not name is unknown to it: a system's kind not in its list, a member a wall does not have, a list a part does not have.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000083",
+                "field": "kind",
+                "value": "heatPumpp"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000a",
+                "field": "constructoin",
+                "value": "019a5e06-0000-7000-8000-000000000005"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000c0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000c0",
+            "label": "Variante 0c0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000003",
+                "list": "walls",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000a4",
+                  "line": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      6000
+                    ]
+                  ],
+                  "construction": "019a5e06-0000-7000-8000-000000000005"
+                }
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "unknown",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "unknown",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000c0"
+            },
+            "verdict": "unknown",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000c0.json",
+              "change": 0
+            }
+          }
+        ]
+      },
+      {
+        "about": "Anything the reader cannot tell makes the variant unknown, whatever else fails in it: a newer op after a change that does not apply, and before one.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-0000000000ff",
+                "field": "top",
+                "value": 1
+              },
+              {
+                "op": "duplicate",
+                "target": "019a5e06-0000-7000-8000-000000000015"
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "duplicate",
+                "target": "019a5e06-0000-7000-8000-000000000015"
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-0000000000ff",
+                "field": "top",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "unknown",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "change": 1
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "unknown",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "change": 0
+            }
+          }
+        ]
+      },
+      {
+        "about": "An `app` change is handed back with its app and where it came from, not applied; one that names no app makes the state unknown, whatever else fails in it.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "app",
+                "app": "oekobilanz",
+                "change": {
+                  "assign": "019a5e06-0000-7000-8000-000000000015"
+                }
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000b0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000b0",
+            "label": "Variante 0b0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "app",
+                "change": {
+                  "x": 1
+                }
+              },
+              {
+                "op": "remove",
+                "target": "019a5e06-0000-7000-8000-0000000000ff"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "derives",
+            "apps": [
+              "oekobilanz"
+            ]
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000b0"
+            },
+            "verdict": "unknown",
+            "at": {
+              "document": "variants/019a5e06-0000-7000-8000-0000000000b0.json",
+              "change": 0
+            }
+          }
+        ]
+      },
+      {
+        "about": "Changes on a stated space, a component and a system.",
+        "documents": {
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000001b",
+                "field": "area",
+                "value": 14.5
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000075",
+                "field": "phase",
+                "value": "demolished"
+              },
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-000000000083",
+                "field": "output",
+                "value": 30
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/parts/0/storeys/0/spaces/1/area",
+                14.5
+              ],
+              [
+                "/parts/0/storeys/0/components/0/phase",
+                "demolished"
+              ],
+              [
+                "/systems/0/output",
+                30
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "about": "A roadmap's planned steps in order, and a variant over a step: the state after a step is the planned steps up to it; the target is every planned step; a done step has no state of its own.",
+        "documents": {
+          "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json": {
+            "schema": "1.1",
+            "id": "019a5e06-0000-7000-8000-0000000000f0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "steps": [
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f1",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f1",
+                    "changes": []
+                  }
+                ],
+                "status": "done"
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f2",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f2",
+                    "changes": [
+                      {
+                        "op": "add",
+                        "into": "019a5e06-0000-7000-8000-000000000002",
+                        "list": "systems",
+                        "item": {
+                          "id": "019a5e06-0000-7000-8000-0000000000b9",
+                          "kind": "heatPump",
+                          "carrier": "electricity",
+                          "output": 8
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f3",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f3",
+                    "changes": [
+                      {
+                        "op": "set",
+                        "target": "019a5e06-0000-7000-8000-0000000000b9",
+                        "field": "output",
+                        "value": 12
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000f2",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-0000000000b9",
+                "field": "output",
+                "value": 9
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "step": "019a5e06-0000-7000-8000-0000000000f2"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/systems/2/output",
+                8
+              ]
+            ],
+            "reads": [
+              "buildings/019a5e06-0000-7000-8000-000000000002.json",
+              "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json"
+            ],
+            "chain": [
+              "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json#019a5e06-0000-7000-8000-0000000000f2"
+            ]
+          },
+          {
+            "state": {
+              "step": "019a5e06-0000-7000-8000-0000000000f3"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/systems/2/output",
+                12
+              ]
+            ]
+          },
+          {
+            "state": {
+              "target": "019a5e06-0000-7000-8000-0000000000f0"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/systems/2/output",
+                12
+              ]
+            ],
+            "chain": [
+              "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json#019a5e06-0000-7000-8000-0000000000f2",
+              "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json#019a5e06-0000-7000-8000-0000000000f3"
+            ]
+          },
+          {
+            "state": {
+              "step": "019a5e06-0000-7000-8000-0000000000f1"
+            },
+            "verdict": "closed"
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "derives",
+            "holds": [
+              [
+                "/systems/2/output",
+                9
+              ]
+            ],
+            "reads": [
+              "buildings/019a5e06-0000-7000-8000-000000000002.json",
+              "variants/019a5e06-0000-7000-8000-0000000000a0.json",
+              "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json"
+            ],
+            "chain": [
+              "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json#019a5e06-0000-7000-8000-0000000000f2",
+              "variants/019a5e06-0000-7000-8000-0000000000a0.json"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "A declined step is not applied: the later step that sets what it would have added is broken, and a variant over it is broken.",
+        "documents": {
+          "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json": {
+            "schema": "1.1",
+            "id": "019a5e06-0000-7000-8000-0000000000f0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "steps": [
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f1",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f1",
+                    "changes": []
+                  }
+                ],
+                "status": "done"
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f2",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f2",
+                    "changes": [
+                      {
+                        "op": "add",
+                        "into": "019a5e06-0000-7000-8000-000000000002",
+                        "list": "systems",
+                        "item": {
+                          "id": "019a5e06-0000-7000-8000-0000000000b9",
+                          "kind": "heatPump",
+                          "carrier": "electricity",
+                          "output": 8
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "status": "declined"
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f3",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f3",
+                    "changes": [
+                      {
+                        "op": "set",
+                        "target": "019a5e06-0000-7000-8000-0000000000b9",
+                        "field": "output",
+                        "value": 12
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000f2",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-0000000000b9",
+                "field": "output",
+                "value": 9
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "step": "019a5e06-0000-7000-8000-0000000000f3"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json",
+              "step": "019a5e06-0000-7000-8000-0000000000f3",
+              "measure": "019a5e06-0000-7000-8000-0000000001f3",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken"
+          }
+        ]
+      },
+      {
+        "about": "A change of a step that does not apply breaks that step's state and every later one; it is never skipped.",
+        "documents": {
+          "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json": {
+            "schema": "1.1",
+            "id": "019a5e06-0000-7000-8000-0000000000f0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "steps": [
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f1",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f1",
+                    "changes": []
+                  }
+                ],
+                "status": "done"
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f2",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f2",
+                    "changes": [
+                      {
+                        "op": "add",
+                        "into": "019a5e06-0000-7000-8000-000000000002",
+                        "list": "systems",
+                        "item": {
+                          "id": "019a5e06-0000-7000-8000-000000000015",
+                          "kind": "heatPump",
+                          "carrier": "electricity",
+                          "output": 8
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f3",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f3",
+                    "changes": [
+                      {
+                        "op": "set",
+                        "target": "019a5e06-0000-7000-8000-0000000000b9",
+                        "field": "output",
+                        "value": 12
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000a0.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a0",
+            "label": "Variante 0a0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000f3",
+            "changes": []
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "step": "019a5e06-0000-7000-8000-0000000000f2"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json",
+              "step": "019a5e06-0000-7000-8000-0000000000f2",
+              "measure": "019a5e06-0000-7000-8000-0000000001f2",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "step": "019a5e06-0000-7000-8000-0000000000f3"
+            },
+            "verdict": "broken",
+            "at": {
+              "document": "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json",
+              "step": "019a5e06-0000-7000-8000-0000000000f2",
+              "measure": "019a5e06-0000-7000-8000-0000000001f2",
+              "change": 0
+            }
+          },
+          {
+            "state": {
+              "target": "019a5e06-0000-7000-8000-0000000000f0"
+            },
+            "verdict": "broken"
+          },
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a0"
+            },
+            "verdict": "broken"
+          }
+        ]
+      },
+      {
+        "about": "A step of a status the reader does not know leaves every later state unknown.",
+        "documents": {
+          "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json": {
+            "schema": "1.1",
+            "id": "019a5e06-0000-7000-8000-0000000000f0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "steps": [
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f1",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f1",
+                    "changes": []
+                  }
+                ],
+                "status": "done"
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f2",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f2",
+                    "changes": [
+                      {
+                        "op": "add",
+                        "into": "019a5e06-0000-7000-8000-000000000002",
+                        "list": "systems",
+                        "item": {
+                          "id": "019a5e06-0000-7000-8000-0000000000b9",
+                          "kind": "heatPump",
+                          "carrier": "electricity",
+                          "output": 8
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "status": "onHold"
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f3",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f3",
+                    "changes": [
+                      {
+                        "op": "set",
+                        "target": "019a5e06-0000-7000-8000-0000000000b9",
+                        "field": "output",
+                        "value": 12
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "step": "019a5e06-0000-7000-8000-0000000000f3"
+            },
+            "verdict": "unknown",
+            "at": {
+              "document": "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json",
+              "step": "019a5e06-0000-7000-8000-0000000000f2"
+            }
+          },
+          {
+            "state": {
+              "target": "019a5e06-0000-7000-8000-0000000000f0"
+            },
+            "verdict": "unknown"
+          }
+        ]
+      },
+      {
+        "about": "A measure whose `changes` is not a list: no state from its step on.",
+        "documents": {
+          "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json": {
+            "schema": "1.1",
+            "id": "019a5e06-0000-7000-8000-0000000000f0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "steps": [
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f1",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f1",
+                    "changes": []
+                  }
+                ],
+                "status": "done"
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f2",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f2",
+                    "changes": {
+                      "op": "remove",
+                      "target": "019a5e06-0000-7000-8000-000000000083"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f3",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f3",
+                    "changes": [
+                      {
+                        "op": "set",
+                        "target": "019a5e06-0000-7000-8000-0000000000b9",
+                        "field": "output",
+                        "value": 12
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "step": "019a5e06-0000-7000-8000-0000000000f3"
+            },
+            "verdict": "broken"
+          },
+          {
+            "state": {
+              "target": "019a5e06-0000-7000-8000-0000000000f0"
+            },
+            "verdict": "broken"
+          }
+        ]
+      },
+      {
+        "about": "A variant over an adopted variant over a roadmap's step changes the building as it stands, and rests on neither the roadmap nor what lies under the adopted variant.",
+        "documents": {
+          "roadmaps/019a5e06-0000-7000-8000-0000000000f0.json": {
+            "schema": "1.1",
+            "id": "019a5e06-0000-7000-8000-0000000000f0",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "steps": [
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f1",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f1",
+                    "changes": []
+                  }
+                ],
+                "status": "done"
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f2",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f2",
+                    "changes": [
+                      {
+                        "op": "add",
+                        "into": "019a5e06-0000-7000-8000-000000000002",
+                        "list": "systems",
+                        "item": {
+                          "id": "019a5e06-0000-7000-8000-0000000000b9",
+                          "kind": "heatPump",
+                          "carrier": "electricity",
+                          "output": 8
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "019a5e06-0000-7000-8000-0000000000f3",
+                "measures": [
+                  {
+                    "id": "019a5e06-0000-7000-8000-0000000001f3",
+                    "changes": [
+                      {
+                        "op": "set",
+                        "target": "019a5e06-0000-7000-8000-0000000000b9",
+                        "field": "output",
+                        "value": 12
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000a7.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a7",
+            "label": "Variante 0a7",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000f2",
+            "changes": [
+              {
+                "op": "add",
+                "into": "019a5e06-0000-7000-8000-000000000002",
+                "list": "systems",
+                "item": {
+                  "id": "019a5e06-0000-7000-8000-0000000000b9",
+                  "kind": "heatPump",
+                  "carrier": "electricity",
+                  "output": 8
+                }
+              }
+            ],
+            "status": "adopted"
+          },
+          "variants/019a5e06-0000-7000-8000-0000000000a8.json": {
+            "schema": "1.0",
+            "id": "019a5e06-0000-7000-8000-0000000000a8",
+            "label": "Variante 0a8",
+            "building": "019a5e06-0000-7000-8000-000000000002",
+            "base": "019a5e06-0000-7000-8000-0000000000a7",
+            "changes": [
+              {
+                "op": "set",
+                "target": "019a5e06-0000-7000-8000-00000000000e",
+                "field": "label",
+                "value": "Flur"
+              }
+            ]
+          }
+        },
+        "states": [
+          {
+            "state": {
+              "variant": "019a5e06-0000-7000-8000-0000000000a8"
+            },
+            "verdict": "derives",
+            "reads": [
+              "buildings/019a5e06-0000-7000-8000-000000000002.json",
+              "variants/019a5e06-0000-7000-8000-0000000000a8.json",
+              "variants/019a5e06-0000-7000-8000-0000000000a7.json"
+            ],
+            "chain": [
+              "variants/019a5e06-0000-7000-8000-0000000000a8.json"
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }
