@@ -243,7 +243,8 @@ So every program that works on a project can add to it, whatever it reads of it.
     A value the method took because the model had none is in the result's `assumptions`, in words, for people to
     read and not for another program to calculate with. Since 0.4 (drafts) each can say how it came to be (`kind`:
     `stated`, `default`, `conservative`, `reading`) and, with `item` and `field`, where in the building document the
-    missing or stated value goes, so a reader can point there.
+    missing or stated value goes, so a reader can point there; one assumption names one item, and `input` names the
+    program's input the value went into.
   - **What a result is** (drafts of 0.4). `status` says whether it is `calculated`, a result as it may be issued, or
     `provisional`, answered for the time being while questions are open and never issued as it stands. `tags` name
     what its program's calculation rests on (the rules, the methods' editions, the scope it covers, its status, such

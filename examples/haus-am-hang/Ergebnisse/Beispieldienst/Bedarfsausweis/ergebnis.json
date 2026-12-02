@@ -54,7 +54,7 @@
       "ref": "Bek. 2020 Tabelle 2: der höchste Pauschalwert der Bauteilart im Baujahr",
       "kind": "conservative",
       "item": "019a5e00-0000-7000-8000-00000000000a",
-      "field": "layers"
+      "field": "construction"
     },
     {
       "quantity": "Wärmebrückenzuschlag",

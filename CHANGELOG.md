@@ -13,13 +13,17 @@
   says. `deviations`, where the program takes a value from elsewhere than those editions, by its ids. An assumption's
   `kind` (`stated`, `default`, `conservative`, `reading`) and `field`, the member of its `item` (of the building where
   there is none) the value stands for. The assumptions' text says that a reader may point with `item` and `field` to
-  where the missing or stated value goes and still takes no value from the list. All optional; a writer that uses one
-  writes result record `1.1`.
+  where the missing or stated value goes and still takes no value from the list. An assumption's `input`, the
+  program's own name for the input of its calculation the value went into, one assumption per input. An assumption
+  names one item; a value assumed alike for several items is one assumption per item. `status` asks a `kind` for
+  each unstated value where the writer knows it: a method's own standard conditions may stand without one. All
+  optional; a writer that uses one writes result record `1.1`.
 - Every record valid before stays valid and means what it meant. A reader of 0.3.0 keeps the new members; it does not
   show them.
 - Haus am Hang (`examples/haus-am-hang`): a third result record, by a made-up service
   (`Ergebnisse/Beispieldienst/Bedarfsausweis/ergebnis.json`), that uses them: `calculated`, a program's tags and one
-  deviation, the roof's U-value at the less favourable end of its kind's values (its layer has no λ), the rooms read
+  deviation, the roof's U-value at the less favourable end of its kind's values (its layer has no λ; `field`
+  `construction`, where a stated value would go), the rooms read
   from the walls of each storey, the thermal bridges at the method's value. Its figures are illustrative.
   `examples/Haus am Hang.bzf` packed again. README ("Results beside the model") and MAPPINGS say the same.
 
