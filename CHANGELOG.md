@@ -12,9 +12,9 @@
 ### No geometry from an extrusion of no valid section
 
 - `building.json` `installed`: a component whose extrusion's profile is no simple ring, or whose holes do not lie apart
-  inside it, is an error (as before) and has no geometry: its amount is what the method assumes, not its body's and not
-  a quantity it states. `bzf-inventory` said `Geometry` for it while SOLIDS.md gives it no solid; it says `Open` now,
-  and a stated ratio in it has no volume to apply to. The check of the section is one function, used by both.
+  inside it, is an error (as before) and has no geometry: a quantity its source states gives its amount (`Stated`),
+  else the method assumes (`Open`), as for a component without a body. `bzf-inventory` said `Geometry` for it while
+  SOLIDS.md gives it no solid. A stated ratio in it needs that stated volume, else it is `Open` too. The check of the section is one function, used by both.
 
 ### Two deliveries of reinforcement, whatever their names
 

@@ -191,7 +191,7 @@ So every program that works on a project can add to it, whatever it reads of it.
     elements is counted by its elements; where only some carry plates, an element without one is counted by nothing
     the building states: its amount is open, and noted. Two deliveries of one material covering one item are an error, and so
     are two of the role `reinforcement`, whatever their names. A component whose extrusion has no valid section has no
-    geometry, and its amount is what the method assumes. So no amount is taken from two sources; where solids overlap, [SOLIDS.md](SOLIDS.md) "Limits" applies. An opening, in a wall, a
+    geometry: a quantity its source states counts, else the method assumes. So no amount is taken from two sources; where solids overlap, [SOLIDS.md](SOLIDS.md) "Limits" applies. An opening, in a wall, a
     roof or a dormer, holds no material: it is counted as a whole, by its product, by its area (width × height, in m²)
     and its count, one; a curtain wall's field runs to its members' axes, and its members count as components.
   - **Building services** for a life-cycle assessment: lifts, escalators and tanks; a lift's usage category and

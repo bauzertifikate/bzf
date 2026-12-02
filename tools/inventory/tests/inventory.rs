@@ -571,17 +571,24 @@ fn two_deliveries_of_reinforcement_are_an_error_whatever_their_names() {
     assert!(found.iter().any(|f| f.contains("installed entries of Betonstahl B500B")), "{found:?}");
 }
 
-/// A component whose extrusion has no valid section has no geometry: nothing counts for it, not even what it states.
+/// A component whose extrusion has no valid section has no geometry: a quantity its source states counts, else
+/// nothing; a stated ratio needs that volume.
 #[test]
 fn an_extrusion_of_no_valid_section_has_no_geometry() {
-    let crossed = with_building(|b| {
-        let column = component(b, COLUMN);
-        column["body"]["profile"] = json!([[0, 0], [300, 300], [300, 0], [0, 300]]);
-        column["quantities"] = json!([{"quantity": "netVolume", "value": 1.2, "unit": "m3"}]);
-    });
-    assert_eq!(amount(&crossed, COLUMN, CONCRETE), Amount::Open);
-    assert_eq!(amount(&crossed, COLUMN, REBAR), Amount::Open, "a ratio has no volume to apply to");
-    assert!(inventory::contradictions(&crossed).iter().any(|f| f.contains("no simple ring")));
+    let crossed = |stated: bool| {
+        with_building(move |b| {
+            let column = component(b, COLUMN);
+            column["body"]["profile"] = json!([[0, 0], [300, 300], [300, 0], [0, 300]]);
+            if stated {
+                column["quantities"] = json!([{"quantity": "netVolume", "value": 1.2, "unit": "m3"}]);
+            }
+        })
+    };
+    assert_eq!(amount(&crossed(true), COLUMN, CONCRETE), Amount::Stated);
+    assert_eq!(amount(&crossed(true), COLUMN, REBAR), Amount::Ratio);
+    assert_eq!(amount(&crossed(false), COLUMN, CONCRETE), Amount::Open);
+    assert_eq!(amount(&crossed(false), COLUMN, REBAR), Amount::Open, "a ratio has no volume to apply to");
+    assert!(inventory::contradictions(&crossed(false)).iter().any(|f| f.contains("no simple ring")));
 }
 
 /// An item only some of whose elements carry plates is still its plates; an element of it without a plate is counted

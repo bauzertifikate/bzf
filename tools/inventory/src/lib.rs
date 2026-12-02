@@ -493,13 +493,12 @@ impl<'a> Inventory<'a> {
     /// Where `item`'s own amount of a main material comes from, deliveries aside: its geometry, a quantity its source
     /// states, or nothing.
     fn own(&self, item: &Item) -> Amount {
-        // An extrusion of no valid section: no geometry, and no other source either; its error is reported.
-        let body = &item.value["body"];
-        if item.kind == Kind::Component && body["kind"] == "extrusion" && !section(body) {
-            return Amount::Open;
-        }
         let geometry = match item.kind {
-            Kind::Component => item.value["body"]["kind"] == "extrusion" || self.kept(item) == Some(Kept::Valid),
+            // An extrusion of no valid section has no geometry (its error is reported): its stated quantity, or none.
+            Kind::Component => {
+                let body = &item.value["body"];
+                (body["kind"] == "extrusion" && section(body)) || self.kept(item) == Some(Kept::Valid)
+            }
             Kind::Wall | Kind::Slab | Kind::Roof | Kind::Element | Kind::Floor | Kind::Dormer => true,
             Kind::Opening | Kind::RoofOpening | Kind::DormerOpening | Kind::System => false,
         };
