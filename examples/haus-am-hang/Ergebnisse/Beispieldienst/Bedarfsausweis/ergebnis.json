@@ -1,0 +1,74 @@
+{
+  "schema": "1.1",
+  "time": "2026-12-02T09:15:00+01:00",
+  "app": "Beispieldienst",
+  "kernelVersion": "9.9.0",
+  "type": "energyBalance",
+  "basis": "calculated",
+  "status": "calculated",
+  "method": "DIN/TS 18599:2025-10",
+  "rules": "gmodg-2027",
+  "tags": [
+    "law:gmodg-2027",
+    "norm:din-ts-18599:2025-10",
+    "norm:din-en-iso-6946:2018-03",
+    "norm:din-en-iso-10077-1:2020-10",
+    "climate:potsdam",
+    "scope:residential",
+    "status:pilot"
+  ],
+  "deviations": ["hs-hi-wood-coal-2018"],
+  "figures": [
+    {
+      "state": "current",
+      "class": "G",
+      "classScale": "de:geg",
+      "primaryEnergy": 214,
+      "finalEnergy": 193,
+      "emissions": 48,
+      "area": 171,
+      "areaKind": "netFloorArea",
+      "areaKindNational": "de:NGF"
+    }
+  ],
+  "inputs": {
+    "buildings/019a5e00-0000-7000-8000-000000000002.json": "bf2b3ef4734cfa35700016c22d93c4ce81830bc4f4a649f2062c236d38b13088",
+    "project.json": "9a2feaa6e5207c1f1b11d99d9882751635a96ff565884e8e122e598e435c0873"
+  },
+  "assumptions": [
+    {
+      "quantity": "Räume",
+      "value": "aus den Wänden des Geschosses",
+      "kind": "reading",
+      "item": "019a5e00-0000-7000-8000-000000000004"
+    },
+    {
+      "quantity": "Räume",
+      "value": "aus den Wänden des Geschosses",
+      "kind": "reading",
+      "item": "019a5e00-0000-7000-8000-000000000005"
+    },
+    {
+      "quantity": "U-Wert Dach",
+      "value": "1,4 W/(m²·K)",
+      "ref": "Bek. 2020 Tabelle 2: der höchste Pauschalwert der Bauteilart im Baujahr",
+      "kind": "conservative",
+      "item": "019a5e00-0000-7000-8000-00000000000a",
+      "field": "layers"
+    },
+    {
+      "quantity": "Wärmebrückenzuschlag",
+      "value": "0,10 W/(m²·K)",
+      "ref": "DIN/TS 18599-2",
+      "kind": "default",
+      "item": "019a5e00-0000-7000-8000-000000000002",
+      "field": "thermalBridges"
+    },
+    {
+      "quantity": "Verschattungsfaktor der Fenster",
+      "value": "0,9",
+      "ref": "DIN/TS 18599-2, 6.4.1 (übliche Verschattung)",
+      "verified": true
+    }
+  ]
+}

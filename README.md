@@ -237,7 +237,15 @@ So every program that works on a project can add to it, whatever it reads of it.
   - **Three places for a value.** A fact about the building is in the building document. A setting of the program
     is in the program's own document, which the result then names among its inputs, or in the result's `choices`.
     A value the method took because the model had none is in the result's `assumptions`, in words, for people to
-    read and not for another program to calculate with.
+    read and not for another program to calculate with. Since 0.4 (drafts) each can say how it came to be (`kind`:
+    `stated`, `default`, `conservative`, `reading`) and, with `item` and `field`, where in the building document the
+    missing or stated value goes, so a reader can point there.
+  - **What a result is** (drafts of 0.4). `status` says whether it is `calculated`, a result as it may be issued, or
+    `provisional`, answered for the time being while questions are open and never issued as it stands. `tags` name
+    what its program's calculation rests on (the rules, the methods' editions, the scope it covers, its status, such
+    as `status:pilot` for a program not yet validated) and `deviations` where it departs from those editions, each by
+    the program's own ids, which its documentation explains. A reader shows them; a tag that says the program is not
+    validated says the result is not for issuing.
   - **Issued.** An issue names the result it issued by the hash of its canonical JSON (`versand.json` `result`), and
     that record is then kept as an object with the issue, as the issue's inputs are. The issue's figures are that
     result's figures.
@@ -453,8 +461,10 @@ makes each file again from its building document within the tolerance. [SOLIDS.m
 tolerance; where the library and the text differ, the text is the rule.
 
 [`examples/haus-am-hang/`](examples/haus-am-hang/) is a fictional house of 1968, with a gas boiler, consumption,
-an issued certificate, renovation steps, costs and consent records, two result records, one of them made with a
-program's settings document and signed by a made-up Energieberater. `examples/Haus am Hang.bzf` is that project as
+an issued certificate, renovation steps, costs and consent records, three result records, one of them made with a
+program's settings document and signed by a made-up Energieberater, one by a made-up service that says what it is
+(`status`, `tags`, `deviations`) and names each assumption by its `kind`, `item` and `field`; their figures are
+illustrative. `examples/Haus am Hang.bzf` is that project as
 `bzf pack --share` writes it: the building, without the people, the costs and the issues.
 [`examples/werkstatt-am-bach/`](examples/werkstatt-am-bach/) is a fictional workshop of 1995, a building document
 only, drawn for the solids' rules: inner walls, a separation line, a monopitch roof plate with an overhang. Its rooms

@@ -204,7 +204,10 @@ material; a value per layer of a build-up has no instance of its own and goes to
 
 - **The methods.** How DIN V 18599 or DIN/TS 18599 balance a building, and BAFA's rating rules and correction
   factors, are not in the format. What a method assumes for an item (a default by kind and year) is never stored in the model; a result record names
-  what its method assumed (`result.json` `assumptions`).
+  what its method assumed (`result.json` `assumptions`), since 0.4 by its `kind` (stated, the method's default, the
+  less favourable end of a rule, a reading) and, with `item` and `field`, where in the building document the value
+  would go. What the program's calculation rests on and where it departs from the methods' editions are its own ids
+  (`result.json` `tags`, `deviations`), whether its result may be issued as it stands the record's `status`.
 - **The issued formats.** DIBt's certificate data (unpublished for 2027), BAFA's iSFP data (not public) and GAEB
   belong to their owners. bzf keeps their files and names them.
 - **Advice and law.** National requirements, one-stop-shop contacts, benefit texts and the one-stop shop's own
