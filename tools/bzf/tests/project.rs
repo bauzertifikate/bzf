@@ -434,7 +434,7 @@ fn a_zone_fact_that_contradicts_itself_is_an_error() {
         (1, "roomTemperatureControl", json!({"kind": "pController"}), "which is emitters'"),
         (0, "radiatorPlacement", json!("glass"), "which is emitters'"),
         (1, "sharing", json!("parallel"), "which is a heat generator's"),
-        (4, "stage", json!(1), "which is a heat generator's"),
+        (4, "switchingOrder", json!(1), "which is a heat generator's"),
     ];
     for (system, field, value, whose) in misplaced {
         let (errors, notes) = office(&|b| b["systems"][system][field] = value.clone());
@@ -464,7 +464,7 @@ fn a_zone_fact_that_contradicts_itself_is_an_error() {
         b["systems"][2]["roomTemperatureControl"] = json!({"kind": "piController", "certified": false});
         b["systems"][2]["radiatorPlacement"] = json!("opaqueWall");
         b["systems"][0]["sharing"] = json!("sequence");
-        b["systems"][0]["stage"] = json!(1);
+        b["systems"][0]["switchingOrder"] = json!(1);
         b["systems"][7]["sharing"] = json!("parallel");
     });
     assert!(errors.is_empty(), "{errors:?}");

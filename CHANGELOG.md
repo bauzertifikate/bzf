@@ -27,7 +27,12 @@
   and `radiatorPlacement` (`opaqueWall`, `glass`, `glassProtected`, `innerWall`).
 - `building.json` on a heat generator (a boiler, a heat pump, a district heating station, an electric heater, a stove,
   a CHP unit): `sharing` (`sequence`, `parallel`, `bivalent`, `hybrid`, `powerShares`; the generators of one plant
-  state the same value) and `stage` (an integer from 1, the generator's place in the switching order).
+  state the same value) and `switchingOrder` (an integer from 1, the generator's place in the switching order; not
+  `stage`, which names the stage of the work in `plan-state.json` and `result.json`).
+- `building.json` `system.type`: the known values the readers of a heating plant take now named: an electric heater
+  `central` and `airHeating`, a ventilation unit `supply`. Any other value is kept as before.
+- `common.json` `construction.classifications`: each `de:bek2020` name with the component it is for and what it is,
+  the table's own wording deciding where they differ.
 - Each is optional, and a newer value of each closed vocabulary is kept. A fact of a heating plant on a kind of system
   it does not belong to is a note of `bzf check`, never an error. MAPPINGS names the clause of DIN/TS 18599-5 and -8,
   Bek. 2020 and DIN EN ISO 6946 that takes each; README says the same.

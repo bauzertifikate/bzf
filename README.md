@@ -215,7 +215,7 @@ So every program that works on a project can add to it, whatever it reads of it.
   `type`, cooling output, `seer`, `compressor`, `compressorControl`, `condenser` and `chilledWaterTemperature`, and the
   emitters it feeds (`fanCoil`); a water heater its `type`; a heating plant its distribution's `balancing`,
   `pumpControl` and `circulation`, its emitters' `roomTemperatureControl` and `radiatorPlacement`, and how its
-  generators share the load (`sharing`, `stage`). Openings state how their shading is moved (`shadingControl`),
+  generators share the load (`sharing`, `switchingOrder`). Openings state how their shading is moved (`shadingControl`),
   whether it redirects light (`lightRedirecting`) and whether their glazing is solar-control glazing (`solarControl`).
   The standard conditions of a use (set points, hours, outside air, illuminance, internal gains, hot water per m²) are
   the method's by profile and edition and are never stored; a fact a building does not state is left out, and a method

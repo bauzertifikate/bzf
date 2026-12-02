@@ -105,7 +105,7 @@ const ONE_KIND: [(&str, &[(&str, bool)], &str); 20] = [
     ("roomTemperatureControl", &[("emitters", false)], "emitters'"),
     ("radiatorPlacement", &[("emitters", false)], "emitters'"),
     ("sharing", GENERATORS, "a heat generator's"),
-    ("stage", GENERATORS, "a heat generator's"),
+    ("switchingOrder", GENERATORS, "a heat generator's"),
 ];
 
 /// The heat generators, on which the facts of a plant's load sharing are read.

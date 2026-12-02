@@ -147,7 +147,7 @@ Both calculations read the same building document; each keeps its own choices in
 | A heating distribution's hydraulic balancing and the control of its circulating pump (DIN/TS 18599-5) | `balancing`, `pumpControl` on a distribution | stored |
 | A hot-water distribution's circulation loop (DIN/TS 18599-8) | `circulation` on a distribution whose `services` include `hotWater` | stored |
 | The room temperature control and where the radiators stand (DIN/TS 18599-5) | `roomTemperatureControl` (`kind`, `certified`) and `radiatorPlacement` on emitters | stored |
-| How the generators of one plant share the load, and their switching order (DIN/TS 18599-5, 6.5.4.2) | `sharing` (the same on each generator of the plant) and `stage` on each heat generator that feeds the same systems | stored |
+| How the generators of one plant share the load, and their switching order (DIN/TS 18599-5, 6.5.4.2) | `sharing` (the same on each generator of the plant) and `switchingOrder` on each heat generator that feeds the same systems | stored |
 | The building automation class (DIN/TS 18599-11:2025-10, EN ISO 52120-1) | `automationClass` of a system of kind `automation` | stored |
 | A cost group of DIN 276 as the source or planner states it | `classifications`, scheme `de:din276` with its edition (`de:din276:2018-12`) | stored; one the method works out is derived |
 | A product's EPD or other declaration, by its dataset | `product.declarations` (`datasetRef`) | stored |
