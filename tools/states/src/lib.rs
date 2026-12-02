@@ -129,7 +129,7 @@ pub struct Applied {
 /// An `app` change of a state, not applied.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AppChange {
-    /// The app, by its folder under `Daten/`: "oekobilanz".
+    /// The app, by its folder under `Daten/`: "andere-app".
     pub app: String,
     /// Where it stands: the variant or the step it came from.
     pub at: Place,

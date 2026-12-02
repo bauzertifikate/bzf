@@ -3706,7 +3706,7 @@
             "changes": [
               {
                 "op": "app",
-                "app": "oekobilanz",
+                "app": "andere-app",
                 "change": {
                   "assign": "019a5e06-0000-7000-8000-000000000015"
                 }
@@ -3739,7 +3739,7 @@
             },
             "verdict": "derives",
             "apps": [
-              "oekobilanz"
+              "andere-app"
             ]
           },
           {
