@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### The inventory's rule as a library of its own
+
+- New library `bzf-inventory` in [`tools/inventory`](tools/inventory/): where an amount of a material in an item
+  comes from, whether an item's kept solid counts, which items an installed entry covers, and what a building says
+  against itself about its inventory, each one function, as `bzf check` has used them since 0.4. It is the code of
+  `bzf::inventory` moved unchanged, with `settled` (a document holding conflicts as the apps read it) and the tests
+  of the rule; `bzf::inventory` and `bzf::schemas::settled` are the same items, re-exported. It depends on
+  `serde_json` and `bzf-solids` only, so that a program can pin it by commit without the `bzf` program's archive,
+  signature and schema code. Its [README](tools/inventory/README.md) says what each function answers.
+- `bzf check` reports exactly what it did. No schema, rule or example changes.
+
 ### The two offices' levels as the format defines them
 
 - `examples/buero-am-markt` and `examples/buero-im-angebot` took a storey's `level` for its finished floor and put

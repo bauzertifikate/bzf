@@ -450,7 +450,10 @@ outwards, lying where the building document puts its item, every item covered or
 and the volumes compared with figures worked out by hand. It does this twice: without any implementation of the
 rules, and with the reference implementation in [`tools/solids`](tools/solids/) (the library `bzf-solids`), which
 makes each file again from its building document within the tolerance. [SOLIDS.md](SOLIDS.md) has the rules and the
-tolerance; where the library and the text differ, the text is the rule.
+tolerance; where the library and the text differ, the text is the rule. The rule of where an amount of the
+inventory comes from, and whether a kept solid counts, is the library `bzf-inventory` in
+[`tools/inventory`](tools/inventory/), which `bzf check` uses; its [README](tools/inventory/README.md) says what each
+of its functions answers.
 
 [`examples/haus-am-hang/`](examples/haus-am-hang/) is a fictional house of 1968, with a gas boiler, consumption,
 an issued certificate, renovation steps, costs and consent records, two result records, one of them made with a
@@ -497,8 +500,8 @@ The tests validate both and check that every example field is declared in the sc
 | JSON Schemas, IDS definition and example data | [CC0 1.0](LICENSES/CC0-1.0.txt) |
 | Code in `tools/`, scripts and CI configuration | [Apache-2.0](LICENSES/Apache-2.0.txt) OR [MIT](LICENSES/MIT.txt) |
 
-The reference implementation of [SOLIDS.md](SOLIDS.md) in `tools/solids` is code in `tools/` and under the same
-licences, Apache-2.0 OR MIT.
+The reference implementation of [SOLIDS.md](SOLIDS.md) in `tools/solids` and the inventory's rule in `tools/inventory`
+are code in `tools/` and under the same licences, Apache-2.0 OR MIT.
 
 Attribution for the documentation: Bauzertifikate contributors. The same terms apply to contributions to each part.
 The repository's licences do not change the ownership or licences of real building data stored in BZF files.

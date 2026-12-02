@@ -8,10 +8,55 @@
 //!
 //! An [`Inventory`] indexes a building once (its items by id, what each delivery covers, the items of the imports of its
 //! plan states), so that checking it grows with the number of its items and deliveries, not with their product.
+//!
+//! What each function answers, for a program that counts a building's materials:
+//!
+//! - [`items`] and [`Inventory::items`]: what the items of the inventory are, each with its [`Kind`], storey and part.
+//! - [`Inventory::amount`]: where the amount of one material in one item comes from ([`Amount`]): a delivery, two
+//!   deliveries (an error), the item's geometry, a quantity its source states, a ratio, a share of no stated basis,
+//!   modelled reinforcement, nothing in the building, or elsewhere (its elements, its owner's layer).
+//! - [`Inventory::reinforcement`]: the same for an item's reinforcement, whatever its name.
+//! - [`Inventory::kept`]: whether the solid an import kept for an item counts, and if not, why ([`Kept`]).
+//! - [`Inventory::covers`]: which items each installed entry covers.
+//! - [`contradictions`]: what the building documents of a project say against themselves about their inventory (errors).
+//! - [`notes`]: what a reader should know of it without it being an error.
+//! - [`settled`]: a document holding conflicts as the apps read it, each conflict settled.
+//!
+//! It reads documents as `serde_json` values, as they are written (`schema/bzf/1/building.json`, `plan-import.json`):
+//! no files, no network. It says where an amount comes from, not how much it is: the volumes are the solids'
+//! (SOLIDS.md, the crate `bzf-solids`).
+//!
+//! The text is the rule (building.json `installed` and each item's `solid`, README.md "The inventory beyond layered
+//! items"). Where this crate and the text differ, the crate is wrong: please report it.
 
-use crate::schemas::settled;
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
+/// `value` with every `{"$conflict": {"values": [a, …]}}` replaced by `a`, or by its `model` where a re-import named
+/// the model's value: a document as the apps read it. A member or an array entry whose conflict settles by `null` (a
+/// value one side removed) is left out.
+pub fn settled(value: Value) -> Value {
+    // A conflict: settled by the model's value where a re-import named it, else by the first.
+    fn first(value: &Value) -> Option<Value> {
+        let conflict = value.get("$conflict")?.as_object()?;
+        conflict.get("model").cloned().or_else(|| conflict.get("values")?.as_array()?.first().cloned())
+    }
+    // Settled by a removed value: the member or entry is left out.
+    let removed = |v: &Value| first(v).is_some_and(|f| f.is_null());
+    if let Some(f) = first(&value) {
+        return settled(f);
+    }
+    match value {
+        Value::Object(map) => {
+            Value::Object(map.into_iter().filter(|(_, v)| !removed(v)).map(|(k, v)| (k, settled(v))).collect())
+        }
+        Value::Array(items) => Value::Array(items.into_iter().filter(|v| !removed(v)).map(settled).collect()),
+        other => other,
+    }
+}
 
 /// What an item of a building document is, as far as its kept solid and its amounts go.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
