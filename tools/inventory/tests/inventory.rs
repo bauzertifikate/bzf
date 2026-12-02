@@ -546,3 +546,27 @@ fn an_opening_is_counted_whole_by_its_area() {
     );
     assert!(area(&tree, roof_window).is_some());
 }
+
+/// Two entries of the role `reinforcement` covering one item are two deliveries of its reinforcement, whatever their
+/// names: an error, said once, as `reinforcement` says neither counts.
+#[test]
+fn two_deliveries_of_reinforcement_are_an_error_whatever_their_names() {
+    let two = |name: &'static str| {
+        with_building(move |b| {
+            b["installed"][0]["role"] = json!("reinforcement");
+            let mut second = b["installed"][0].clone();
+            second["id"] = json!(OTHER);
+            second["material"]["name"] = json!(name);
+            b["installed"].as_array_mut().unwrap().push(second);
+        })
+    };
+    let named = two("B500B");
+    assert_eq!(reinforcement(&named, GROUND), Amount::Twice(vec![DELIVERY.into(), OTHER.into()]));
+    let found = inventory::contradictions(&named);
+    let said = format!("slab {GROUND}: its reinforcement is covered by 2 installed entries of the role reinforcement");
+    assert!(found.iter().any(|f| f.contains(&said)), "{found:?}");
+    // Of one name: said once, by its material.
+    let found = inventory::contradictions(&two(REBAR));
+    assert_eq!(found.iter().filter(|f| f.contains(GROUND)).count(), 1, "{found:?}");
+    assert!(found.iter().any(|f| f.contains("installed entries of Betonstahl B500B")), "{found:?}");
+}

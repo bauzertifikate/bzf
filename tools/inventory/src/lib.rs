@@ -192,6 +192,11 @@ pub fn area(item: &Item) -> Option<f64> {
     (width > 0 && height > 0).then(|| width as f64 * height as f64 / 1e6)
 }
 
+/// Whether `item` is a component of kind `reinforcement`: reinforcement a source models on its own.
+fn is_reinforcement(item: &Item) -> bool {
+    item.kind == Kind::Component && item.value["kind"] == "reinforcement"
+}
+
 /// The construction `id` of `building`.
 fn construction<'a>(building: &'a Value, id: &str) -> Option<&'a Value> {
     list(building, "constructions").find(|c| c["id"].as_str() == Some(id))
@@ -288,7 +293,7 @@ impl<'a> Inventory<'a> {
             }
         }
         let mut reinforcement: HashMap<&str, Vec<(&str, Option<&str>)>> = HashMap::new();
-        for item in items.iter().filter(|i| i.kind == Kind::Component && i.value["kind"] == "reinforcement") {
+        for item in items.iter().filter(|i| is_reinforcement(i)) {
             if let Some(of) = item.value["of"].as_str() {
                 reinforcement.entry(of).or_default().push((item.id(), item.value["material"]["name"].as_str()));
             }
@@ -511,7 +516,7 @@ impl<'a> Inventory<'a> {
             .filter(|(_, c)| c["material"]["name"].as_str() == Some(material))
             .collect();
         let main = mains.iter().any(|m| !only(m) && m["name"].as_str() == Some(material));
-        let bar = item.kind == Kind::Component && item.value["kind"] == "reinforcement";
+        let bar = is_reinforcement(item);
         let reinforcing = (main && bar) || (!main && constituents.iter().any(|(_, c)| c["role"] == "reinforcement"));
         let mut entries: Vec<&str> = self.delivered.get(&(item.id(), material)).cloned().unwrap_or_default();
         if reinforcing {
@@ -737,11 +742,32 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
                 twice.insert((id, material));
             }
         }
+        let mut said: HashSet<(&str, Vec<String>)> = HashSet::new();
         for (id, material) in twice {
             let Some(item) = inventory.item(id) else { continue };
             if let Amount::Twice(ids) = inventory.amount(&item, material) {
                 found.push(format!(
                     "{path}: {} {id} is covered by {} installed entries of {material} ({}): none of them counts",
+                    item.kind.name(),
+                    ids.len(),
+                    ids.join(", ")
+                ));
+                said.insert((id, ids));
+            }
+        }
+        // Two entries of the role `reinforcement` covering one item, whatever their names: the case of
+        // `reinforcement`, asked where it can be, and said once where the entries are already said by their material.
+        let roles: BTreeSet<&str> =
+            (inventory.by_role.iter()).filter(|(_, e)| e.len() > 1).map(|(id, _)| *id).collect();
+        for id in roles {
+            let Some(item) = inventory.item(id) else { continue };
+            if let Amount::Twice(ids) = inventory.reinforcement(&item) {
+                if said.contains(&(id, ids.clone())) {
+                    continue;
+                }
+                found.push(format!(
+                    "{path}: {} {id}: its reinforcement is covered by {} installed entries of the role reinforcement \
+                     ({}): none of them counts",
                     item.kind.name(),
                     ids.len(),
                     ids.join(", ")

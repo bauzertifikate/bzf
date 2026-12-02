@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Two deliveries of reinforcement, whatever their names
+
+- `building.json` `installed`: two entries of the role `reinforcement` covering one item are an error, as two entries
+  of one material are, whatever their names; a calculation counts neither. `bzf check` now reports it
+  (`bzf-inventory`'s `contradictions` asks `Inventory::reinforcement`, which already said neither counts); before,
+  the document passed while its reinforcement counted for nothing. A document with such entries is now in error.
+
 ### An opening counted by its area (draft)
 
 - `building.json` `installed`, the rule of where an amount comes from: an opening, in a wall, a roof or a dormer's
