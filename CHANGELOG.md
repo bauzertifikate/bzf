@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### No geometry from an extrusion of no valid section
+
+- `building.json` `installed`: a component whose extrusion's profile is no simple ring, or whose holes do not lie apart
+  inside it, is an error (as before) and has no geometry: its amount is what the method assumes, not its body's and not
+  a quantity it states. `bzf-inventory` said `Geometry` for it while SOLIDS.md gives it no solid; it says `Open` now,
+  and a stated ratio in it has no volume to apply to. The check of the section is one function, used by both.
+
 ### Two deliveries of reinforcement, whatever their names
 
 - `building.json` `installed`: two entries of the role `reinforcement` covering one item are an error, as two entries

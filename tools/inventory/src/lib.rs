@@ -231,7 +231,7 @@ pub enum Amount {
     Delivered(String),
     /// Several installed entries cover the item and the material, by their ids: none of them counts, an error.
     Twice(Vec<String>),
-    /// The item's geometry: a component's body or its kept solid while valid, an element's plate, the stored layers
+    /// The item's geometry: a component's body (an extrusion of a valid section) or its kept solid while valid, an element's plate, the stored layers
     /// of a wall, slab, roof plate or dormer, a storey's floor build-up.
     Geometry,
     /// A quantity the item's source states (`component.quantities`).
@@ -480,6 +480,11 @@ impl<'a> Inventory<'a> {
     /// Where `item`'s own amount of a main material comes from, deliveries aside: its geometry, a quantity its source
     /// states, or nothing.
     fn own(&self, item: &Item) -> Amount {
+        // An extrusion of no valid section: no geometry, and no other source either; its error is reported.
+        let body = &item.value["body"];
+        if item.kind == Kind::Component && body["kind"] == "extrusion" && !section(body) {
+            return Amount::Open;
+        }
         let geometry = match item.kind {
             Kind::Component => item.value["body"]["kind"] == "extrusion" || self.kept(item) == Some(Kept::Valid),
             Kind::Wall | Kind::Slab | Kind::Roof | Kind::Element | Kind::Floor | Kind::Dormer => true,
@@ -610,6 +615,14 @@ fn points(value: &Value) -> Option<Vec<[i64; 2]>> {
     value.as_array()?.iter().map(|p| Some([p[0].as_i64()?, p[1].as_i64()?])).collect()
 }
 
+/// Whether the extrusion `body` has a section an extrusion can have (`bzf_solids::section`): its profile a simple ring,
+/// its holes lying apart inside it. A component whose extrusion has none has no geometry, and is an error.
+fn section(body: &Value) -> bool {
+    let holes: Option<Vec<Vec<[i64; 2]>>> =
+        body["holes"].as_array().map_or(Some(Vec::new()), |holes| holes.iter().map(points).collect());
+    points(&body["profile"]).zip(holes).is_some_and(|(profile, holes)| bzf_solids::section(&profile, &holes))
+}
+
 /// Calls `f` with every object in `value` that holds `constituents`: a material, wherever it is.
 fn with_constituents<'a>(value: &'a Value, f: &mut impl FnMut(&'a Value)) {
     match value {
@@ -669,10 +682,7 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
                 }
                 let body = &v["body"];
                 if body["kind"] == "extrusion" {
-                    let holes: Option<Vec<Vec<[i64; 2]>>> =
-                        body["holes"].as_array().map_or(Some(Vec::new()), |holes| holes.iter().map(points).collect());
-                    let section = points(&body["profile"]).zip(holes);
-                    if !section.is_some_and(|(profile, holes)| bzf_solids::section(&profile, &holes)) {
+                    if !section(body) {
                         found.push(format!(
                             "{path}: component {id} has a profile that is no simple ring, or holes that do not lie apart \
                              inside it"
