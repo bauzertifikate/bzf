@@ -188,8 +188,12 @@ So every program that works on a project can add to it, whatever it reads of it.
     of the `role` `reinforcement`), the item's components of kind `reinforcement` whatever their names, then the
     stated ratio times the item's own volume, then assumed; an item with modelled reinforcement assumes none. An entry covers its material in every item it covers, whether or not the item states
     it; its total is counted once, and a split per item is the method's, listed with its results. An item made of
-    elements is counted by its elements. Two deliveries of one material covering one item are an error. So no amount
-    is taken from two sources; where solids overlap, [SOLIDS.md](SOLIDS.md) "Limits" applies.
+    elements is counted by its elements; where only some carry plates, an element without one is counted by nothing
+    the building states: its amount is open, and noted. Two deliveries of one material covering one item are an error, and so
+    are two of the role `reinforcement`, whatever their names. A component whose extrusion has no valid section has no
+    geometry: a quantity its source states counts, else the method assumes. So no amount is taken from two sources; where solids overlap, [SOLIDS.md](SOLIDS.md) "Limits" applies. An opening, in a wall, a
+    roof or a dormer, holds no material: it is counted as a whole, by its product, by its area (width × height, in m²)
+    and its count, one; a curtain wall's field runs to its members' axes, and its members count as components.
   - **Building services** for a life-cycle assessment: lifts, escalators and tanks; a lift's usage category and
     efficiency class (VDI 4707-1), rated load, speed, stops and travel; the refrigerant any system holds, with its
     charge. `systems` hold what is on the plot, behind the building's meter. Generation outside the plot that the
@@ -454,7 +458,10 @@ outwards, lying where the building document puts its item, every item covered or
 and the volumes compared with figures worked out by hand. It does this twice: without any implementation of the
 rules, and with the reference implementation in [`tools/solids`](tools/solids/) (the library `bzf-solids`), which
 makes each file again from its building document within the tolerance. [SOLIDS.md](SOLIDS.md) has the rules and the
-tolerance; where the library and the text differ, the text is the rule.
+tolerance; where the library and the text differ, the text is the rule. The rule of where an amount of the
+inventory comes from, and whether a kept solid counts, is the library `bzf-inventory` in
+[`tools/inventory`](tools/inventory/), which `bzf check` uses; its [README](tools/inventory/README.md) says what each
+of its functions answers.
 
 [`examples/haus-am-hang/`](examples/haus-am-hang/) is a fictional house of 1968, with a gas boiler, consumption,
 an issued certificate, renovation steps, costs and consent records, two result records, one of them made with a
@@ -501,8 +508,8 @@ The tests validate both and check that every example field is declared in the sc
 | JSON Schemas, IDS definition and example data | [CC0 1.0](LICENSES/CC0-1.0.txt) |
 | Code in `tools/`, scripts and CI configuration | [Apache-2.0](LICENSES/Apache-2.0.txt) OR [MIT](LICENSES/MIT.txt) |
 
-The reference implementation of [SOLIDS.md](SOLIDS.md) in `tools/solids` is code in `tools/` and under the same
-licences, Apache-2.0 OR MIT.
+The reference implementation of [SOLIDS.md](SOLIDS.md) in `tools/solids` and the inventory's rule in `tools/inventory`
+are code in `tools/` and under the same licences, Apache-2.0 OR MIT.
 
 Attribution for the documentation: Bauzertifikate contributors. The same terms apply to contributions to each part.
 The repository's licences do not change the ownership or licences of real building data stored in BZF files.
