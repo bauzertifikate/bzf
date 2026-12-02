@@ -25,6 +25,11 @@ extrusion's section, which a component's body must keep), reads documents as JSO
 | What should a reader know of it without it being an error? | `notes(documents)` | The notes `bzf check` reports, one line each |
 | How do the apps read a document holding conflicts? | `settled(document)` | The document with each conflict settled by the model's value where a re-import named it, else by the first |
 
+An opening's area over-counts in two known ways, never under-counts. Its `width` and `height` are the box it cuts
+from its wall (SOLIDS.md), so in practice the structural opening, larger than the window by its fitting joint; and a
+curtain wall's field runs to the axes of its members, which are counted again as components, so a method takes a
+dataset of the field's glazing alone and still counts the members' face share of glass twice.
+
 It says where an amount comes from, not how much it is: the volumes are the solids'
 ([SOLIDS.md](../../SOLIDS.md), `bzf-solids`), the delivered and stated amounts are in the document.
 
