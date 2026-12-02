@@ -1144,6 +1144,40 @@
           "description": "The chilled water's design supply temperature, °C, as planned (6 °C, 16 °C): on a cooling unit or a heat pump that makes chilled water, or on a distribution or emitters serving `cooling`. The temperature level a method reads from it is the method's. `flowTemperature` stays the heating's, so a network serving heating and cooling states both. On those kinds (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
           "type": "number"
         },
+        "balancing": {
+          "description": "How a distribution is hydraulically balanced, as installed or as a document states it: `none` (not balanced), `staticPerRadiator` (statically, at each radiator), `staticPerRadiatorAndGroup` (statically at each radiator and for each group of them, a riser or a circuit), `staticPerRadiatorDynamicPerGroup` (statically at each radiator and dynamically for each group, by differential pressure controllers) or `dynamicPerRadiator` (dynamically at each radiator, by pressure-independent valves). The method maps it to its cases (DIN/TS 18599-5). On a distribution (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["none", "staticPerRadiator", "staticPerRadiatorAndGroup", "staticPerRadiatorDynamicPerGroup", "dynamicPerRadiator"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "pumpControl": {
+          "description": "How a distribution's circulating pump is controlled, as installed or as its data sheet states it: `uncontrolled` (it runs at one speed), `constantPressure` (its speed held at a constant differential pressure) or `variablePressure` (at a differential pressure that varies with the flow). The method maps it to its cases (DIN/TS 18599-5). On a distribution (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["uncontrolled", "constantPressure", "variablePressure"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "circulation": {
+          "description": "Whether a distribution of hot water has a circulation loop (`true`) or none (`false`), as installed (DIN/TS 18599-8). Read on a distribution whose `services` include `hotWater`. On a distribution (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "roomTemperatureControl": {
+          "description": "How the temperature of the rooms the emitters serve is controlled, as installed: `kind` `uncontrolled` (none), `leadRoom` (by a lead room), `twoPoint` (a two-point controller), `twoPointHysteresis` (a two-point controller with a hysteresis of up to 0.5 K), `pController` (a P controller, such as a thermostatic valve), `piController` (a PI controller) or `piControllerOptimised` (a PI controller with optimisation); `certified`, whether the controller is certified (`true`, as by an energy-efficiency certification of room controllers) or not (`false`), absent not stated. The method maps them to its cases (DIN/TS 18599-5). On emitters (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "object",
+          "properties": {
+            "kind": { "anyOf": [{ "enum": ["uncontrolled", "leadRoom", "twoPoint", "twoPointHysteresis", "pController", "piController", "piControllerOptimised"] }, { "$ref": "common.json#/$defs/newerValue" }] },
+            "certified": { "type": "boolean" }
+          },
+          "additionalProperties": true
+        },
+        "radiatorPlacement": {
+          "description": "Where radiators stand, as installed: `opaqueWall` (in front of an opaque exterior wall or a parapet), `glass` (in front of glazing without radiation protection), `glassProtected` (in front of glazing with radiation protection) or `innerWall` (at an inner wall). The method maps it to its cases (DIN/TS 18599-5). On emitters (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["opaqueWall", "glass", "glassProtected", "innerWall"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "sharing": {
+          "description": "How a heat generator shares the load with the other generators that feed the same systems, as installed or planned: `sequence` (boilers switched on in an order, `stage`), `parallel` (all at once, without priority), `bivalent` (a heat pump, with its other generators running below its bivalence point), `hybrid` (a hybrid heat pump, by the ratio of its carriers) or `powerShares` (by shares of their outputs). The generators of one plant state the same value. The method maps it to its cases (DIN/TS 18599-5, 6.5.4.2). On a heat generator: a boiler, a heat pump, a district heating station, an electric heater, a stove or a CHP unit (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["sequence", "parallel", "bivalent", "hybrid", "powerShares"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "stage": {
+          "description": "A heat generator's place in the switching order of the generators that feed the same systems, 1 first, as installed or planned (`sharing`). On a heat generator: a boiler, a heat pump, a district heating station, an electric heater, a stove or a CHP unit (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "integer",
+          "minimum": 1
+        },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "classifications": {
           "description": "Which class the system belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",

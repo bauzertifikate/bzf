@@ -505,7 +505,8 @@ fn facts(spaces: Value, layer: Value) -> Value {
 }
 
 /// The facts of 0.4 that one building feeds an energy balance and a life-cycle assessment with: a product's
-/// declarations by their datasets, a layer's id, evidence and classifications on any item, the stated space.
+/// declarations by their datasets, a layer's id, evidence and classifications on any item, the stated space, a
+/// construction's documented U-value and its row of the Bek. 2020.
 #[test]
 fn the_facts_of_0_4_are_checked() {
     let s = Schemas::new();
@@ -565,6 +566,12 @@ fn the_facts_of_0_4_are_checked() {
                 "roofs": [{"id": ID, "plate": {"plane": {"points": [[0, 0, 0], [1, 0, 0], [0, 1, 0]]}, "outline": [[0, 0], [1, 0], [1, 1]]},
                     "classifications": [], "evidence": []}]}],
             "systems": [{"id": ID, "kind": "boiler", "classifications": [], "evidence": [{"fields": ["/output"], "kind": "product"}]}]}),
+        // A construction's documented U-value with its proof, and its row of the Bek. 2020, a newer one kept.
+        json!({"schema": "1.2", "id": ID, "constructions": [{"id": ID, "layers": [plain], "uValue": 1.4,
+            "classifications": [{"scheme": "de:bek2020", "value": "wand_hochlochziegel"}],
+            "evidence": [{"fields": ["/uValue"], "kind": "document", "note": "Nachweis 1994"}]}]}),
+        json!({"schema": "1.2", "id": ID, "constructions": [{"id": ID, "uValue": 0.35,
+            "classifications": [{"scheme": "de:bek2020", "value": "wand_lehmstein"}]}]}),
     ];
     for doc in valid {
         let errors = s.errors("building", &doc);
@@ -588,6 +595,9 @@ fn the_facts_of_0_4_are_checked() {
         space(json!({"seed": [0, 0], "classifications": [{"scheme": "de:din18599-10"}]})),
         space(json!({"seed": [0, 0], "classifications": [{"scheme": "", "value": "1"}]})),
         space(json!({"seed": [0, 0], "classifications": [{"scheme": "de:din18599-10", "value": 1}]})),
+        // A construction's U-value is above zero.
+        json!({"schema": "1.2", "id": ID, "constructions": [{"id": ID, "uValue": 0}]}),
+        json!({"schema": "1.2", "id": ID, "constructions": [{"id": ID, "uValue": "1,4"}]}),
         // Evidence has a kind, and its fields are pointers.
         evidence(json!([{"fields": ["/area"]}])),
         evidence(json!([{"fields": ["area"], "kind": "document"}])),
@@ -612,7 +622,8 @@ fn the_facts_of_0_4_are_checked() {
 /// the types of lamps, cooling units, fan coils, water heaters and steam generators, a lighting system's light
 /// distribution and control, a ventilation unit's coils, humidification, humidity requirement and airflow control, a
 /// cooling unit's or a cooling heat pump's output, compressor, its control, condenser and chilled water, an opening's
-/// shading control, light redirection and solar-control glazing.
+/// shading control, light redirection and solar-control glazing; a heating plant's balancing, pump control, circulation,
+/// room temperature control, radiator placement and its generators' load sharing and order.
 #[test]
 fn the_zone_facts_of_0_4_are_checked() {
     let s = Schemas::new();
@@ -680,6 +691,22 @@ fn the_zone_facts_of_0_4_are_checked() {
         ),
         system(json!({"kind": "ventilationUnit", "humidification": "ultrasonic", "humidityRequirement": "dewPoint",
             "airflowControl": "C7"})),
+        // A heating plant: its distribution's balancing, pump and circulation, its emitters' room control and
+        // placement, its generators' load sharing and order; newer values kept.
+        system(
+            json!({"kind": "distribution", "services": ["heating", "hotWater"], "balancing": "staticPerRadiatorAndGroup",
+            "pumpControl": "variablePressure", "circulation": true}),
+        ),
+        system(json!({"kind": "distribution", "balancing": "byFlowMeters", "pumpControl": "proportionalPressure",
+            "circulation": false})),
+        system(json!({"kind": "emitters", "type": "radiators", "radiatorPlacement": "opaqueWall",
+            "roomTemperatureControl": {"kind": "piControllerOptimised", "certified": true}})),
+        system(json!({"kind": "emitters", "radiatorPlacement": "underWindow",
+            "roomTemperatureControl": {"kind": "weatherAndRoom", "band": 1}})),
+        system(json!({"kind": "emitters", "roomTemperatureControl": {}})),
+        system(json!({"kind": "boiler", "sharing": "sequence", "stage": 1})),
+        system(json!({"kind": "heatPump", "sharing": "bivalent", "stage": 2})),
+        system(json!({"kind": "chp", "sharing": "cascade"})),
         // Shading, its control, light redirection and solar-control glazing on every kind of opening.
         opening(json!({"shading": "externalBlinds", "shadingControl": "daylightTracking", "lightRedirecting": true,
             "solarControl": true, "gValue": 0.3})),
@@ -716,6 +743,17 @@ fn the_zone_facts_of_0_4_are_checked() {
         system(json!({"kind": "coolingUnit", "chilledWaterTemperature": "6/12"})),
         system(json!({"kind": "heatPump", "coolingOutput": -1})),
         system(json!({"kind": "heatPump", "coolingOutput": "24 kW"})),
+        system(json!({"kind": "distribution", "balancing": true})),
+        system(json!({"kind": "distribution", "pumpControl": 2})),
+        system(json!({"kind": "distribution", "circulation": "ja"})),
+        system(json!({"kind": "emitters", "roomTemperatureControl": "pController"})),
+        system(json!({"kind": "emitters", "roomTemperatureControl": {"kind": 1}})),
+        system(json!({"kind": "emitters", "roomTemperatureControl": {"certified": "ja"}})),
+        system(json!({"kind": "emitters", "radiatorPlacement": ["glass"]})),
+        system(json!({"kind": "boiler", "sharing": 1})),
+        system(json!({"kind": "boiler", "stage": 0})),
+        system(json!({"kind": "boiler", "stage": 1.5})),
+        system(json!({"kind": "boiler", "stage": "1"})),
         opening(json!({"shadingControl": true})),
         opening(json!({"lightRedirecting": "ja"})),
         opening(json!({"solarControl": "ja"})),

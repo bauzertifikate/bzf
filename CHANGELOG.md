@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+### The facts of a heating plant and a construction's documented U (draft)
+
+- `common.json` `construction.uValue`, W/(m²·K), optional: the construction's thermal transmittance as a whole as a
+  document states it (a data sheet, an earlier proof), for a reader that cannot work it out from the layers. A reader
+  that can work the U-value out from complete layers (every layer with its conductivity, its `parts` or `air`; DIN EN
+  ISO 6946) takes the layers. Its proof is in the construction's `evidence` (`/uValue`), as for any value. Checked as
+  the other transmittances are (above zero).
+- `common.json` `classification`: the known scheme `de:bek2020`, a construction's row of Tabelle 2 of the
+  Bekanntmachung der Regeln zur Datenaufnahme und Datenverwendung im Wohngebäudebestand (BAnz AT 04.12.2020 B1), by
+  the row's name: `dach_massiv`, `dach_holz`, `decke_massiv`, `decke_holzbalken`, `wand_zweischalig_ohne_daemmung`,
+  `wand_zweischalig_mit_daemmung`, `wand_vollziegel_bis_20cm`, `wand_vollziegel_20_30cm`,
+  `wand_vollziegel_ueber_30cm`, `wand_hochlochziegel`, `wand_sonstige_massiv_bis_20cm`, `wand_sonstige_ueber_20cm`,
+  `wand_holz_gedaemmt`, `wand_fachwerk_lehm`, `wand_fachwerk_ziegel`, `wand_holz_sonstige`, `kellerdecke_stahlbeton`,
+  `kellerdecke_holzbalken`, `kellerdecke_ziegel`, `boden_stahlbeton`, `boden_ziegel_holz`, `boden_holz_hohlraum`.
+  It states what the construction is, as recorded on site, never a U-value; a method that takes the table's value by
+  the building's year says so. `construction.classifications` lists the names; `bzf check` notes a name not among
+  them, never an error.
+- `building.json` on a distribution: `balancing` (`none`, `staticPerRadiator`, `staticPerRadiatorAndGroup`,
+  `staticPerRadiatorDynamicPerGroup`, `dynamicPerRadiator`), `pumpControl` (`uncontrolled`, `constantPressure`,
+  `variablePressure`) and `circulation` (a boolean, read on a distribution serving `hotWater`).
+- `building.json` on emitters: `roomTemperatureControl` `{kind, certified}` (`kind` `uncontrolled`, `leadRoom`,
+  `twoPoint`, `twoPointHysteresis`, `pController`, `piController`, `piControllerOptimised`; `certified` a boolean)
+  and `radiatorPlacement` (`opaqueWall`, `glass`, `glassProtected`, `innerWall`).
+- `building.json` on a heat generator (a boiler, a heat pump, a district heating station, an electric heater, a stove,
+  a CHP unit): `sharing` (`sequence`, `parallel`, `bivalent`, `hybrid`, `powerShares`; the generators of one plant
+  state the same value) and `stage` (an integer from 1, the generator's place in the switching order).
+- Each is optional, and a newer value of each closed vocabulary is kept. A fact of a heating plant on a kind of system
+  it does not belong to is a note of `bzf check`, never an error. MAPPINGS names the clause of DIN/TS 18599-5 and -8,
+  Bek. 2020 and DIN EN ISO 6946 that takes each; README says the same.
+- Every document valid before stays valid and means what it meant. A reader that does not know the fields (0.3.0, or
+  0.4 before them) keeps them and reads the construction by its layers and the systems as before.
+
 ### The two offices' levels as the format defines them
 
 - `examples/buero-am-markt` and `examples/buero-im-angebot` took a storey's `level` for its finished floor and put

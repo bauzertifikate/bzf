@@ -209,18 +209,22 @@ So every program that works on a project can add to it, whatever it reads of it.
   `lightDistribution` and `lightingControl`; a ventilation unit its `heatingCoil`, `coolingCoil`, `humidification`,
   `humidityRequirement`, `airflowControl` and `variableAirflow`; a cooling unit, or a heat pump that also cools, its
   `type`, cooling output, `seer`, `compressor`, `compressorControl`, `condenser` and `chilledWaterTemperature`, and the
-  emitters it feeds (`fanCoil`); a water heater its `type`. Openings state how their shading is moved
-  (`shadingControl`), whether it redirects light (`lightRedirecting`) and whether their glazing is solar-control
-  glazing (`solarControl`). The standard conditions of a use (set points, hours, outside air, illuminance, internal
-  gains, hot water per m²) are the method's by profile and edition and are never stored; a fact a building does not
-  state is left out, and a method takes its own reading for it and lists it with its results. A slab's layers run from
-  its underside up, a wall's and a roof's from the outside in (`common.json` `construction`).
+  emitters it feeds (`fanCoil`); a water heater its `type`; a heating plant its distribution's `balancing`,
+  `pumpControl` and `circulation`, its emitters' `roomTemperatureControl` and `radiatorPlacement`, and how its
+  generators share the load (`sharing`, `stage`). Openings state how their shading is moved (`shadingControl`),
+  whether it redirects light (`lightRedirecting`) and whether their glazing is solar-control glazing (`solarControl`).
+  The standard conditions of a use (set points, hours, outside air, illuminance, internal gains, hot water per m²) are
+  the method's by profile and edition and are never stored; a fact a building does not state is left out, and a method
+  takes its own reading for it and lists it with its results. A slab's layers run from its underside up, a wall's and a
+  roof's from the outside in (`common.json` `construction`).
 - **Facts, not results.** The model stores facts about the building, as entered or received. What a method works out
   from them is never stored in it, by any app: areas, quantities, the U-value of a layered construction, an energy
   balance, a life-cycle assessment, a roadmap's figures, a rating. A value that a product's data sheet states (a
-  window's Uw, a heat pump's SCOP) is a fact. What was issued is kept as issued: a certificate or a renovation
-  passport lies in `Versendet/` with its files, its registration and the figures it states, tied to the revision and
-  the inputs it was made from, and a certificate received from someone else is a received file of type `certificate`.
+  window's Uw, a heat pump's SCOP) is a fact, and so is a construction's U-value as a document states it (`uValue`),
+  which a reader takes only where it cannot work the U-value out from complete layers. What was issued is kept as
+  issued: a certificate or a renovation passport lies in `Versendet/` with its files, its registration and the figures
+  it states, tied to the revision and the inputs it was made from, and a certificate received from someone else is a
+  received file of type `certificate`.
   An issue's figures record that document. They are not inputs to another calculation.
 - **Results beside the model** (a draft). A program that keeps what a method worked out writes a result record,
   `Ergebnisse/<app>/<title>/ergebnis.json` ([`result.json`](schema/bzf/1/result.json)): the figures per state, the
