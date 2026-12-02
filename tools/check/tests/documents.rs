@@ -1320,7 +1320,7 @@ fn the_examples() {
         errors.extend(variant::errors(&documents).into_iter().map(|e| format!("{}: {e}", project.display())));
         // Every variant of an example is one a reader can derive.
         for (path, id, _) in variant::variants(&documents) {
-            let state = variant::state(id, &documents, &bzf::project::BUILDING_OPS, &[]);
+            let state = variant::state(id, &documents, &[], &bzf::schemas::Schemas::new());
             if !matches!(state, variant::State::Open | variant::State::Adopted | variant::State::Dropped) {
                 errors.push(format!("{}: {path} is {state:?}", project.display()));
             }
