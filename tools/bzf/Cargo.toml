@@ -9,6 +9,7 @@ license.workspace = true
 [dependencies]
 bzf-inventory = { path = "../inventory" }
 bzf-solids = { path = "../solids" }
+bzf-states = { path = "../states" }
 base64ct.workspace = true
 jsonschema.workspace = true
 p256.workspace = true

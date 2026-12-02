@@ -195,36 +195,6 @@ pub fn dangling(documents: &BTreeMap<String, Value>) -> Vec<String> {
     found
 }
 
-/// The kinds of change every reader of edition 0.3 and later applies to the building document.
-pub const BUILDING_OPS: [&str; 3] = ["set", "add", "remove"];
-
-/// What a reader can tell of a roadmap's states (README, "Changes over time"): `current`, the state after each step
-/// that is not done or declined, in order, and `target`, each with whether the reader can derive it. `ops` are the
-/// kinds of change it applies to the building document ([`BUILDING_OPS`]); `apps` are the apps whose own changes
-/// (op `app`) it applies, and only those whose documents it has. From the first step holding a change it cannot apply,
-/// or a step of a status it does not know, every state is unknown to it, the target too. Done and declined steps are
-/// never applied, so their changes leave no state unknown.
-pub fn states(roadmap: &Value, ops: &[&str], apps: &[&str]) -> Vec<(String, bool)> {
-    let applies = |change: &Value| match change["op"].as_str() {
-        Some("app") => change["app"].as_str().is_some_and(|app| apps.contains(&app)) && change["change"].is_object(),
-        Some(op) => ops.contains(&op),
-        None => false,
-    };
-    let mut known = true;
-    let mut states = vec![("current".to_string(), true)];
-    for step in roadmap["steps"].as_array().into_iter().flatten() {
-        let status = step.get("status").map_or(Some("planned"), Value::as_str);
-        if matches!(status, Some("done" | "declined")) {
-            continue;
-        }
-        let changes = step["measures"].as_array().into_iter().flatten().flat_map(|m| m["changes"].as_array());
-        known = known && status == Some("planned") && changes.flatten().all(applies);
-        states.push((step["id"].as_str().unwrap_or_default().to_string(), known));
-    }
-    states.push(("target".to_string(), known));
-    states
-}
-
 /// A wall as the openings of a pair are judged on it: its line, its storey's level and the openings it hosts.
 type Host<'a> = ([[f64; 2]; 2], f64, Vec<&'a Value>);
 
@@ -486,7 +456,7 @@ pub fn check(tree: &Tree, schemas: &Schemas) -> Report {
     report.errors.extend(errors);
     report.notes.extend(notes);
     report.errors.extend(variant::errors(&documents));
-    report.notes.extend(variant::notes(&documents, &BUILDING_OPS, &[]));
+    report.notes.extend(variant::notes(&documents, &[], schemas));
 
     let mut held = BTreeMap::new();
     for (path, signatures) in results(tree) {

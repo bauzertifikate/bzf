@@ -192,15 +192,15 @@
       "additionalProperties": true
     },
     "change": {
-      "description": "One change: to the building document, a field of an item set (a wall's construction, a system's phase), an item added to a list (a new construction, a new heat pump), or an item removed; items are found by id anywhere in the building, and a field holds what that item's schema allows. Or, since 0.4, a change to an app's own documents (op `app`). Or a newer kind of change.",
+      "description": "One change: to the building document, a field of an item set (a wall's construction, a system's phase), an item added to a list (a new construction, a new heat pump), or an item removed with what it holds; items are found by id anywhere in the building, and a field holds what that item's schema allows. One change never brings one id twice, nor an id the state already holds elsewhere, and never sets an id; a member of a change that its op does not name never changes what the op does (a change that would is a newer op). How a state is derived from its changes, and what breaks it: README, \"Deriving a state\". Or, since 0.4, a change to an app's own documents (op `app`). Or a newer kind of change.",
       "oneOf": [
         {
           "type": "object",
           "properties": {
             "op": { "const": "set" },
             "target": { "$ref": "common.json#/$defs/id" },
-            "field": { "description": "The field, as the item's schema names it: \"construction\", \"phase\".", "type": "string", "minLength": 1 },
-            "value": { "description": "Its new value." }
+            "field": { "description": "The field, as the item's schema names it: \"construction\", \"phase\". Or (a draft since 0.4) a JSON pointer (RFC 6901) within the item, beginning with `/`: \"/layers/1/thickness\"; its parent and its array index must be there (no `-`), and no member without a name. Never `id`, at any depth.", "type": "string", "minLength": 1 },
+            "value": { "description": "Its new value; null takes the field out." }
           },
           "required": ["op", "target", "field", "value"],
           "additionalProperties": true
@@ -226,7 +226,7 @@
           "additionalProperties": true
         },
         {
-          "description": "A change only the named app's own document model knows (since 0.4): what it changes lies in that app's own documents, `Daten/<app>/…`, never in the building document, which only `set`, `add` and `remove` change. A reader that knows the app's document model and has its documents applies it to them, in its place among the changes, to derive the state after the step. Any other reader (one of edition 0.3 or older, which takes it for a newer kind of change, too): MUST keep it as it came, in its place, and write it back unchanged; MUST treat the state after the step that holds it, and every later state and the target, as unknown, deriving no figures for them and showing none as if the change were not there; MAY show the roadmap's own data (steps, measures, `affects`, `components`, `targets`, costs) and the states before that step. A done step's `app` changes are in the app's documents already and a declined step's are never applied, so neither leaves a state unknown. A writer that marks a step done applies its `app` changes to the app's documents in the same revision as the rest; a writer that does not know the app does not mark such a step done.",
+          "description": "A change only the named app's own document model knows (since 0.4): what it changes lies in that app's own documents, `Daten/<app>/…`, never in the building document, which only `set`, `add` and `remove` change. A reader that knows the app's document model and has its documents applies it to them, in its place among the changes, to derive the state after the step. Any other reader (one of edition 0.3 or older, which takes it for a newer kind of change, too): MUST keep it as it came, in its place, and write it back unchanged; MUST treat the state after the step that holds it, and every later state and the target, as unknown, deriving no figures for them and showing none as if the change were not there; MAY show the roadmap's own data (steps, measures, `affects`, `components`, `targets`, costs) and the states before that step. A done step's `app` changes are in the app's documents already and a declined step's are never applied, so neither leaves a state unknown. A writer that marks a step done applies its `app` changes to the app's documents in the same revision as the rest; a writer that does not know the app does not mark such a step done. A reader that takes the figures depending on the app's changes from a result of a program that applied them may derive the state otherwise.",
           "type": "object",
           "properties": {
             "op": { "const": "app" },
