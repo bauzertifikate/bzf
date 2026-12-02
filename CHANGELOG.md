@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### An opening counted by its area (draft)
+
+- `building.json` `installed`, the rule of where an amount comes from: an opening, in a wall, a roof or a dormer's
+  wall, holds no material of the building and is counted as a whole, by its product; its amount by geometry is its
+  area, `width` × `height` in m² in its wall's elevation or the roof's plane, and its count, one. Never its kept
+  solid, which is what it takes out of its wall. Without a width and a height above zero it has none, and is what the
+  method assumes. A curtain wall's field runs to its members' axes and its members are components counted as such, so
+  a method takes a dataset of the field's glazing alone. An entry covering an opening covers the material it names in
+  it, as in any item, and does not replace its area. Until now the rule gave an opening no amount.
+- Roof openings and dormers' openings are items of the inventory: an installed entry may cover them (`covers.items`),
+  where it was an error before. `bzf-inventory`: `area`, and `Kind::RoofOpening` and `Kind::DormerOpening`.
+- A reader rule: no document changes, every document valid before stays valid and means what it meant.
+
 ### The inventory's rule as a library of its own
 
 - New library `bzf-inventory` in [`tools/inventory`](tools/inventory/): where an amount of a material in an item

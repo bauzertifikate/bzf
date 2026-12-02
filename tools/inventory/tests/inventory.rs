@@ -504,3 +504,45 @@ fn an_item_of_modelled_reinforcement_is_listed() {
     let notes = inventory::notes(&tree);
     assert!(notes.iter().any(|n| n.contains("1 component(s), 0.0 kg stated, 1 without a stated mass")), "{notes:?}");
 }
+
+/// An opening is counted as a whole by its area and its count, one: in a wall, in a roof, in a dormer's wall; never by
+/// a material, which it does not hold. A material an installed entry covers in it is asked as in any item.
+#[test]
+fn an_opening_is_counted_whole_by_its_area() {
+    let office = office();
+    let opening = &office[BUILDING]["parts"][0]["storeys"][0]["openings"][0];
+    let (width, height) = (opening["width"].as_f64().unwrap(), opening["height"].as_f64().unwrap());
+    let area = |docs: &Docs, id: &str| with_inventory(docs, |inv| inventory::area(&inv.item(id).unwrap()));
+    let window = opening["id"].as_str().unwrap();
+    assert_eq!(area(&office, window), Some(width * height / 1e6));
+    assert_eq!(amount(&office, window, CONCRETE), Amount::Open, "an opening holds no material");
+    assert_eq!(area(&office, COLUMN), None, "no opening");
+    let shut = with_building(|b| ground_storey(b)["openings"][0]["width"] = json!(0));
+    assert_eq!(area(&shut, window), None, "no width: what the method assumes");
+
+    // A roof window and a dormer's window are items too, each by its own width and height.
+    let (roof_window, dormer_window) = ("019a5e03-0000-7000-8000-0000000000f1", "019a5e03-0000-7000-8000-0000000000f2");
+    let roofs = |b: &mut Value| {
+        b["parts"][0]["roofOpenings"] = json!([{"id": roof_window, "at": [5000, 5000], "width": 780, "height": 1180}]);
+        b["parts"][0]["dormers"] = json!([{"id": OTHER, "kind": "flat", "eaves": 7000,
+            "outline": [[13000, 1000], [15000, 1000], [15000, 3000], [13000, 3000]],
+            "openings": [{"id": dormer_window, "side": "front", "offset": 200, "bottom": 300, "width": 1000, "height": 1200}]}]);
+    };
+    let tree = with_building(roofs);
+    assert!((area(&tree, roof_window).unwrap() - 0.9204).abs() < 1e-12);
+    assert!((area(&tree, dormer_window).unwrap() - 1.2).abs() < 1e-12);
+    assert_eq!(area(&tree, OTHER), None, "the dormer is no opening");
+
+    // A delivery of the roof window's glass covers it, as any item: the glass is delivered, the window's area stays.
+    let tree = with_building(|b| {
+        roofs(b);
+        b["installed"].as_array_mut().unwrap().push(json!({"id": "019a5e03-0000-7000-8000-0000000000f3",
+            "material": {"name": "Isolierglas"}, "amount": 0.9, "unit": "m2", "covers": {"items": [roof_window]}}));
+    });
+    assert!(inventory::contradictions(&tree).is_empty(), "{:?}", inventory::contradictions(&tree));
+    assert_eq!(
+        amount(&tree, roof_window, "Isolierglas"),
+        Amount::Delivered("019a5e03-0000-7000-8000-0000000000f3".into())
+    );
+    assert!(area(&tree, roof_window).is_some());
+}

@@ -13,6 +13,7 @@
 //!
 //! - [`items`] and [`Inventory::items`]: what the items of the inventory are, each with its [`Kind`], storey and part.
 //! - [`Inventory::materials`]: which materials an item holds, so that a program knows which names to ask about.
+//! - [`area`]: the amount of an opening as a whole by its geometry, its area in m² (its count is one).
 //! - [`Inventory::amount`]: where the amount of one material in one item comes from ([`Amount`]): a delivery, two
 //!   deliveries (an error), the item's geometry, a quantity its source states, a ratio, a share of no stated basis,
 //!   modelled reinforcement, nothing in the building, or elsewhere (its elements, its owner's layer).
@@ -78,6 +79,10 @@ pub enum Kind {
     Floor,
     /// A dormer of a part.
     Dormer,
+    /// A roof opening of a part (a roof window, a skylight, a light dome).
+    RoofOpening,
+    /// An opening in a dormer's wall.
+    DormerOpening,
     /// A technical building system.
     System,
 }
@@ -94,7 +99,7 @@ impl Kind {
             Kind::Opening => &["host", "offset", "sill", "width", "height"],
             Kind::Element => &["plate"],
             Kind::Component => &["body", "construction"],
-            Kind::Floor | Kind::Dormer | Kind::System => &[],
+            Kind::Floor | Kind::Dormer | Kind::RoofOpening | Kind::DormerOpening | Kind::System => &[],
         }
     }
 
@@ -108,6 +113,8 @@ impl Kind {
             Kind::Component => "component",
             Kind::Floor => "floor build-up of storey",
             Kind::Dormer => "dormer",
+            Kind::RoofOpening => "roof opening",
+            Kind::DormerOpening => "dormer opening",
             Kind::System => "system",
         }
     }
@@ -137,7 +144,8 @@ fn list<'a>(value: &'a Value, key: &str) -> impl Iterator<Item = &'a Value> {
     value[key].as_array().into_iter().flatten()
 }
 
-/// Every item of `building` with its kind, part by part and storey by storey, then its systems.
+/// Every item of `building` with its kind, part by part (its storeys' items, then its roof plates, dormers, components,
+/// roof openings and dormers' openings), then its systems.
 pub fn items(building: &Value) -> Vec<Item<'_>> {
     let mut out = Vec::new();
     for part in list(building, "parts") {
@@ -160,9 +168,28 @@ pub fn items(building: &Value) -> Vec<Item<'_>> {
         out.extend(list(part, "roofs").map(|value| at(Kind::Roof, value)));
         out.extend(list(part, "dormers").map(|value| at(Kind::Dormer, value)));
         out.extend(list(part, "components").map(|value| at(Kind::Component, value)));
+        out.extend(list(part, "roofOpenings").map(|value| at(Kind::RoofOpening, value)));
+        for dormer in list(part, "dormers") {
+            out.extend(list(dormer, "openings").map(|value| at(Kind::DormerOpening, value)));
+        }
     }
     out.extend(list(building, "systems").map(|value| Item { kind: Kind::System, value, storey: None, part: None }));
     out
+}
+
+/// The amount of an opening as a whole by its geometry (an opening in a wall, a roof opening, an opening in a dormer's
+/// wall): its area, `width` × `height` in m², in its wall's elevation or in the roof's plane; its count is one. An
+/// opening holds no material of the building: it is counted as a whole, by its product, and never by its kept solid,
+/// which is what it takes out of its wall. A curtain wall's field runs to the axes of its members, which are components
+/// of their own. None for any other item, and for an opening without a width and a height above zero: what the
+/// calculation's method assumes, listed (building.json `installed`). A material an installed entry covers in an opening
+/// is asked of [`Inventory::amount`] as in any item, and does not replace the opening's area.
+pub fn area(item: &Item) -> Option<f64> {
+    if !matches!(item.kind, Kind::Opening | Kind::RoofOpening | Kind::DormerOpening) {
+        return None;
+    }
+    let (width, height) = (item.value["width"].as_i64()?, item.value["height"].as_i64()?);
+    (width > 0 && height > 0).then(|| width as f64 * height as f64 / 1e6)
 }
 
 /// The construction `id` of `building`.
@@ -451,7 +478,7 @@ impl<'a> Inventory<'a> {
         let geometry = match item.kind {
             Kind::Component => item.value["body"]["kind"] == "extrusion" || self.kept(item) == Some(Kept::Valid),
             Kind::Wall | Kind::Slab | Kind::Roof | Kind::Element | Kind::Floor | Kind::Dormer => true,
-            Kind::Opening | Kind::System => false,
+            Kind::Opening | Kind::RoofOpening | Kind::DormerOpening | Kind::System => false,
         };
         if geometry {
             Amount::Geometry
