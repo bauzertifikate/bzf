@@ -1110,9 +1110,12 @@ fn stages_variants_and_the_way_back_are_checked() {
     }
 }
 
-/// The energy a balance delivers (0.4): an energy balance's record with `delivered`, `generation` and `reference`
-/// per state, newer values of a part or technology kept; invalid where a month is missing or below zero, a system is
-/// no id, the calorific basis is no text, the ratio of the calorific values is below 1, or a battery stores nothing.
+/// The energy a balance delivers (0.4): an energy balance's record with `delivered`, `generation` (with the day's demand
+/// of a self-use) and `reference` per state, a refused reference with its reason, newer values of a part or technology
+/// kept, a district heating station by its system kind's name; invalid where a month is missing or below zero, a
+/// system is no id, the calorific basis is no text, the ratio of the calorific values is below 1, a battery stores
+/// nothing, the day's demand lacks a member or has a factor out of range, or a reference has both or neither of its
+/// figures and a refusal, or a refusal without its reason.
 #[test]
 fn the_energy_a_balance_delivers_is_checked() {
     let s = Schemas::new();
@@ -1133,10 +1136,18 @@ fn the_energy_a_balance_delivers_is_checked() {
         r.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
         r
     };
+    let day = |extra: Value| {
+        let mut d = json!({"instantaneous": months, "instantaneousFactor": 0.8, "heatPump": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "heatPumpFactor": 1, "stores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "storesFactor": 1});
+        d.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        d
+    };
     let valid = [
         result(json!({
             "delivered": [
                 gas(json!({})),
+                {"state": "current", "system": ID, "carrier": "districtHeating", "service": "hotWater", "part": "generator",
+                    "technology": "districtHeatingStation", "months": months, "year": 62, "hsHi": 1},
                 {"state": "current", "system": null, "carrier": "electricity", "service": "lighting", "part": "lighting",
                     "technology": "other", "months": months, "year": 62, "hsHi": 1},
                 gas(json!({"part": "flueGasFan", "technology": "fuelCell", "carrier": "hydrogen", "calorificBasis": "net"}))
@@ -1144,10 +1155,15 @@ fn the_energy_a_balance_delivers_is_checked() {
             "generation": [
                 pv(json!({})),
                 pv(json!({"system": null, "mean": 8.5, "battery": {"usable": 7.5, "efficiency": 0.92, "depthOfDischarge": 0.83},
-                    "limit": "Speicher außerhalb von Gl. 86"}))
+                    "limit": "Speicher außerhalb von Gl. 86"})),
+                pv(json!({"dayDemand": day(json!({"heatPump": months, "heatPumpFactor": 2.4}))}))
             ],
             "reference": [{"state": "current", "qp": 112.4, "qpReference": 140.2}]
         })),
+        result(json!({"reference": [
+            {"state": "current", "refused": {"reason": "Anlage 1 des GModG 2027 nicht hinterlegt", "input": "regime"}},
+            {"state": ID, "refused": {"reason": "mehrere Zonen"}, "note": "a newer member"}
+        ]})),
         result(
             json!({"delivered": [gas(json!({"state": ID, "months": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "year": 0}))]}),
         ),
@@ -1178,8 +1194,19 @@ fn the_energy_a_balance_delivers_is_checked() {
         result(json!({"generation": [pv(json!({"battery": {"usable": 7.5}}))]})),
         result(json!({"generation": [pv(json!({"limit": ""}))]})),
         result(json!({"generation": [{"state": "current", "months": months, "year": 62}]})),
+        result(json!({"generation": [pv(json!({"dayDemand": day(json!({"instantaneousFactor": 0.9}))}))]})),
+        result(json!({"generation": [pv(json!({"dayDemand": day(json!({"storesFactor": 0.5}))}))]})),
+        result(
+            json!({"generation": [pv(json!({"dayDemand": {"instantaneous": months, "instantaneousFactor": 0.8}}))]}),
+        ),
+        result(json!({"generation": [pv(json!({"dayDemand": day(json!({"heatPump": [1, 2, 3]}))}))]})),
         result(json!({"reference": [{"state": "current", "qp": 112.4}]})),
         result(json!({"reference": [{"state": "current", "qp": -1, "qpReference": 140.2}]})),
+        result(json!({"reference": [{"state": "current"}]})),
+        result(json!({"reference": [{"state": "current", "qp": 1, "qpReference": 2, "refused": {"reason": "x"}}]})),
+        result(json!({"reference": [{"state": "current", "refused": {"input": "regime"}}]})),
+        result(json!({"reference": [{"state": "current", "refused": {"reason": ""}}]})),
+        result(json!({"reference": [{"state": "current", "refused": "Anlage 1"}]})),
     ];
     for doc in invalid {
         assert!(!s.errors("result", &doc).is_empty(), "{doc} passed");

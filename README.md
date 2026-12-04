@@ -259,7 +259,9 @@ So every program that works on a project can add to it, whatever it reads of it.
     the final energy the building takes in for its services (`delivered`: by system, carrier, service, part of the
     chain and technology, for a fuel on its calorific basis), before any of it is met by the building's own
     electricity and before a credit for it, and what its photovoltaic systems generate (`generation`), in kWh for the
-    whole building; and the building's and its reference building's primary energy (`reference`). A calculation of
+    whole building, with the parts of its electricity a self-use moves into or out of the day (`dayDemand`); and the
+    building's and its reference building's primary energy (`reference`), or why the program refused to work it out
+    (`refused`, never read as rules without a reference building). A calculation of
     the same state that needs operational energy, such as a life-cycle assessment, may take them and names the record
     it took them from by its hash; how much of its own electricity the building uses depends on the demand that
     calculation adds, so it is that calculation's to state.

@@ -65,9 +65,9 @@
               "anyOf": [{ "enum": ["generator", "auxiliary", "fans", "heaters", "lighting"] }, { "$ref": "common.json#/$defs/newerValue" }]
             },
             "technology": {
-              "description": "What takes it in, as tables of operational emission factors tell generators apart (QNG's tables tell a condensing boiler from a low-temperature one): a boiler by its type, `condensing`, `lowTemperature` or `standard`; `heatPump`; an electric heater `directElectric` or `storageElectric`; `stove`; a wood boiler `pellet` or `woodChips`; `districtHeat`, a district heating station; `chp`, a CHP unit's fuel (its peak boiler is an entry of its own); `solarThermalAuxiliary`, a solar thermal system's pump; `other`.",
+              "description": "What takes it in, as tables of operational emission factors tell generators apart (QNG's tables tell a condensing boiler from a low-temperature one): a boiler by its type, `condensing`, `lowTemperature` or `standard`; `heatPump`; an electric heater `directElectric` or `storageElectric`; `stove`; a wood boiler `pellet` or `woodChips`; `districtHeatingStation`, a district heating station, also for district steam (the name of its system kind); `chp`, a CHP unit's fuel (its peak boiler is an entry of its own); `solarThermalAuxiliary`, a solar thermal system's pump; `other`.",
               "anyOf": [
-                { "enum": ["condensing", "lowTemperature", "standard", "heatPump", "directElectric", "storageElectric", "stove", "pellet", "woodChips", "districtHeat", "chp", "solarThermalAuxiliary", "other"] },
+                { "enum": ["condensing", "lowTemperature", "standard", "heatPump", "directElectric", "storageElectric", "stove", "pellet", "woodChips", "districtHeatingStation", "chp", "solarThermalAuxiliary", "other"] },
                 { "$ref": "common.json#/$defs/newerValue" }
               ]
             },
@@ -106,23 +106,48 @@
               "required": ["usable", "efficiency", "depthOfDischarge"],
               "additionalProperties": true
             },
-            "limit": { "description": "Why the method could not work out the battery's effect (it lies outside the range of DIN/TS 18599-9, eq. 86 and 87), in words; absent where it could.", "type": "string", "minLength": 1 }
+            "limit": { "description": "Why the method could not work out the battery's effect (it lies outside the range of DIN/TS 18599-9, eq. 86 and 87), in words; absent where it could.", "type": "string", "minLength": 1 },
+            "dayDemand": {
+              "description": "The parts of the building's electricity that a calculation of the self-use moves into or out of the hours of daylight, as the balance has them (DIN/TS 18599-9, eq. 77 with eq. 80 to 85): the electricity of the dwellings' instantaneous water heaters, of which the share `instantaneousFactor` leaves the day's and the year's demand; a heat pump's and electric stores' that follow the PV, which add their factor less one times their electricity to the day's demand. A calculation of the self-use applies them as the balance does. Absent where none applies (no such heaters, no PV control).",
+              "type": "object",
+              "properties": {
+                "instantaneous": { "description": "The instantaneous water heaters' electricity for each month, January to December, kWh.", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 12, "maxItems": 12 },
+                "instantaneousFactor": { "description": "The share of it outside the day's demand (f_DLE, eq. 81 to 83), 0 to 0.8.", "type": "number", "minimum": 0, "maximum": 0.8 },
+                "heatPump": { "description": "The heat pump's electricity for each month, kWh.", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 12, "maxItems": 12 },
+                "heatPumpFactor": { "description": "24 hours over the hours the heat pump runs on the PV's control (f_HP, eq. 80); 1 without one.", "type": "number", "minimum": 1 },
+                "stores": { "description": "The electric stores' electricity for each month, kWh.", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 12, "maxItems": 12 },
+                "storesFactor": { "description": "24 hours over the hours the stores charge on the PV's control (f_store, eq. 84); 1 without one.", "type": "number", "minimum": 1 }
+              },
+              "required": ["instantaneous", "instantaneousFactor", "heatPump", "heatPumpFactor", "stores", "storesFactor"],
+              "additionalProperties": true
+            }
           },
           "required": ["state", "peak", "months", "year"],
           "additionalProperties": true
         }
       },
       "reference": {
-        "description": "The building's and its reference building's non-renewable primary energy per year, per state, under the same rules and edition (`rules`, `method`), kWh/(m²·a) on the area the rules rate by: one entry per state, where the rules have a reference building for it and the program worked it out. Since 0.4.",
+        "description": "The building's and its reference building's non-renewable primary energy per year, per state, under the same rules and edition (`rules`, `method`), kWh/(m²·a) on the area the rules rate by: one entry per state where the rules have a reference building for it, with the two figures where the program worked them out, or with why it refused to (`refused`); a refusal is never to be read as rules without a reference building. Since 0.4.",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "state": { "description": "The state it is for, as in `figures`: `current`, `target`, a roadmap step's id or a variant's id. A state the record has figures for.", "type": "string", "minLength": 1 },
             "qp": { "description": "The building's, kWh/(m²·a).", "type": "number", "minimum": 0 },
-            "qpReference": { "description": "The reference building's, kWh/(m²·a).", "type": "number", "minimum": 0 }
+            "qpReference": { "description": "The reference building's, kWh/(m²·a).", "type": "number", "minimum": 0 },
+            "refused": {
+              "description": "Why the program did not work out the reference building the rules have for this building (the rules' reference building not in the program, a building it does not calculate it for), in place of the figures.",
+              "type": "object",
+              "properties": {
+                "reason": { "description": "Why, in words, in the program's language.", "type": "string", "minLength": 1 },
+                "input": { "description": "The input of the calculation the refusal names, by the program's name for it (\"regime\"), where it names one.", "type": "string", "minLength": 1 }
+              },
+              "required": ["reason"],
+              "additionalProperties": true
+            }
           },
-          "required": ["state", "qp", "qpReference"],
+          "required": ["state"],
+          "oneOf": [{ "required": ["qp", "qpReference"] }, { "required": ["refused"] }],
           "additionalProperties": true
         }
       },
