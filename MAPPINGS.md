@@ -161,6 +161,7 @@ Both calculations read the same building document; each keeps its own choices in
 | Quantities as installed, from delivery notes (DIN SPEC 91606 Annex A) | `installed` on the building, with evidence `delivered`; the order of an amount's sources in `building.json` | stored |
 | A quantity the source model states for an element (IFC base quantities) | `components[].quantities` | stored |
 | The exact volume of an element the model gave (a curved or gabled wall) | the item's `solid`, kept in the plan import | stored in the import |
+| Operational energy for B6: the balance's final energy per month by carrier, service and generator, before the building's own electricity and the credit for it; each PV system's yield per month and its battery; the reference building's primary energy (QNG's benchmark for a non-residential building) | the energy balance's result record, `result.json` `delivered`, `generation` and `reference` of the state, the record named by its hash | derived (a result's, never the model's) |
 | Lifts for B6 (usage category and efficiency class of VDI 4707-1, rated load, speed), escalators, tanks | `systems` of kind `lift`, `escalator`, `tank` with their fields | stored |
 | F-gases: substance and charge per plant (B1) | `refrigerant` on any system | stored |
 | PV outside the plot: ownership and a direct connection (DIN SPEC 91606 Annex A) | `offSiteGeneration` on the building, with `ownership` and `connection`; never a system, so no energy balance credits it | stored |

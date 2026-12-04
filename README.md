@@ -255,6 +255,14 @@ So every program that works on a project can add to it, whatever it reads of it.
     as `status:pilot` for a program not yet validated) and `deviations` where it departs from those editions, each by
     the program's own ids, which its documentation explains. A reader shows them; a tag that says the program is not
     validated says the result is not for issuing.
+  - **The energy a balance delivers** (drafts of 0.4). An energy balance's record may state, per state and month,
+    the final energy the building takes in for its services (`delivered`: by system, carrier, service, part of the
+    chain and technology, for a fuel on its calorific basis), before any of it is met by the building's own
+    electricity and before a credit for it, and what its photovoltaic systems generate (`generation`), in kWh for the
+    whole building; and the building's and its reference building's primary energy (`reference`). A calculation of
+    the same state that needs operational energy, such as a life-cycle assessment, may take them and names the record
+    it took them from by its hash; how much of its own electricity the building uses depends on the demand that
+    calculation adds, so it is that calculation's to state.
   - **Issued.** An issue names the result it issued by the hash of its canonical JSON (`versand.json` `result`), and
     that record is then kept as an object with the issue, as the issue's inputs are. The issue's figures are that
     result's figures.

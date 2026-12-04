@@ -31,6 +31,54 @@
       "areaKindNational": "de:NGF"
     }
   ],
+  "delivered": [
+    {
+      "state": "current",
+      "system": "019a5e00-0000-7000-8000-00000000001a",
+      "carrier": "naturalGas",
+      "service": "heating",
+      "part": "generator",
+      "technology": "lowTemperature",
+      "months": [5200, 4400, 3700, 2200, 900, 150, 0, 0, 600, 2100, 3600, 4750],
+      "year": 27600,
+      "calorificBasis": "gross",
+      "hsHi": 1.11
+    },
+    {
+      "state": "current",
+      "system": "019a5e00-0000-7000-8000-00000000001a",
+      "carrier": "electricity",
+      "service": "heating",
+      "part": "auxiliary",
+      "technology": "lowTemperature",
+      "months": [95, 82, 70, 45, 22, 6, 0, 0, 15, 43, 74, 108],
+      "year": 560,
+      "hsHi": 1
+    },
+    {
+      "state": "current",
+      "system": "019a5e00-0000-7000-8000-00000000001a",
+      "carrier": "naturalGas",
+      "service": "hotWater",
+      "part": "generator",
+      "technology": "lowTemperature",
+      "months": [420, 380, 410, 390, 385, 370, 375, 375, 370, 395, 400, 430],
+      "year": 4700,
+      "calorificBasis": "gross",
+      "hsHi": 1.11
+    },
+    {
+      "state": "current",
+      "system": "019a5e00-0000-7000-8000-00000000001a",
+      "carrier": "electricity",
+      "service": "hotWater",
+      "part": "auxiliary",
+      "technology": "lowTemperature",
+      "months": [12, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12],
+      "year": 143,
+      "hsHi": 1
+    }
+  ],
   "inputs": {
     "buildings/019a5e00-0000-7000-8000-000000000002.json": "bf2b3ef4734cfa35700016c22d93c4ce81830bc4f4a649f2062c236d38b13088",
     "project.json": "9a2feaa6e5207c1f1b11d99d9882751635a96ff565884e8e122e598e435c0873"
