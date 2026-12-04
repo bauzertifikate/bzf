@@ -37,9 +37,16 @@ fn has(notes: &[String], path: &str, what: &str) -> bool {
 #[test]
 fn the_example_projects_are_valid() {
     let schemas = Schemas::new();
-    for name in
-        ["haus-am-hang", "werkstatt-am-bach", "anbau-mit-gaube", "buero-am-kanal", "buero-am-markt", "buero-im-angebot"]
-    {
+    for name in [
+        "haus-am-hang",
+        "werkstatt-am-bach",
+        "anbau-mit-gaube",
+        "buero-am-kanal",
+        "buero-am-markt",
+        "buero-im-angebot",
+        "werkstatthalle-am-bach",
+        "logistikhalle",
+    ] {
         let report = check(&read_folder(&examples().join(name)).unwrap(), &schemas);
         assert!(report.errors.is_empty(), "{name}: {:?}", report.errors);
         assert!(report.checked > 1, "{name}");
@@ -435,6 +442,16 @@ fn a_zone_fact_that_contradicts_itself_is_an_error() {
         (0, "radiatorPlacement", json!("glass"), "which is emitters'"),
         (1, "sharing", json!("parallel"), "which is a heat generator's"),
         (4, "switchingOrder", json!(1), "which is a heat generator's"),
+        (0, "condensing", json!(true), "which is a hall heater's"),
+        (0, "modulating", json!(true), "which is a hall heater's"),
+        (3, "fan", json!("radial"), "which is a hall heater's"),
+        (2, "radiationFactor", json!(0.6), "which is a hall heater's"),
+        (3, "airCirculation", json!("pi"), "which is a hall heater's or emitters'"),
+        (1, "outlet", json!("top"), "which is a hall heater's or emitters'"),
+        (1, "lowOutlet", json!(true), "which is a hall heater's or emitters'"),
+        (0, "grade", json!("improved"), "which is a hall heater's or emitters'"),
+        (3, "motor", json!("ec"), "which is emitters'"),
+        (1, "wallDistance", json!(true), "which is emitters'"),
     ];
     for (system, field, value, whose) in misplaced {
         let (errors, notes) = office(&|b| b["systems"][system][field] = value.clone());
@@ -477,6 +494,72 @@ fn a_zone_fact_that_contradicts_itself_is_an_error() {
     for field in ["coolingOutput", "compressor", "compressorControl", "condenser", "chilledWaterTemperature"] {
         assert!(found(&notes, &format!("is of kind heatPump and has `{field}`")), "{field}: {notes:?}");
     }
+    // A hall's facts by type: a hall heater's and a hall's emitters' on the types they are read on, no note; on a listed
+    // type they are not read on, a note; on a newer type, none.
+    let hall = |heater: &'static str, emitters: &'static str, extra: Value| {
+        move |b: &mut Value| {
+            b["systems"][7] = json!({"id": "019a5e04-0000-7000-8000-00000000005c", "kind": "hallHeater", "type": heater,
+                "services": ["heating"], "carrier": "naturalGas", "output": 30, "count": 2, "condensing": false,
+                "modulating": true});
+            b["systems"][2]["type"] = json!(emitters);
+            for (k, v) in extra.as_object().unwrap() {
+                let at = if k.starts_with('e') { 2 } else { 7 };
+                b["systems"][at][&k[2..]] = v.clone();
+            }
+        }
+    };
+    let read_here = [
+        (
+            "warmAir",
+            "airHeater",
+            json!({"h:fan": "axial", "h:airCirculation": "none", "h:outlet": "top", "h:lowOutlet": true,
+            "e:airCirculation": "twoPoint", "e:motor": "ec", "e:lowOutlet": false}),
+        ),
+        (
+            "darkRadiator",
+            "ceilingRadiantPanel",
+            json!({"h:grade": "improved", "h:radiationFactor": 0.66,
+            "e:grade": "standard", "e:wallDistance": true}),
+        ),
+        ("luminousIndirect", "radiators", json!({"h:grade": "standard"})),
+        ("catalyticRadiator", "wallHeater", json!({"h:fan": "axial", "e:motor": "ec", "e:grade": "simple"})),
+    ];
+    for (heater, emitters, extra) in read_here {
+        let (errors, notes) = office(&hall(heater, emitters, extra));
+        assert!(errors.is_empty(), "{heater}: {errors:?}");
+        assert!(!found(&notes, "no method reads it here"), "{heater}: {notes:?}");
+    }
+    let by_type = [
+        (
+            "darkRadiator",
+            "radiators",
+            json!({"h:fan": "radial"}),
+            "is of type darkRadiator and has `fan`, which is a warm-air heater's",
+        ),
+        ("luminousRadiator", "radiators", json!({"h:outlet": "top"}), "is of type luminousRadiator and has `outlet`"),
+        (
+            "warmAir",
+            "radiators",
+            json!({"h:grade": "standard"}),
+            "is of type warmAir and has `grade`, which is a dark or luminous",
+        ),
+        ("warmAir", "radiators", json!({"h:radiationFactor": 0.6}), "is of type warmAir and has `radiationFactor`"),
+        (
+            "warmAir",
+            "ceilingRadiantPanel",
+            json!({"e:motor": "ec"}),
+            "is of type ceilingRadiantPanel and has `motor`, which is air heaters'",
+        ),
+        ("warmAir", "airHeater", json!({"e:wallDistance": true}), "is of type airHeater and has `wallDistance`"),
+        ("warmAir", "underfloor", json!({"e:airCirculation": "pi"}), "is of type underfloor and has `airCirculation`"),
+        ("warmAir", "radiators", json!({"e:grade": "standard"}), "is of type radiators and has `grade`"),
+    ];
+    for (heater, emitters, extra, what) in by_type {
+        let (errors, notes) = office(&hall(heater, emitters, extra));
+        assert!(errors.is_empty(), "{what}: {errors:?}");
+        assert!(found(&notes, what) && found(&notes, "no method reads it here"), "{what}: {notes:?}");
+    }
+
     let (errors, notes) = office(&|b| {
         b["systems"][0]["kind"] = json!("fuelCell");
         b["systems"][0]["lightingControl"] = json!({"presence": true});

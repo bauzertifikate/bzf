@@ -1,0 +1,407 @@
+{
+  "schema": "1.2",
+  "id": "019a5e07-0000-7000-8000-000000000002",
+  "label": "Logistikhalle am Hafen",
+  "address": {
+    "street": "Hafenstraße",
+    "number": "12",
+    "postcode": "88212",
+    "city": "Musterstadt",
+    "country": "DE"
+  },
+  "year": 2015,
+  "use": "nonResidential",
+  "category": "other",
+  "parts": [
+    {
+      "id": "019a5e07-0000-7000-8000-000000000003",
+      "storeys": [
+        {
+          "id": "019a5e07-0000-7000-8000-000000000004",
+          "label": "EG",
+          "level": 0,
+          "height": 9000,
+          "walls": [
+            {
+              "id": "019a5e07-0000-7000-8000-000000000010",
+              "label": "Süd",
+              "line": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  48000,
+                  0
+                ]
+              ],
+              "construction": "019a5e07-0000-7000-8000-000000000005",
+              "exterior": true
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-000000000011",
+              "label": "Ost",
+              "line": [
+                [
+                  48000,
+                  0
+                ],
+                [
+                  48000,
+                  30000
+                ]
+              ],
+              "construction": "019a5e07-0000-7000-8000-000000000005",
+              "exterior": true
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-000000000012",
+              "label": "Nord",
+              "line": [
+                [
+                  48000,
+                  30000
+                ],
+                [
+                  0,
+                  30000
+                ]
+              ],
+              "construction": "019a5e07-0000-7000-8000-000000000005",
+              "exterior": true
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-000000000013",
+              "label": "West",
+              "line": [
+                [
+                  0,
+                  30000
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "construction": "019a5e07-0000-7000-8000-000000000005",
+              "exterior": true
+            }
+          ],
+          "spaces": [
+            {
+              "id": "019a5e07-0000-7000-8000-000000000014",
+              "label": "Lagerhalle",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  48000,
+                  0
+                ],
+                [
+                  48000,
+                  30000
+                ],
+                [
+                  0,
+                  30000
+                ]
+              ],
+              "use": "NUF 4",
+              "classifications": [
+                {
+                  "scheme": "de:din18599-10:2025-10",
+                  "value": "43"
+                }
+              ],
+              "occupancy": "low",
+              "condition": {
+                "kind": "heated"
+              }
+            }
+          ],
+          "slabs": [
+            {
+              "id": "019a5e07-0000-7000-8000-000000000015",
+              "label": "Bodenplatte",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  48000,
+                  0
+                ],
+                [
+                  48000,
+                  30000
+                ],
+                [
+                  0,
+                  30000
+                ]
+              ],
+              "top": 0,
+              "construction": "019a5e07-0000-7000-8000-000000000006"
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-000000000016",
+              "label": "Flachdach",
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  48000,
+                  0
+                ],
+                [
+                  48000,
+                  30000
+                ],
+                [
+                  0,
+                  30000
+                ]
+              ],
+              "top": 9000,
+              "construction": "019a5e07-0000-7000-8000-000000000007"
+            }
+          ],
+          "openings": [
+            {
+              "id": "019a5e07-0000-7000-8000-000000000017",
+              "label": "Lichtband Süd West",
+              "host": "019a5e07-0000-7000-8000-000000000010",
+              "offset": 4000,
+              "sill": 5000,
+              "width": 18000,
+              "height": 1000,
+              "kind": "window",
+              "uValue": 1.6,
+              "frame": "aluminium",
+              "glazing": "double",
+              "gValue": 0.55,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-000000000018",
+              "label": "Lichtband Süd Ost",
+              "host": "019a5e07-0000-7000-8000-000000000010",
+              "offset": 26000,
+              "sill": 5000,
+              "width": 18000,
+              "height": 1000,
+              "kind": "window",
+              "uValue": 1.6,
+              "frame": "aluminium",
+              "glazing": "double",
+              "gValue": 0.55,
+              "lightTransmittance": 0.7
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-000000000019",
+              "label": "Eingang",
+              "host": "019a5e07-0000-7000-8000-000000000010",
+              "offset": 2000,
+              "sill": 0,
+              "width": 1000,
+              "height": 2100,
+              "kind": "door",
+              "uValue": 1.8
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-00000000001a",
+              "label": "Tor 1",
+              "host": "019a5e07-0000-7000-8000-000000000012",
+              "offset": 8000,
+              "sill": 0,
+              "width": 3000,
+              "height": 3000,
+              "kind": "door",
+              "uValue": 1.5
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-00000000001b",
+              "label": "Tor 2",
+              "host": "019a5e07-0000-7000-8000-000000000012",
+              "offset": 16000,
+              "sill": 0,
+              "width": 3000,
+              "height": 3000,
+              "kind": "door",
+              "uValue": 1.5
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-00000000001c",
+              "label": "Tor 3",
+              "host": "019a5e07-0000-7000-8000-000000000012",
+              "offset": 24000,
+              "sill": 0,
+              "width": 3000,
+              "height": 3000,
+              "kind": "door",
+              "uValue": 1.5
+            },
+            {
+              "id": "019a5e07-0000-7000-8000-00000000001d",
+              "label": "Tor 4",
+              "host": "019a5e07-0000-7000-8000-000000000012",
+              "offset": 32000,
+              "sill": 0,
+              "width": 3000,
+              "height": 3000,
+              "kind": "door",
+              "uValue": 1.5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "constructions": [
+    {
+      "id": "019a5e07-0000-7000-8000-000000000005",
+      "name": "Sandwichpaneel PUR 100",
+      "layers": [
+        {
+          "id": "019a5e07-0000-7000-8000-000000000008",
+          "material": {
+            "name": "Stahlblech",
+            "lambda": 50.0,
+            "density": 7850
+          },
+          "thickness": 0.0005
+        },
+        {
+          "id": "019a5e07-0000-7000-8000-000000000009",
+          "material": {
+            "name": "PUR-Hartschaum 024",
+            "lambda": 0.024,
+            "density": 40
+          },
+          "thickness": 0.1
+        },
+        {
+          "id": "019a5e07-0000-7000-8000-00000000000a",
+          "material": {
+            "name": "Stahlblech",
+            "lambda": 50.0,
+            "density": 7850
+          },
+          "thickness": 0.0005
+        }
+      ]
+    },
+    {
+      "id": "019a5e07-0000-7000-8000-000000000006",
+      "name": "Bodenplatte Halle",
+      "layers": [
+        {
+          "id": "019a5e07-0000-7000-8000-00000000000b",
+          "material": {
+            "name": "XPS 035",
+            "lambda": 0.035,
+            "density": 35
+          },
+          "thickness": 0.08
+        },
+        {
+          "id": "019a5e07-0000-7000-8000-00000000000c",
+          "material": {
+            "name": "Stahlbeton",
+            "lambda": 2.3,
+            "density": 2400
+          },
+          "thickness": 0.3
+        }
+      ]
+    },
+    {
+      "id": "019a5e07-0000-7000-8000-000000000007",
+      "name": "Trapezblechdach gedämmt",
+      "layers": [
+        {
+          "id": "019a5e07-0000-7000-8000-00000000000d",
+          "material": {
+            "name": "Trapezblech",
+            "lambda": 50.0,
+            "density": 7850
+          },
+          "thickness": 0.001
+        },
+        {
+          "id": "019a5e07-0000-7000-8000-00000000000e",
+          "material": {
+            "name": "Mineralwolle 035",
+            "lambda": 0.035,
+            "density": 30
+          },
+          "thickness": 0.22
+        },
+        {
+          "id": "019a5e07-0000-7000-8000-00000000000f",
+          "material": {
+            "name": "Kunststoffbahn",
+            "lambda": 0.17,
+            "density": 1200
+          },
+          "thickness": 0.004
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "id": "019a5e07-0000-7000-8000-00000000001e",
+      "label": "Gas-Dunkelstrahler",
+      "kind": "hallHeater",
+      "type": "darkRadiator",
+      "services": [
+        "heating"
+      ],
+      "carrier": "naturalGas",
+      "output": 32,
+      "count": 8,
+      "condensing": false,
+      "modulating": true,
+      "grade": "standard",
+      "year": 2015,
+      "serves": [
+        "019a5e07-0000-7000-8000-000000000014"
+      ]
+    },
+    {
+      "id": "019a5e07-0000-7000-8000-00000000001f",
+      "label": "Durchlauferhitzer (Handwaschbecken)",
+      "kind": "electricHeater",
+      "type": "instantaneousHydraulic",
+      "services": [
+        "hotWater"
+      ],
+      "carrier": "electricity",
+      "year": 2015,
+      "count": 1
+    },
+    {
+      "id": "019a5e07-0000-7000-8000-000000000020",
+      "label": "Hallenbeleuchtung",
+      "kind": "lighting",
+      "type": "led",
+      "services": [
+        "lighting"
+      ],
+      "year": 2015,
+      "power": 6.5,
+      "lightDistribution": "direct",
+      "lightingControl": {
+        "daylight": "manual",
+        "presence": true
+      }
+    }
+  ]
+}

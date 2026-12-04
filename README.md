@@ -215,7 +215,11 @@ So every program that works on a project can add to it, whatever it reads of it.
   `type`, cooling output, `seer`, `compressor`, `compressorControl`, `condenser` and `chilledWaterTemperature`, and the
   emitters it feeds (`fanCoil`); a water heater its `type`; a heating plant its distribution's `balancing`,
   `pumpControl` and `circulation`, its emitters' `roomTemperatureControl` and `radiatorPlacement`, and how its
-  generators share the load (`sharing`, `switchingOrder`). Openings state how their shading is moved (`shadingControl`),
+  generators share the load (`sharing`, `switchingOrder`); a hall, a room over 4 m, its decentral heater as a system
+  of kind `hallHeater` (`type` `warmAir`, `darkRadiator`, `luminousRadiator` or `luminousIndirect`, `condensing`,
+  `modulating`, one unit's `output` and their `count`, a warm-air heater's `fan`, `airCirculation`, `outlet` and
+  `lowOutlet`, a radiator's `grade` or `radiationFactor`), or its own emitters on the heating water (`airHeater` with
+  `motor`, `ceilingRadiantPanel` with `grade` and `wallDistance`). Openings state how their shading is moved (`shadingControl`),
   whether it redirects light (`lightRedirecting`) and whether their glazing is solar-control glazing (`solarControl`).
   The standard conditions of a use (set points, hours, outside air, illuminance, internal gains, hot water per m²) are
   the method's by profile and edition and are never stored; a fact a building does not state is left out, and a method
@@ -545,7 +549,11 @@ life-cycle result with figures for the building and each variant and its table o
 profiles, its heating, a meeting room's unit, a split unit, lighting with its control and blinds with theirs; its
 README names the zones a DIN/TS 18599 balance is expected to form from it.
 [`examples/buero-im-angebot/`](examples/buero-im-angebot/) is a fictional office at bid stage: storeys, an envelope
-and a room programme of stated spaces, the least a building states for a first balance by zones. People,
+and a room programme of stated spaces, the least a building states for a first balance by zones.
+[`examples/werkstatthalle-am-bach/`](examples/werkstatthalle-am-bach/) is a fictional workshop hall of 2008 under a
+monopitch roof, heated by water-fed air heaters on a gas boiler, with the master's office drawn within the hall under
+a ceiling of its own; [`examples/logistikhalle/`](examples/logistikhalle/) a fictional warehouse of 2015 under a flat
+roof, heated by gas dark radiators. Their READMEs name the zones a DIN/TS 18599 balance is expected to form. People,
 projects and records in the examples are fictional. Referenced photographs, plans, invoices and issued PDFs are not
 included.
 

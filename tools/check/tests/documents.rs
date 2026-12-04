@@ -624,7 +624,8 @@ fn the_facts_of_0_4_are_checked() {
 /// distribution and control, a ventilation unit's coils, humidification, humidity requirement and airflow control, a
 /// cooling unit's or a cooling heat pump's output, compressor, its control, condenser and chilled water, an opening's
 /// shading control, light redirection and solar-control glazing; a heating plant's balancing, pump control, circulation,
-/// room temperature control, radiator placement and its generators' load sharing and order.
+/// room temperature control, radiator placement and its generators' load sharing and order; a hall heater and a hall's
+/// own emitters.
 #[test]
 fn the_zone_facts_of_0_4_are_checked() {
     let s = Schemas::new();
@@ -708,6 +709,23 @@ fn the_zone_facts_of_0_4_are_checked() {
         system(json!({"kind": "boiler", "sharing": "sequence", "switchingOrder": 1})),
         system(json!({"kind": "heatPump", "sharing": "bivalent", "switchingOrder": 2})),
         system(json!({"kind": "chp", "sharing": "cascade"})),
+        // A hall heater of every listed type with its facts, and a newer one kept; a hall's own emitters.
+        system(json!({"kind": "hallHeater", "type": "warmAir", "services": ["heating"], "carrier": "naturalGas",
+            "output": 45, "count": 3, "condensing": true, "modulating": true, "fan": "radial", "airCirculation": "pi",
+            "lowOutlet": false})),
+        system(json!({"kind": "hallHeater", "type": "warmAir", "carrier": "heatingOil", "fan": "axial",
+            "airCirculation": "none", "outlet": "horizontal", "lowOutlet": true})),
+        system(json!({"kind": "hallHeater", "type": "darkRadiator", "carrier": "naturalGas", "output": 32, "count": 8,
+            "condensing": false, "modulating": false, "grade": "improved"})),
+        system(json!({"kind": "hallHeater", "type": "luminousRadiator", "carrier": "lpg", "radiationFactor": 0.62})),
+        system(json!({"kind": "hallHeater", "type": "luminousIndirect", "carrier": "biomethane", "grade": "standard"})),
+        system(json!({"kind": "hallHeater", "type": "catalyticRadiator", "fan": "crossFlow", "airCirculation": "vav",
+            "outlet": "swirl", "grade": "premium"})),
+        system(json!({"kind": "emitters", "type": "airHeater", "services": ["heating"], "count": 6, "outlet": "top",
+            "airCirculation": "twoPoint", "lowOutlet": true, "motor": "ec"})),
+        system(json!({"kind": "emitters", "type": "ceilingRadiantPanel", "grade": "simple", "wallDistance": true})),
+        system(json!({"kind": "emitters", "type": "ceilingRadiantPanel", "grade": "standard", "wallDistance": false,
+            "motor": "dc"})),
         // Shading, its control, light redirection and solar-control glazing on every kind of opening.
         opening(json!({"shading": "externalBlinds", "shadingControl": "daylightTracking", "lightRedirecting": true,
             "solarControl": true, "gValue": 0.3})),
@@ -755,6 +773,18 @@ fn the_zone_facts_of_0_4_are_checked() {
         system(json!({"kind": "boiler", "switchingOrder": 0})),
         system(json!({"kind": "boiler", "switchingOrder": 1.5})),
         system(json!({"kind": "boiler", "switchingOrder": "1"})),
+        system(json!({"kind": "hallHeater", "condensing": "ja"})),
+        system(json!({"kind": "hallHeater", "modulating": 2})),
+        system(json!({"kind": "hallHeater", "fan": true})),
+        system(json!({"kind": "hallHeater", "airCirculation": false})),
+        system(json!({"kind": "hallHeater", "outlet": ["top"]})),
+        system(json!({"kind": "hallHeater", "lowOutlet": "ja"})),
+        system(json!({"kind": "hallHeater", "grade": 2})),
+        system(json!({"kind": "hallHeater", "radiationFactor": 0})),
+        system(json!({"kind": "hallHeater", "radiationFactor": 1.2})),
+        system(json!({"kind": "hallHeater", "radiationFactor": "0,55"})),
+        system(json!({"kind": "emitters", "motor": 1})),
+        system(json!({"kind": "emitters", "wallDistance": "ja"})),
         opening(json!({"shadingControl": true})),
         opening(json!({"lightRedirecting": "ja"})),
         opening(json!({"solarControl": "ja"})),
@@ -1312,6 +1342,8 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         ("building", "buero-am-kanal/Daten/buildings/019a5e03-0000-7000-8000-000000000002.json"),
         ("building", "buero-am-markt/Daten/buildings/019a5e04-0000-7000-8000-000000000002.json"),
         ("building", "buero-im-angebot/Daten/buildings/019a5e05-0000-7000-8000-000000000002.json"),
+        ("building", "werkstatthalle-am-bach/Daten/buildings/019a5e06-0000-7000-8000-000000000002.json"),
+        ("building", "logistikhalle/Daten/buildings/019a5e07-0000-7000-8000-000000000002.json"),
         ("plan-state", "buero-am-kanal/Daten/plans/019a5e03-0000-7000-8000-000000000011.json"),
         ("plan-import", "buero-am-kanal/Daten/imports/019a5e03-0000-7000-8000-000000000086.json"),
         ("result", "buero-am-kanal/Ergebnisse/Ökobilanz/Entwurf Index b/ergebnis.json"),
@@ -1367,6 +1399,15 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         "\"glazingUValue\"",
         "\"instantaneousElectronic\"",
         "\"ledBand\"",
+        "\"hallHeater\"",
+        "\"darkRadiator\"",
+        "\"airHeater\"",
+        "\"condensing\"",
+        "\"modulating\"",
+        "\"grade\"",
+        "\"airCirculation\"",
+        "\"outlet\"",
+        "\"motor\"",
     ] {
         assert!(text.contains(field), "no {field} in the examples");
     }
