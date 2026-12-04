@@ -2,6 +2,45 @@
 
 ## Unreleased
 
+### The energy a balance delivers, before the building's own generation (drafts)
+
+- `result.json` `delivered`: the final energy the building takes in across its boundary for its services, per state,
+  in kWh for the whole building, month by month (`months`, January to December, February of 28 days) and over the
+  year (`year`, their sum), before any of it is met by electricity the building generates itself and before a credit
+  for that electricity (§ 23 GEG); the users' electricity is not in it. Each entry names its `system` (null where the
+  program names none), `carrier`, `service`, `part` of the chain (`generator`, `auxiliary`, `fans`, `heaters`,
+  `lighting`) and `technology` (`condensing`, `lowTemperature`, `standard`, `heatPump`, `directElectric`,
+  `storageElectric`, `stove`, `pellet`, `woodChips`, `districtHeatingStation` (the name of its system kind, also for
+  district steam), `chp`, `solarThermalAuxiliary`, `other`), and
+  for a fuel its `calorificBasis` (`gross` or `net`, as in `consumption.json`) and `hsHi`, the ratio of its gross to
+  its net calorific value as the balance took it.
+- `result.json` `generation`: each photovoltaic system's net AC yield per state, month by month and over the year,
+  with its `peak`, a `mean` rated power where the balance took another than 0.9 × `peak`, its `battery` as the balance
+  took it (`usable`, `efficiency`, `depthOfDischarge`) and a `limit` where the method could not work out the battery's
+  effect. Self-use is not stated: it depends on the demand a calculation adds. `dayDemand`: the parts of the
+  building's electricity a calculation of the self-use moves into or out of the hours of daylight, as the balance has
+  them (DIN/TS 18599-9 eq. 77, 80–85: the instantaneous water heaters' electricity with the share `instantaneousFactor`
+  that leaves the day's and the year's demand; a heat pump's and electric stores' that follow the PV, with their
+  factors), so that the calculation applies them as the balance does; absent where none applies.
+- `result.json` `reference`: the building's and its reference building's non-renewable primary energy per state
+  (`qp`, `qpReference`, kWh/(m²·a)), where the rules have a reference building for it; where the program refused to
+  work it out, `refused` in their place, with its `reason` and the `input` it names, never to be read as rules without
+  a reference building. An entry has either the two figures or the refusal. `qpReferenceHighest`: the reference
+  building's with the program's readings (where the rules say nothing) at their other end, for a check where a higher
+  reference is the less favourable reading (QNG's band); `qpReference` takes them at the end with the lowest figure,
+  for the rules' own checks; the two are equal where no reading moves it.
+- The record's text says that this energy is never part of the model, and that a calculation of the same state (a
+  life-cycle assessment's operational energy) may take it, naming the record it took it from by its hash.
+- All optional; a writer that uses one writes result record `1.1`. Every record valid before stays valid and means
+  what it meant; a reader of 0.3.0 keeps the new members and does not show them.
+- Haus am Hang: the made-up service's record (`Ergebnisse/Beispieldienst/Bedarfsausweis/ergebnis.json`) states the
+  delivered energy of its gas boiler and its auxiliaries for heating and hot water; illustrative, adding up to its
+  final energy; and, as `reference`, that the service refused the residential reference building of GModG 2027
+  Anlage 1. `examples/Haus am Hang.bzf` packed again. README ("Results beside the model") and MAPPINGS say the
+  same.
+- The check holds result records an implementation writes under `BZF_DOCUMENTS/result/` against the schema, as it
+  holds its buildings and projects.
+
 ### What a result is, and how each assumption came to be (drafts)
 
 - `result.json`: `status`, what the record is: `calculated`, a result as it may be issued, every value stated in the

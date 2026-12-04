@@ -1,6 +1,7 @@
 //! The BZF schemas: valid JSON Schema 2020-12, open by design, and checked against positive and negative fixtures.
 //! The example projects are always checked. Implementations can additionally provide generated documents through
-//! BZF_DOCUMENTS: building/, project/, plan-state/ and plan-import/ contain JSON documents; folders/ contains
+//! BZF_DOCUMENTS: building/, project/, plan-state/ and plan-import/ contain JSON documents, result/ result records
+//! where an implementation writes them; folders/ contains
 //! project folders with their project file (.bzfproj, or .bzf as edition 0.1 named it), a .bauzertifikate store,
 //! Daten/received.json and Versendet/ issue records.
 //!
@@ -1109,6 +1110,109 @@ fn stages_variants_and_the_way_back_are_checked() {
     }
 }
 
+/// The energy a balance delivers (0.4): an energy balance's record with `delivered`, `generation` (with the day's demand
+/// of a self-use) and `reference` per state, a refused reference with its reason, newer values of a part or technology
+/// kept, a district heating station by its system kind's name; invalid where a month is missing or below zero, a
+/// system is no id, the calorific basis is no text, the ratio of the calorific values is below 1, a battery stores
+/// nothing, the day's demand lacks a member or has a factor out of range, or a reference has both or neither of its
+/// figures and a refusal, or a refusal without its reason.
+#[test]
+fn the_energy_a_balance_delivers_is_checked() {
+    let s = Schemas::new();
+    let months = json!([10, 9, 8, 6, 3, 1, 0, 0, 2, 5, 8, 10]);
+    let gas = |extra: Value| {
+        let mut d = json!({"state": "current", "system": ID, "carrier": "naturalGas", "service": "heating", "part": "generator",
+            "technology": "condensing", "months": months, "year": 62, "calorificBasis": "gross", "hsHi": 1.11});
+        d.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        d
+    };
+    let pv = |extra: Value| {
+        let mut g = json!({"state": "current", "system": ID, "peak": 9.8, "months": months, "year": 62});
+        g.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        g
+    };
+    let result = |extra: Value| {
+        let mut r = json!({"schema": "1.1", "time": "2026-12-04T10:00:00+01:00", "figures": [{"state": "current"}], "inputs": {}});
+        r.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        r
+    };
+    let day = |extra: Value| {
+        let mut d = json!({"instantaneous": months, "instantaneousFactor": 0.8, "heatPump": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "heatPumpFactor": 1, "stores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "storesFactor": 1});
+        d.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        d
+    };
+    let valid = [
+        result(json!({
+            "delivered": [
+                gas(json!({})),
+                {"state": "current", "system": ID, "carrier": "districtHeating", "service": "hotWater", "part": "generator",
+                    "technology": "districtHeatingStation", "months": months, "year": 62, "hsHi": 1},
+                {"state": "current", "system": null, "carrier": "electricity", "service": "lighting", "part": "lighting",
+                    "technology": "other", "months": months, "year": 62, "hsHi": 1},
+                gas(json!({"part": "flueGasFan", "technology": "fuelCell", "carrier": "hydrogen", "calorificBasis": "net"}))
+            ],
+            "generation": [
+                pv(json!({})),
+                pv(json!({"system": null, "mean": 8.5, "battery": {"usable": 7.5, "efficiency": 0.92, "depthOfDischarge": 0.83},
+                    "limit": "Speicher außerhalb von Gl. 86"})),
+                pv(json!({"dayDemand": day(json!({"heatPump": months, "heatPumpFactor": 2.4}))}))
+            ],
+            "reference": [{"state": "current", "qp": 112.4, "qpReference": 140.2, "qpReferenceHighest": 146.0}]
+        })),
+        result(json!({"reference": [
+            {"state": "current", "refused": {"reason": "Anlage 1 des GModG 2027 nicht hinterlegt", "input": "regime"}},
+            {"state": ID, "refused": {"reason": "mehrere Zonen"}, "note": "a newer member"}
+        ]})),
+        result(
+            json!({"delivered": [gas(json!({"state": ID, "months": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "year": 0}))]}),
+        ),
+    ];
+    for doc in valid {
+        let errors = s.errors("result", &doc);
+        assert!(errors.is_empty(), "{doc}: {errors:?}");
+    }
+    let invalid = [
+        result(json!({"delivered": [gas(json!({"months": [10, 9, 8]}))]})),
+        result(json!({"delivered": [gas(json!({"months": [10, 9, 8, 6, 3, 1, 0, 0, 2, 5, 8, -1]}))]})),
+        result(json!({"delivered": [gas(json!({"year": -1}))]})),
+        result(json!({"delivered": [gas(json!({"system": "Kessel"}))]})),
+        result(json!({"delivered": [gas(json!({"calorificBasis": 1}))]})),
+        result(json!({"delivered": [gas(json!({"hsHi": 0.9}))]})),
+        result(json!({"delivered": [gas(json!({"state": ""}))]})),
+        result(
+            json!({"delivered": [{"state": "current", "carrier": "naturalGas", "service": "heating", "months": months, "year": 62}]}),
+        ),
+        result(json!({"delivered": {"current": []}})),
+        result(json!({"generation": [pv(json!({"peak": -1}))]})),
+        result(
+            json!({"generation": [pv(json!({"battery": {"usable": 0, "efficiency": 0.92, "depthOfDischarge": 0.83}}))]}),
+        ),
+        result(
+            json!({"generation": [pv(json!({"battery": {"usable": 7.5, "efficiency": 1.2, "depthOfDischarge": 0.83}}))]}),
+        ),
+        result(json!({"generation": [pv(json!({"battery": {"usable": 7.5}}))]})),
+        result(json!({"generation": [pv(json!({"limit": ""}))]})),
+        result(json!({"generation": [{"state": "current", "months": months, "year": 62}]})),
+        result(json!({"generation": [pv(json!({"dayDemand": day(json!({"instantaneousFactor": 0.9}))}))]})),
+        result(json!({"generation": [pv(json!({"dayDemand": day(json!({"storesFactor": 0.5}))}))]})),
+        result(
+            json!({"generation": [pv(json!({"dayDemand": {"instantaneous": months, "instantaneousFactor": 0.8}}))]}),
+        ),
+        result(json!({"generation": [pv(json!({"dayDemand": day(json!({"heatPump": [1, 2, 3]}))}))]})),
+        result(json!({"reference": [{"state": "current", "qp": 112.4}]})),
+        result(json!({"reference": [{"state": "current", "qp": -1, "qpReference": 140.2}]})),
+        result(json!({"reference": [{"state": "current"}]})),
+        result(json!({"reference": [{"state": "current", "qp": 1, "qpReference": 2, "qpReferenceHighest": -1}]})),
+        result(json!({"reference": [{"state": "current", "refused": {"input": "regime"}}]})),
+        result(json!({"reference": [{"state": "current", "refused": {"reason": ""}}]})),
+        result(json!({"reference": [{"state": "current", "refused": "Anlage 1"}]})),
+    ];
+    for doc in invalid {
+        assert!(!s.errors("result", &doc).is_empty(), "{doc} passed");
+    }
+}
+
 /// A plan import's outcome (0.4): valid with every state and event, a newer one kept; invalid where an item is no id,
 /// a state no text, a field no JSON Pointer, an orphan without keys, or an item to add back without its list.
 #[test]
@@ -1466,7 +1570,7 @@ fn the_documents_our_tests_write() {
         *checked.entry(target.to_string()).or_default() += 1;
         errors.extend(s.errors(target, doc).into_iter().map(|e| format!("{} as {target}: {e}", path.display())));
     };
-    for target in ["building", "project", "plan-state", "plan-import"] {
+    for target in ["building", "project", "plan-state", "plan-import", "result"] {
         for file in files(&root.join(target)) {
             check(target, &file, &read(&file));
         }
