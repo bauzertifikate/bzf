@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Halls: the hall heater as a system and a hall's own emitters (drafts)
+
+- `building.json` system `kind` `hallHeater`: a decentral heater standing in the hall it heats, a room over 4 m, that
+  makes the heat and gives it off in one unit without a water network (DIN/TS 18599-5 6.5.5.6). Its `type` `warmAir`
+  (a direct-fired warm-air heater), `darkRadiator`, `luminousRadiator` (with a flue and its flue-gas heat exchanger) or
+  `luminousIndirect` (venting through the hall air, DIN EN 13410 type A); its `carrier`; one unit's `output` and their
+  `count` (one system for the alike units of one hall); what it heats by `serves`. It feeds nothing.
+- New members of `system`, each read on the kinds and types its text names (`bzf check` notes it elsewhere, never an
+  error): `condensing` and `modulating` (a hall heater's, Tabelle 59); `fan` (`axial`, `radial`, a warm-air heater's);
+  `airCirculation` (`none`, `twoPoint`, `pi`: ceiling fans and their control; not a hot-water distribution's
+  `circulation`), `outlet` (`horizontal`, `top`) and `lowOutlet` (a warm-air heater's or air heaters'); `grade`
+  (`standard`, `improved` for a dark or luminous radiator; `simple`, `standard`, `improved` for ceiling radiant panels)
+  and a radiator's `radiationFactor` (its maker's RF, 0 to 1); `motor` (`asynchronous`, `ec`, air heaters') and
+  `wallDistance` (ceiling radiant panels'). A newer value of each closed vocabulary is kept.
+- Emitters of `type` `airHeater` (water-fed air heaters) and `ceilingRadiantPanel` (ceiling radiant panels, DIN EN
+  14037): a hall's own emitters on a heating water network, fed by the plant's distribution, serving the hall's spaces.
+- `output` and `count` say what they mean for a hall heater (one unit's rating; how many alike).
+- Two examples: `examples/werkstatthalle-am-bach/` (a workshop hall, profile 23, under a monopitch roof, water-fed air
+  heaters on a gas boiler, the master's office drawn within the hall under a ceiling of its own) and
+  `examples/logistikhalle/` (a warehouse, profile 43, under a flat roof, gas dark radiators), each with a README naming
+  the zones, areas and clear heights a balance is expected to form. README ("Facts for a balance by zones"), MAPPINGS
+  and the check's tests say the same.
+- Every document valid before stays valid and means what it meant. A reader of 0.3.0 keeps the new kind and members
+  as values it does not know; the examples are valid under 0.3.0's schemas.
+
 ### The energy a balance delivers, before the building's own generation (drafts)
 
 - `result.json` `delivered`: the final energy the building takes in across its boundary for its services, per state,

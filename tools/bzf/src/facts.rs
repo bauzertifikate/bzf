@@ -43,7 +43,7 @@ fn list<'a>(value: &'a Value, key: &str) -> impl Iterator<Item = &'a Value> {
 const DIN_18599_10: &str = "de:din18599-10";
 
 /// The kinds of system building.json lists (`$defs/system/properties/kind`). A system of a newer kind is not judged.
-pub const KINDS: [&str; 21] = [
+pub const KINDS: [&str; 22] = [
     "boiler",
     "heatPump",
     "districtHeatingStation",
@@ -65,11 +65,12 @@ pub const KINDS: [&str; 21] = [
     "lift",
     "escalator",
     "tank",
+    "hallHeater",
 ];
 
 /// Where a fact of 0.4 of one kind of system is read: the field, the systems it is read on (by kind, and whether their
 /// `services` must include `cooling`), and those systems in words.
-const ONE_KIND: [(&str, &[(&str, bool)], &str); 20] = [
+const ONE_KIND: [(&str, &[(&str, bool)], &str); 30] = [
     ("lightDistribution", &[("lighting", false)], "a lighting system's"),
     ("lightingControl", &[("lighting", false)], "a lighting system's"),
     ("heatingCoil", &[("ventilationUnit", false)], "a ventilation unit's"),
@@ -106,6 +107,53 @@ const ONE_KIND: [(&str, &[(&str, bool)], &str); 20] = [
     ("radiatorPlacement", &[("emitters", false)], "emitters'"),
     ("sharing", GENERATORS, "a heat generator's"),
     ("switchingOrder", GENERATORS, "a heat generator's"),
+    ("condensing", HALL_HEATER, "a hall heater's"),
+    ("modulating", HALL_HEATER, "a hall heater's"),
+    ("fan", HALL_HEATER, "a hall heater's"),
+    ("radiationFactor", HALL_HEATER, "a hall heater's"),
+    ("airCirculation", HALL_HEATER_OR_EMITTERS, "a hall heater's or emitters'"),
+    ("outlet", HALL_HEATER_OR_EMITTERS, "a hall heater's or emitters'"),
+    ("lowOutlet", HALL_HEATER_OR_EMITTERS, "a hall heater's or emitters'"),
+    ("grade", HALL_HEATER_OR_EMITTERS, "a hall heater's or emitters'"),
+    ("motor", &[("emitters", false)], "emitters'"),
+    ("wallDistance", &[("emitters", false)], "emitters'"),
+];
+
+/// A hall heater, on which its own facts are read.
+const HALL_HEATER: &[(&str, bool)] = &[("hallHeater", false)];
+
+/// A hall heater or the emitters in a hall, on which the facts of their air or their radiant execution are read.
+const HALL_HEATER_OR_EMITTERS: &[(&str, bool)] = &[("hallHeater", false), ("emitters", false)];
+
+/// The radiant hall heaters' types.
+const RADIATORS: &[&str] = &["darkRadiator", "luminousRadiator", "luminousIndirect"];
+
+/// The types of hall heaters and of emitters the format lists (building.json `type`): a type outside these is a newer
+/// one, never judged.
+const TYPES: [(&str, &[&str]); 2] = [
+    ("hallHeater", &["warmAir", "darkRadiator", "luminousRadiator", "luminousIndirect"]),
+    ("emitters", &["radiators", "underfloor", "wallOrCeiling", "air", "fanCoil", "airHeater", "ceilingRadiantPanel"]),
+];
+
+/// Where a fact of a hall heater or of emitters in a hall is read by type within its kind: the field, the kind and its
+/// types, and those systems in words.
+const ONE_TYPE: [(&str, &[(&str, &[&str])], &str); 8] = [
+    ("fan", &[("hallHeater", &["warmAir"])], "a warm-air heater's"),
+    (
+        "airCirculation",
+        &[("hallHeater", &["warmAir"]), ("emitters", &["airHeater"])],
+        "a warm-air heater's or air heaters'",
+    ),
+    ("outlet", &[("hallHeater", &["warmAir"]), ("emitters", &["airHeater"])], "a warm-air heater's or air heaters'"),
+    ("lowOutlet", &[("hallHeater", &["warmAir"]), ("emitters", &["airHeater"])], "a warm-air heater's or air heaters'"),
+    (
+        "grade",
+        &[("hallHeater", RADIATORS), ("emitters", &["ceilingRadiantPanel"])],
+        "a dark or luminous radiator's or ceiling radiant panels'",
+    ),
+    ("radiationFactor", &[("hallHeater", RADIATORS)], "a dark or luminous radiator's"),
+    ("motor", &[("emitters", &["airHeater"])], "air heaters'"),
+    ("wallDistance", &[("emitters", &["ceilingRadiantPanel"])], "ceiling radiant panels'"),
 ];
 
 /// The heat generators, on which the facts of a plant's load sharing are read.
@@ -149,16 +197,32 @@ pub const BEK_2020_ROWS: [&str; 22] = [
 ];
 
 /// What a system holds of the facts of 0.4 that no method reads on it: a fact of one kind of system on a system of
-/// another listed kind, or one that needs `cooling` among the services of one that has it not. A note, never an error:
+/// another listed kind, or one that needs `cooling` among the services of one that has it not; a fact of a hall heater
+/// or of emitters in a hall on one of a listed type it is not read on (a dark radiator's fan). A note, never an error:
 /// a later edition may read a fact on more kinds, and a building is never refused over a misplaced optional fact.
 fn system_notes(path: &str, system: &Value, found: &mut Vec<String>) {
     let id = &system["id"];
     let Some(kind) = system["kind"].as_str().filter(|kind| KINDS.contains(kind)) else { return };
     let cools = list(system, "services").any(|service| service == "cooling");
+    let mut misplaced = Vec::new();
     for (field, on, whose) in ONE_KIND {
         if system.get(field).is_some() && !on.iter().any(|(k, cooling)| *k == kind && (!cooling || cools)) {
+            misplaced.push(field);
             found.push(format!(
                 "{path}: system {id} is of kind {kind} and has `{field}`, which is {whose}: no method reads it here"
+            ));
+        }
+    }
+    // By type: a listed type of its kind only, a newer or absent type never judged.
+    let Some(ty) = system["type"].as_str() else { return };
+    let listed = TYPES.iter().any(|(k, types)| *k == kind && types.contains(&ty));
+    for (field, on, whose) in ONE_TYPE {
+        if !listed || misplaced.contains(&field) || system.get(field).is_none() {
+            continue;
+        }
+        if !on.iter().any(|(k, types)| *k == kind && types.contains(&ty)) {
+            found.push(format!(
+                "{path}: system {id} is of type {ty} and has `{field}`, which is {whose}: no method reads it here"
             ));
         }
     }

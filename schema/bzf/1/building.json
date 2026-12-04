@@ -988,7 +988,7 @@
         "id": { "$ref": "common.json#/$defs/id" },
         "label": { "$ref": "common.json#/$defs/label" },
         "kind": {
-          "description": "What it is. Since 0.4 also a `lift`, an `escalator` or a moving walk, and a `tank` (for fuel, water or a sprinkler system).",
+          "description": "What it is. Since 0.4 also a `lift`, an `escalator` or a moving walk, a `tank` (for fuel, water or a sprinkler system), and a `hallHeater`: a decentral heater standing in the hall it heats, a room over 4 m, that makes the heat and gives it off in one unit without a water network (a direct-fired warm-air heater, a dark or luminous radiator; DIN/TS 18599-5 6.5.5.6).",
           "anyOf": [
             {
               "enum": [
@@ -1012,21 +1012,22 @@
                 "lighting",
                 "lift",
                 "escalator",
-                "tank"
+                "tank",
+                "hallHeater"
               ]
             },
             { "$ref": "common.json#/$defs/newerValue" }
           ]
         },
         "type": {
-          "description": "Its type within its kind. Known values: a boiler `standard`, `lowTemperature` or `condensing`; a heat pump by its source, `outdoorAir`, `exhaustAir`, `ground` or `water`; an electric heater `storage` or `direct` (room heaters), `central` (a central electric heating, its heat store on a water network) or `airHeating` (an air heating: the supply air of a ventilation unit heated by an electric coil); a thermal storage `hotWater`, `buffer` or `combined`; emitters `radiators`, `underfloor`, `wallOrCeiling` or `air`; a ventilation unit `exhaust`, `supply` or `supplyAndExhaust`; a charging point `ac` or `dc`; a meter by what it measures (a carrier); automation `bacs`, `roomControl`, `indoorQualitySensors` or `indoorQualityControls`; a lift `traction` or `hydraulic`; an escalator `escalator` or `movingWalk`; a tank by what it holds, `heatingOil`, `water`, `rainwater` or `sprinkler`. Since 0.4: a cooling unit `windowUnit` (a window or wall unit), `split`, `multiSplit`, `vrf`, `rooftop` (a compact unit on the roof whose coil is its own refrigerant circuit's evaporator; its air handling is written as a `ventilationUnit` it feeds, with the coil), `chiller` (a compression chiller on chilled water), `sorption` (an absorption or adsorption chiller) or `passive` (cooling without a compressor: from a ground probe or ground water through a heat exchanger, or by an earth-air heat exchanger), a room unit's size following from its `output`; a heat pump that also cools is one system, a `heatPump` with `cooling` among its `services` and its source as its type, with its cooling facts (`coolingOutput`, `seer`, `compressor`, `condenser`, `compressorControl`, `chilledWaterTemperature`), and is not written again as a cooling unit; a generator of steam (for a unit's steam humidifier) `steam`: a `boiler` by its `carrier`, an `electricHeater`, or a `districtHeatingStation` for district steam; emitters also `fanCoil` (fan coil units); an electric heater for hot water `instantaneousHydraulic` or `instantaneousElectronic` (an instantaneous water heater, hydraulically or electronically controlled; `direct` is one of unstated control) or `storage` (a storage water heater); lighting by its lamps and their gear, `led` (LED luminaires), `ledBand` (LED light bands), `ledTube` (LED tubes in place of fluorescent tubes), `ledBulb` (LED lamps in place of incandescent lamps), `fluorescentElectronic`, `fluorescentLowLoss` or `fluorescentMagnetic` (fluorescent tubes on electronic, low-loss or conventional gear), `t5` (T5 tubes on electronic gear), `compactElectronic`, `compactLowLoss`, `compactMagnetic` or `compactIntegrated` (compact fluorescent lamps, the last with their gear built in), `halogen`, `incandescent`, `highPressure` (a high-pressure discharge lamp of unstated kind), `metalHalideElectronic`, `metalHalideMagnetic`, `sodium` or `mercury`; lamps of several kinds are several lighting systems. Any other is kept.",
+          "description": "Its type within its kind. Known values: a boiler `standard`, `lowTemperature` or `condensing`; a heat pump by its source, `outdoorAir`, `exhaustAir`, `ground` or `water`; an electric heater `storage` or `direct` (room heaters), `central` (a central electric heating, its heat store on a water network) or `airHeating` (an air heating: the supply air of a ventilation unit heated by an electric coil); a thermal storage `hotWater`, `buffer` or `combined`; emitters `radiators`, `underfloor`, `wallOrCeiling` or `air`; a ventilation unit `exhaust`, `supply` or `supplyAndExhaust`; a charging point `ac` or `dc`; a meter by what it measures (a carrier); automation `bacs`, `roomControl`, `indoorQualitySensors` or `indoorQualityControls`; a lift `traction` or `hydraulic`; an escalator `escalator` or `movingWalk`; a tank by what it holds, `heatingOil`, `water`, `rainwater` or `sprinkler`. Since 0.4: a cooling unit `windowUnit` (a window or wall unit), `split`, `multiSplit`, `vrf`, `rooftop` (a compact unit on the roof whose coil is its own refrigerant circuit's evaporator; its air handling is written as a `ventilationUnit` it feeds, with the coil), `chiller` (a compression chiller on chilled water), `sorption` (an absorption or adsorption chiller) or `passive` (cooling without a compressor: from a ground probe or ground water through a heat exchanger, or by an earth-air heat exchanger), a room unit's size following from its `output`; a heat pump that also cools is one system, a `heatPump` with `cooling` among its `services` and its source as its type, with its cooling facts (`coolingOutput`, `seer`, `compressor`, `condenser`, `compressorControl`, `chilledWaterTemperature`), and is not written again as a cooling unit; a generator of steam (for a unit's steam humidifier) `steam`: a `boiler` by its `carrier`, an `electricHeater`, or a `districtHeatingStation` for district steam; emitters also `fanCoil` (fan coil units); an electric heater for hot water `instantaneousHydraulic` or `instantaneousElectronic` (an instantaneous water heater, hydraulically or electronically controlled; `direct` is one of unstated control) or `storage` (a storage water heater); lighting by its lamps and their gear, `led` (LED luminaires), `ledBand` (LED light bands), `ledTube` (LED tubes in place of fluorescent tubes), `ledBulb` (LED lamps in place of incandescent lamps), `fluorescentElectronic`, `fluorescentLowLoss` or `fluorescentMagnetic` (fluorescent tubes on electronic, low-loss or conventional gear), `t5` (T5 tubes on electronic gear), `compactElectronic`, `compactLowLoss`, `compactMagnetic` or `compactIntegrated` (compact fluorescent lamps, the last with their gear built in), `halogen`, `incandescent`, `highPressure` (a high-pressure discharge lamp of unstated kind), `metalHalideElectronic`, `metalHalideMagnetic`, `sodium` or `mercury`; lamps of several kinds are several lighting systems. Since 0.4, drafts: a hall heater `warmAir` (a direct-fired warm-air heater with a fan and a forced flue), `darkRadiator` (a dark radiator, tube or recirculating system), `luminousRadiator` (a luminous radiator with a flue and its flue-gas heat exchanger) or `luminousIndirect` (a luminous radiator venting through the hall air, DIN EN 13410 type A); emitters on a heating water network in a hall also `airHeater` (water-fed air heaters, wall or ceiling units with a fan) or `ceilingRadiantPanel` (ceiling radiant panels, DIN EN 14037). Any other is kept.",
           "type": "string"
         },
         "services": { "description": "The energy services it serves.", "type": "array", "items": { "$ref": "common.json#/$defs/service" } },
         "carrier": { "description": "The energy carrier it takes in: gas for a gas boiler, electricity for a heat pump.", "$ref": "common.json#/$defs/carrier" },
         "year": { "description": "The year it was installed (Baujahr, from the type plate).", "$ref": "common.json#/$defs/year" },
         "endOfLife": { "description": "The year it is expected to be replaced, where someone assessed it (EPBD Annex V: remaining lifespan).", "$ref": "common.json#/$defs/year" },
-        "output": { "description": "Nominal output, kW: heat for a generator, cooling for a cooling unit, charging power for a charging point.", "type": "number", "minimum": 0 },
+        "output": { "description": "Nominal output, kW: heat for a generator, cooling for a cooling unit, charging power for a charging point; since 0.4, for a hall heater one unit's rating, its `count` saying how many alike there are.", "type": "number", "minimum": 0 },
         "peakPower": { "description": "A PV array's peak power, kWp.", "type": "number", "minimum": 0 },
         "volume": { "description": "A thermal storage's or a tank's volume, litres (not m³).", "type": "number", "minimum": 0 },
         "energy": { "description": "A battery's usable capacity, kWh: an amount of energy, not a volume.", "type": "number", "minimum": 0 },
@@ -1061,7 +1062,7 @@
         "signals": { "description": "Whether it can react to external signals and adjust its consumption (EPBD Annex V).", "type": "boolean" },
         "coverage": { "description": "The share of its services' demand it covers where several generators share it (a heat pump with a gas boiler for the peaks), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "perDwelling": { "description": "One like it in each dwelling (an Etagenheizung) rather than one for the building.", "type": "boolean", "default": false },
-        "count": { "description": "How many alike it stands for: charging points, room devices.", "type": "integer", "minimum": 1, "default": 1 },
+        "count": { "description": "How many alike it stands for: charging points, room devices; since 0.4 the units of a hall heater (one system for the alike units of one hall, its `output` one unit's).", "type": "integer", "minimum": 1, "default": 1 },
         "feeds": { "description": "The systems it supplies.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "serves": { "description": "What it serves: parts, storeys, spaces; all of the building where absent.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "location": { "description": "The space or storey it stands in.", "$ref": "common.json#/$defs/id" },
@@ -1177,6 +1178,48 @@
           "description": "A heat generator's place in the switching order of the generators that feed the same systems, 1 first, as installed or planned (`sharing`). On a heat generator: a boiler, a heat pump, a district heating station, an electric heater, a stove or a CHP unit (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
           "type": "integer",
           "minimum": 1
+        },
+        "condensing": {
+          "description": "Whether a hall heater has a condensing flue-gas heat exchanger (`true`) or not (`false`), as its data sheet states it. A luminous radiator with a flue always has one; one venting through the hall air has none. The method maps it to its efficiencies (DIN/TS 18599-5 Tabelle 59). On a hall heater (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "modulating": {
+          "description": "Whether a hall heater's output is stepped or modulating with its combustion air adjusted to it (`true`), or single-stage or modulating without (`false`), as its data sheet states it (DIN/TS 18599-5 Tabelle 59, the control of the output). On a hall heater (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "fan": {
+          "description": "A warm-air heater's fan: `axial` or `radial` (DIN/TS 18599-5 Tabelle 22), as its data sheet states it. On a hall heater of type `warmAir` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["axial", "radial"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "airCirculation": {
+          "description": "Whether the hall's air is circulated vertically beside the heaters (ceiling fans) and how they are controlled: `none`, `twoPoint` (a two-point control) or `pi` (a PI control) (DIN/TS 18599-5 Tabellen 19, 22, 23), as installed. Not the `circulation` of a hot-water distribution. On a hall heater of type `warmAir` or emitters of type `airHeater` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["none", "twoPoint", "pi"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "outlet": {
+          "description": "Where warm-air heaters or air heaters blow their air out where no ceiling fans circulate it: `horizontal` (wall units) or `top` (ceiling units blowing down) (DIN/TS 18599-5 Tabelle 19), as installed. On a hall heater of type `warmAir` or emitters of type `airHeater` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["horizontal", "top"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lowOutlet": {
+          "description": "Whether warm-air heaters or air heaters blow out at most 15 K above the room's temperature (`true`) or not (`false`), as planned or as their data sheet states it (DIN/TS 18599-5 Tabelle 19 footnote d; the method counts it only in rooms up to 6 m). On a hall heater of type `warmAir` or emitters of type `airHeater` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "grade": {
+          "description": "A radiant heater's execution as DIN/TS 18599-5 Tabelle 19 tells them apart: a dark or luminous radiator `standard` or `improved` (a radiation factor of 0.55 or 0.69); ceiling radiant panels `simple` (their insulation's thermal resistance below 1 m²K/W), `standard` or `improved` (standard insulation and a radiant share over 75 %), as their data sheet states it. On a hall heater of type `darkRadiator`, `luminousRadiator` or `luminousIndirect`, or emitters of type `ceilingRadiantPanel` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["simple", "standard", "improved"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "radiationFactor": {
+          "description": "A dark or luminous radiator's radiation factor RF by DIN EN 416 or DIN EN 419, a fraction, as its maker states it; a method takes it before the `grade`'s table value (DIN/TS 18599-5 Tabelle 19 footnote b). On a hall heater of type `darkRadiator`, `luminousRadiator` or `luminousIndirect` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "motor": {
+          "description": "The motor of air heaters' fans: `asynchronous` or `ec` (an electronically commutated, controlled motor) (DIN/TS 18599-5 Tabelle 23), as their data sheet states it. On emitters of type `airHeater` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["asynchronous", "ec"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "wallDistance": {
+          "description": "Whether the ceiling radiant panel nearest an exterior wall hangs at least half of (its height over the floor less 1.1 m) away from that wall (`true`) or nearer (`false`), as installed (DIN/TS 18599-5 Tabelle 19 footnote h). On emitters of type `ceilingRadiantPanel` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
         },
         "phase": { "$ref": "common.json#/$defs/phase" },
         "classifications": {
