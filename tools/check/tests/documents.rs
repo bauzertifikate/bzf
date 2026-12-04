@@ -1158,7 +1158,7 @@ fn the_energy_a_balance_delivers_is_checked() {
                     "limit": "Speicher außerhalb von Gl. 86"})),
                 pv(json!({"dayDemand": day(json!({"heatPump": months, "heatPumpFactor": 2.4}))}))
             ],
-            "reference": [{"state": "current", "qp": 112.4, "qpReference": 140.2}]
+            "reference": [{"state": "current", "qp": 112.4, "qpReference": 140.2, "qpReferenceHighest": 146.0}]
         })),
         result(json!({"reference": [
             {"state": "current", "refused": {"reason": "Anlage 1 des GModG 2027 nicht hinterlegt", "input": "regime"}},
@@ -1203,7 +1203,7 @@ fn the_energy_a_balance_delivers_is_checked() {
         result(json!({"reference": [{"state": "current", "qp": 112.4}]})),
         result(json!({"reference": [{"state": "current", "qp": -1, "qpReference": 140.2}]})),
         result(json!({"reference": [{"state": "current"}]})),
-        result(json!({"reference": [{"state": "current", "qp": 1, "qpReference": 2, "refused": {"reason": "x"}}]})),
+        result(json!({"reference": [{"state": "current", "qp": 1, "qpReference": 2, "qpReferenceHighest": -1}]})),
         result(json!({"reference": [{"state": "current", "refused": {"input": "regime"}}]})),
         result(json!({"reference": [{"state": "current", "refused": {"reason": ""}}]})),
         result(json!({"reference": [{"state": "current", "refused": "Anlage 1"}]})),

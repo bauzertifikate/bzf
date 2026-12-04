@@ -25,7 +25,10 @@
 - `result.json` `reference`: the building's and its reference building's non-renewable primary energy per state
   (`qp`, `qpReference`, kWh/(m²·a)), where the rules have a reference building for it; where the program refused to
   work it out, `refused` in their place, with its `reason` and the `input` it names, never to be read as rules without
-  a reference building. An entry has either the two figures or the refusal.
+  a reference building. An entry has either the two figures or the refusal. `qpReferenceHighest`: the reference
+  building's with the program's readings (where the rules say nothing) at their other end, for a check where a higher
+  reference is the less favourable reading (QNG's band); `qpReference` takes them at the end with the lowest figure,
+  for the rules' own checks; the two are equal where no reading moves it.
 - The record's text says that this energy is never part of the model, and that a calculation of the same state (a
   life-cycle assessment's operational energy) may take it, naming the record it took it from by its hash.
 - All optional; a writer that uses one writes result record `1.1`. Every record valid before stays valid and means

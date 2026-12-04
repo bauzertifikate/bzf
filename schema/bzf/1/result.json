@@ -134,7 +134,8 @@
           "properties": {
             "state": { "description": "The state it is for, as in `figures`: `current`, `target`, a roadmap step's id or a variant's id. A state the record has figures for.", "type": "string", "minLength": 1 },
             "qp": { "description": "The building's, kWh/(m²·a).", "type": "number", "minimum": 0 },
-            "qpReference": { "description": "The reference building's, kWh/(m²·a).", "type": "number", "minimum": 0 },
+            "qpReference": { "description": "The reference building's, kWh/(m²·a), with the program's readings where the rules say nothing taken at the end that gives the lowest figure (the stricter check of the building).", "type": "number", "minimum": 0 },
+            "qpReferenceHighest": { "description": "The reference building's with the same readings at their other end, for a check where a higher reference is the less favourable reading (QNG's band of the building services' lump sum); equal to `qpReference` where no reading moves it, absent where the program does not state it.", "type": "number", "minimum": 0 },
             "refused": {
               "description": "Why the program did not work out the reference building the rules have for this building (the rules' reference building not in the program, a building it does not calculate it for), in place of the figures.",
               "type": "object",
