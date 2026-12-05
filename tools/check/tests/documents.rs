@@ -1145,7 +1145,10 @@ fn stages_variants_and_the_way_back_are_checked() {
 /// kept, a district heating station by its system kind's name; invalid where a month is missing or below zero, a
 /// system is no id, the calorific basis is no text, the ratio of the calorific values is below 1, a battery stores
 /// nothing, the day's demand lacks a member or has a factor out of range, or a reference has both or neither of its
-/// figures and a refusal, or a refusal without its reason.
+/// figures and a refusal, or a refusal without its reason. QNG's modified reference building of a non-residential
+/// building (`qngNwReference`) per state with its delivered energy, zones and assumptions, a newer ventilation kept;
+/// invalid without its edition or its delivered energy, with a delivered entry `delivered` would refuse, a zone without
+/// its id or with a profile that is no number, or an assumption without its quantity.
 #[test]
 fn the_energy_a_balance_delivers_is_checked() {
     let s = Schemas::new();
@@ -1197,6 +1200,19 @@ fn the_energy_a_balance_delivers_is_checked() {
         result(
             json!({"delivered": [gas(json!({"state": ID, "months": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "year": 0}))]}),
         ),
+        result(json!({"qngNwReference": [
+            {"state": "current", "edition": "DIN/TS 18599:2025-10", "delivered": [
+                gas(json!({"system": null})),
+                {"state": "current", "system": null, "carrier": "electricity", "service": "lighting", "part": "lighting",
+                    "technology": "other", "months": months, "year": 62, "hsHi": 1}
+            ], "zones": [
+                {"zone": "z1", "profile": 1, "shown": true, "cooled": false, "ventilation": "half"},
+                {"zone": ID, "profile": 23, "shown": false, "cooled": false, "ventilation": "unchanged"},
+                {"zone": "wohnen", "shown": true, "cooled": false, "ventilation": null},
+                {"zone": "z4", "profile": 21, "shown": true, "cooled": true, "ventilation": "quarter"}
+            ], "assumptions": [{"quantity": "QNG-Referenzgebäude (modifiziert)", "value": "Erdgas", "ref": "QNG Anhang 3.2.1.2 §2.2.1", "verified": false}]},
+            {"state": ID, "edition": "DIN/TS 18599:2025-10", "delivered": []}
+        ]})),
     ];
     for doc in valid {
         let errors = s.errors("result", &doc);
@@ -1237,6 +1253,22 @@ fn the_energy_a_balance_delivers_is_checked() {
         result(json!({"reference": [{"state": "current", "refused": {"input": "regime"}}]})),
         result(json!({"reference": [{"state": "current", "refused": {"reason": ""}}]})),
         result(json!({"reference": [{"state": "current", "refused": "Anlage 1"}]})),
+        result(json!({"qngNwReference": [{"state": "current", "delivered": []}]})),
+        result(json!({"qngNwReference": [{"state": "current", "edition": "DIN/TS 18599:2025-10"}]})),
+        result(json!({"qngNwReference": [{"state": "", "edition": "DIN/TS 18599:2025-10", "delivered": []}]})),
+        result(
+            json!({"qngNwReference": [{"state": "current", "edition": "DIN/TS 18599:2025-10", "delivered": [gas(json!({"hsHi": 0.9}))]}]}),
+        ),
+        result(
+            json!({"qngNwReference": [{"state": "current", "edition": "DIN/TS 18599:2025-10", "delivered": [], "zones": [{"profile": 1}]}]}),
+        ),
+        result(
+            json!({"qngNwReference": [{"state": "current", "edition": "DIN/TS 18599:2025-10", "delivered": [], "zones": [{"zone": "z1", "profile": "Büro"}]}]}),
+        ),
+        result(
+            json!({"qngNwReference": [{"state": "current", "edition": "DIN/TS 18599:2025-10", "delivered": [], "assumptions": [{"value": "Erdgas"}]}]}),
+        ),
+        result(json!({"qngNwReference": {"current": {}}})),
     ];
     for doc in invalid {
         assert!(!s.errors("result", &doc).is_empty(), "{doc} passed");

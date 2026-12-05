@@ -266,7 +266,11 @@ So every program that works on a project can add to it, whatever it reads of it.
     whole building, with the parts of its electricity a self-use moves into or out of the day (`dayDemand`); and the
     building's and its reference building's primary energy (`reference`, with `qpReferenceHighest` for the other end
     of the program's readings where a higher reference is the less favourable one), or why the program refused to work it out
-    (`refused`, never read as rules without a reference building). A calculation of
+    (`refused`, never read as rules without a reference building). For a non-residential building it may state QNG's
+    modified reference building (`qngNwReference`, QNG Anhang 3.2.1.2 §2.2.1): the reference building the rules have,
+    its heat from natural gas, each zone conditioned as QNG's Tabelle 12 says and no photovoltaics, with the final
+    energy it takes in as `delivered` states the building's, before the benchmark's reduction factor, what was done to
+    each zone, and its assumptions. A calculation of
     the same state that needs operational energy, such as a life-cycle assessment, may take them and names the record
     it took them from by its hash; how much of its own electricity the building uses depends on the demand that
     calculation adds, so it is that calculation's to state.

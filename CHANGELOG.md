@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### QNG's modified reference building of a non-residential building (draft)
+
+- `result.json` `qngNwReference`: the reference building QNG's benchmark for a non-residential building rests on
+  (QNG Anhang 3.2.1.2 §2.2.1: the reference building the rules have, its heat from natural gas, each zone conditioned
+  as Tabelle 12 says, no photovoltaics), per state, one entry at most for each: its `edition`; the final energy it
+  takes in (`delivered`, entries as the record's own `delivered`, in kWh for the whole building, month by month),
+  before the benchmark's reduction factor, which the life-cycle assessment applies; what was done to each zone
+  (`zones`: its `zone`, its `profile` of DIN/TS 18599-10:2025-10, whether Tabelle 12 `shown` its use, whether it is
+  `cooled`, its `ventilation` `none`, `half`, `full` or `unchanged`); and its `assumptions`, written as the record's
+  are. Like `delivered`, never part of the model; a life-cycle assessment of the same state that takes it names the
+  record by its hash.
+- Optional; a writer that uses it writes result record `1.1`, as for the other additions to the record. Every record
+  valid before stays valid and means what it meant; a reader of 0.3.0 keeps the member and does not show it. README
+  ("Results beside the model"), MAPPINGS and the check's tests say the same.
+
 ### Halls: the hall heater as a system and a hall's own emitters (drafts)
 
 - `building.json` system `kind` `hallHeater`: a decentral heater standing in the hall it heats, a room over 4 m, that
