@@ -2,6 +2,80 @@
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-05
+
+The edition in which one building document feeds both an energy balance and a life-cycle assessment. It brings the
+facts an energy model needs (consumption bills, layers of several materials, a construction's documented U, a heating
+plant, the facts a balance by zones takes from a non-residential building, halls and their heaters, shafts); results
+beside the model that say what they are and what they rest on (the energy a balance delivers, its generation and its
+reference building, QNG's modified reference building, a result's status and how each assumption came to be); the
+inventory a life-cycle assessment counts (components, curtain walls, a material's constituents, amounts as
+installed, building services), with stages, variants, imports of a source model and the way back into it; the rule
+of deriving a state as a library of its own; and a reference implementation of the solids. Every addition is
+optional and a draft until specification 1.0, marked as such where it lies in a stable schema. Documents that were
+valid under 0.3.0 stay valid and mean what they meant, but for the few under "Migration" in "The edition in brief",
+which no writer is known to have written.
+
+### The edition in brief
+
+- Draft changes. New draft schemas: `variant.json` (a variant of a building) and `item-values.json` (a table of
+  values per item beside a result record). Additions to the draft schemas `building.json`, `plan-state.json`,
+  `plan-import.json`, `roadmap.json`, `costs.json`, `consumption.json` and `result.json`. Additions to the stable
+  `common.json` (`layer.parts`, `air`, `airOpenings`, `material.mu`, `constituents`, `source`, `money.source`,
+  `construction.uValue`, `classification`, `evidence`, `conflict.model` and the rest named in the sections below) and
+  `revision.json` (`appliedVariants`, `settledOrphans`), each marked "Draft until spec 1.0." at the start of its
+  description. `common.json` now writes out the order of a construction's layers, a slab's from its underside up,
+  where it said only "outside to inside" before.
+- Affected document versions. A writer that uses an addition writes the next minor version of the document's
+  `schema`: building `1.2`; plan state, plan import, roadmap, costs, consumption and result record `1.1`. A variant
+  and a table of values per item are `1.0`. Every other document stays `1.0`, the store format `bzf/1`, the project
+  file's schema unchanged, and the EPBD proposal stays `bzf-epbd/0.1`.
+- Migration. Nothing the release of 0.3.0 typed was taken out (`tools/check/tests/released.rs`, `REMOVED` empty), and
+  nothing is migrated on opening. A writer does differently only this, each in its section below: a change of the op
+  `app` names its `app` and has an object `change`; a drawn or bounded space carries no `area`; a slab's layers are
+  written from its underside up, their ids kept; a field of one of the names this edition types newly (listed under
+  "The inventory beyond layered items" and "Facts for a balance by zones") has the shape it gives; a variant or a
+  state that a reader of a draft of 0.4 took for open may be broken by the rule of deriving a state. A reader of
+  0.3.0 validates and keeps every document that uses the additions, and reads what it knows as before.
+- Newly supported. In the `bzf` program and its libraries: `bzf solids` and the library `bzf-solids`, the inventory's
+  rule (`bzf-inventory`), the derivation of a state (`bzf-states`), the checks of imports, variants, the way back,
+  facts that say against themselves what their schema cannot catch, and result records an implementation writes
+  (`BZF_DOCUMENTS/result/`). New example projects: `buero-am-kanal`, `buero-am-markt`, `buero-im-angebot`,
+  `anbau-mit-gaube`, `werkstatthalle-am-bach` and `logistikhalle`; `examples/Haus am Hang.bzf` packed again. The
+  programs' version is 0.4.0.
+- The released names are guarded against this edition from now: its schemas are kept unchanged in
+  `tools/check/tests/edition-0.4.0/`. `tools/check/tests/edition-0.3.0/` stays, for the check that a reader of 0.3.0
+  reads what this edition writes.
+
+### A space that is a shaft (draft)
+
+- `building.json` space `shaft`: that the space is a shaft, a vertical void through the storeys, and which:
+  `installation` (the building's services: pipes, ducts, cables, flues) or `lift`. A shaft through several storeys is
+  a space on each, its clear cross-section as the space's outline or, stated, its `area`. Its DIN 277 group stays
+  `use` (an installation shaft's is usually TF, a lift shaft's VF). How a method counts it (DIN 277:2021-08 §§6.1 to
+  6.3: a clear cross-section over 1 m² in the net room area on each storey, else in the construction area; an opening
+  through a slab over or under it is the shaft, not an air space) is the method's. So a method finds a shaft without
+  reading the space's name; one that still reads a name lists that as its reading.
+- Optional; a newer kind is kept. A writer that uses it writes building `1.2`, as for the other additions of 0.4.
+  Every document valid before stays valid and means what it meant; a reader of 0.3.0 keeps the field and reads the
+  space as before. README, MAPPINGS (with IFC, whose `IfcSpaceTypeEnum` has no shaft) and the check's tests say the
+  same.
+
+### QNG's modified reference building of a non-residential building (draft)
+
+- `result.json` `qngNwReference`: the reference building QNG's benchmark for a non-residential building rests on
+  (QNG Anhang 3.2.1.2 §2.2.1: the reference building the rules have, its heat from natural gas, each zone conditioned
+  as Tabelle 12 says, no photovoltaics), per state, one entry at most for each: its `edition`; the final energy it
+  takes in (`delivered`, entries as the record's own `delivered`, in kWh for the whole building, month by month),
+  before the benchmark's reduction factor, which the life-cycle assessment applies; what was done to each zone
+  (`zones`: its `zone`, its `profile` of DIN/TS 18599-10:2025-10, whether Tabelle 12 `shown` its use, whether it is
+  `cooled`, its `ventilation` `none`, `half`, `full` or `unchanged`); and its `assumptions`, written as the record's
+  are. Like `delivered`, never part of the model; a life-cycle assessment of the same state that takes it names the
+  record by its hash.
+- Optional; a writer that uses it writes result record `1.1`, as for the other additions to the record. Every record
+  valid before stays valid and means what it meant; a reader of 0.3.0 keeps the member and does not show it. README
+  ("Results beside the model"), MAPPINGS and the check's tests say the same.
+
 ### Halls: the hall heater as a system and a hall's own emitters (drafts)
 
 - `building.json` system `kind` `hallHeater`: a decentral heater standing in the hall it heats, a room over 4 m, that
@@ -127,6 +201,7 @@
   Bek. 2020 and DIN EN ISO 6946 that takes each; README says the same.
 - Every document valid before stays valid and means what it meant. A reader that does not know the fields (0.3.0, or
   0.4 before them) keeps them and reads the construction by its layers and the systems as before.
+
 ### Deriving a state, one rule and one library (draft)
 
 - README, new "Deriving a state", for a roadmap's steps and variants alike, and the library `bzf-states` in

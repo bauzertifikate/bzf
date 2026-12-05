@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bauzertifikate.de/schema/bzf/1/result.json",
+  "title": "bzf result record",
+  "description": "What a program records of a result, `Ergebnisse/<app>/<title>/ergebnis.json`: the figures it worked out, per state, the documents it worked from, by hash, the method and the program version, how the program was set, and what the method assumed where no input named a value. It is an issue record without the sending: it names no recipient and no person. It lies outside `Daten/` and outside the history, and its program replaces it when it calculates again; a result that an issue names (versand.json `result`) is kept as an object with that issue. A result is current while every document in `inputs` still has the hash named there. Its figures are never part of the model and never inputs to another calculation. The energy it states since 0.4 (`delivered`, `generation`, `reference`, `qngNwReference`) is never part of the model either; a calculation of the same state may take it, naming the record it took it from. This schema describes records of schema version 1.x; a record of another major version is only required to say which.",
+  "x-bzf-status": "draft",
+  "x-bzf-class": "building",
+  "type": "object",
+  "properties": {
+    "schema": { "$ref": "common.json#/$defs/schemaVersion" }
+  },
+  "required": ["schema"],
+  "additionalProperties": true,
+  "if": { "properties": { "schema": { "pattern": "^1\\." } } },
+  "then": {
+    "properties": {
+      "revision": {
+        "description": "The revision it was made from, where the project has a store; null or absent where it has none (a document sent to a service).",
+        "anyOf": [{ "$ref": "common.json#/$defs/hash" }, { "type": "null" }]
+      },
+      "time": { "description": "When it was calculated.", "$ref": "common.json#/$defs/time" },
+      "app": { "description": "The program that calculated it.", "type": "string" },
+      "appVersion": { "type": "string" },
+      "kernelVersion": { "description": "The version of the calculation kernel, where the program has one apart from its own: the same version with the same inputs and choices gives the same figures.", "type": "string" },
+      "type": {
+        "description": "What was calculated: an energy balance, a heating load, a life-cycle assessment, quantities.",
+        "anyOf": [{ "enum": ["energyBalance", "heatLoad", "lifeCycleAssessment", "quantities", "other"] }, { "$ref": "common.json#/$defs/newerValue" }]
+      },
+      "basis": {
+        "description": "How its figures were obtained: `calculated` by an energy balance, or `measured` from metered consumption (EPBD Annex I 1).",
+        "anyOf": [{ "enum": ["calculated", "measured"] }, { "$ref": "common.json#/$defs/newerValue" }]
+      },
+      "status": {
+        "description": "What the record is: `calculated`, a result as it may be issued, every value its method took either stated in the documents, the method's own value where they state none, or the less favourable end of one of its rules, and each value the documents do not state named in `assumptions`, with its `kind` where the writer knows it (a method's own standard conditions may stand without one); `provisional`, a result with values answered only for the time being while questions are open, never issued as it stands. Absent in a record that does not say. Since 0.4.",
+        "anyOf": [{ "enum": ["calculated", "provisional"] }, { "$ref": "common.json#/$defs/newerValue" }]
+      },
+      "method": { "description": "The method and edition the figures come from: \"DIN/TS 18599:2025-10\", \"EN ISO 52000-1:2017\".", "type": "string" },
+      "rules": { "description": "The set of rules the method was applied under (a law with the editions it names), by the id its program gives it: \"gmodg-2027\".", "type": "string" },
+      "tags": {
+        "description": "What the program's calculation rests on, by the ids the program gives them and its documentation explains: the rules, the editions of the methods, the climate, the scope the program covers and its status (\"law:gmodg-2027\", \"norm:din-ts-18599:2025-10\", \"scope:residential\", \"status:pilot\"). A reader shows them as they are, those it does not know too. A tag that says the program is not validated says the result is not for issuing, whatever `status` says. Since 0.4.",
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 },
+        "uniqueItems": true
+      },
+      "deviations": {
+        "description": "Where the program takes a value from elsewhere than the editions its tags name, each by the program's id for it, which its documentation explains (\"hs-hi-wood-coal-2018\"). Since 0.4.",
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 },
+        "uniqueItems": true
+      },
+      "roadmap": { "description": "The roadmap whose steps its states are, where it has figures after a step.", "$ref": "common.json#/$defs/id" },
+      "figures": { "description": "The figures as calculated, one entry per state: `current`, `target`, a roadmap step's id or, since 0.4, a variant's id (variant.json), for the variant's state. A result with figures for a variant names among its `inputs` the variant, every variant it rests on through `base`, and the roadmap of a step one of them rests on, so that it goes stale when any of them changes.", "$ref": "common.json#/$defs/figures" },
+      "delivered": {
+        "description": "The final energy the building takes in across its boundary for its services, per state, as an energy balance worked it out (DIN/TS 18599: the delivered energy): an entry per state, system, service and part of the chain (several where the program tells more apart, such as the zones a system serves), in kWh for the whole building, never per m², month by month. It is the energy before any of it is met by electricity the building generates itself and before a credit for that electricity (§ 23 GEG), so a reader can work out the self-use of the building's own generation with demand of its own. The users' electricity (household appliances, a tenant's equipment) is not in it. A calculation of operational energy, such as a life-cycle assessment's, may take these values; it names the record it took them from by the hash of the record's canonical JSON (HASHES.md), as an issue names its result. Since 0.4.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "state": { "description": "The state it is for, as in `figures`: `current`, `target`, a roadmap step's id or a variant's id. A state the record has figures for.", "type": "string", "minLength": 1 },
+            "system": { "description": "The system that takes it in (the generator, the unit, the lighting), by its id in the building document; null where the program did not name one.", "anyOf": [{ "$ref": "common.json#/$defs/id" }, { "type": "null" }] },
+            "carrier": { "description": "What crosses the boundary; electricity from the grid is `electricity`.", "$ref": "common.json#/$defs/carrier" },
+            "service": { "description": "The service it is for.", "$ref": "common.json#/$defs/service" },
+            "part": {
+              "description": "Where in the chain it is taken in: `generator`, by a generator (a boiler's fuel, a heat pump's compressor and its heating rod, room heaters, district heat at the station, a chiller's compressor, a steam humidifier's generator, a CHP unit's fuel); `auxiliary`, by the auxiliaries (pumps, controls, a boiler's own electricity, a solar thermal system's pump, a cooling system's auxiliaries, an air handling unit's drives); `fans`, by a ventilation unit's fans; `heaters`, by electric water heaters; `lighting`, by built-in lighting.",
+              "anyOf": [{ "enum": ["generator", "auxiliary", "fans", "heaters", "lighting"] }, { "$ref": "common.json#/$defs/newerValue" }]
+            },
+            "technology": {
+              "description": "What takes it in, as tables of operational emission factors tell generators apart (QNG's tables tell a condensing boiler from a low-temperature one): a boiler by its type, `condensing`, `lowTemperature` or `standard`; `heatPump`; an electric heater `directElectric` or `storageElectric`; `stove`; a wood boiler `pellet` or `woodChips`; `districtHeatingStation`, a district heating station, also for district steam (the name of its system kind); `chp`, a CHP unit's fuel (its peak boiler is an entry of its own); `solarThermalAuxiliary`, a solar thermal system's pump; `other`.",
+              "anyOf": [
+                { "enum": ["condensing", "lowTemperature", "standard", "heatPump", "directElectric", "storageElectric", "stove", "pellet", "woodChips", "districtHeatingStation", "chp", "solarThermalAuxiliary", "other"] },
+                { "$ref": "common.json#/$defs/newerValue" }
+              ]
+            },
+            "months": { "description": "The final energy for each month of the method's year, January to December (February of 28 days), kWh: twelve numbers, none below zero.", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 12, "maxItems": 12 },
+            "year": { "description": "The final energy over the year, kWh: the sum of `months`.", "type": "number", "minimum": 0 },
+            "calorificBasis": {
+              "description": "The calorific basis of `months` and `year` for a fuel, as in consumption.json: `gross` (Brennwert, Hs) or `net` (Heizwert, Hi). Absent for a carrier that has no calorific value (electricity, district heating).",
+              "anyOf": [{ "enum": ["gross", "net"] }, { "$ref": "common.json#/$defs/newerValue" }]
+            },
+            "hsHi": { "description": "The ratio of the fuel's gross to its net calorific value (Hs/Hi) as the balance took it, so that a reader can state the energy on the other basis; 1 where there is no calorific basis.", "type": "number", "minimum": 1 }
+          },
+          "required": ["state", "carrier", "service", "part", "technology", "months", "year", "hsHi"],
+          "additionalProperties": true
+        }
+      },
+      "generation": {
+        "description": "What the building's photovoltaic systems generate, per state, as the energy balance worked it out: one entry per state and system, in kWh for the whole building, month by month. How much of it the building uses itself depends on the demand a calculation adds to `delivered` (the users' electricity), so it is not stated here: a calculation that needs it works it out (DIN/TS 18599-9, 7.4) and states it in its own result. Since 0.4.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "state": { "description": "The state it is for, as in `figures`: `current`, `target`, a roadmap step's id or a variant's id. A state the record has figures for.", "type": "string", "minLength": 1 },
+            "system": { "description": "The photovoltaic system, by its id in the building document; null where the program did not name one.", "anyOf": [{ "$ref": "common.json#/$defs/id" }, { "type": "null" }] },
+            "peak": { "description": "The rated peak power as installed, kWp.", "type": "number", "minimum": 0 },
+            "mean": { "description": "The mean rated power over 25 years, kW, where the balance took another than 0.9 × `peak` (a guaranteed degradation).", "type": "number", "minimum": 0 },
+            "months": { "description": "The net AC yield for each month of the method's year, January to December (February of 28 days), kWh: twelve numbers, none below zero.", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 12, "maxItems": 12 },
+            "year": { "description": "The net AC yield over the year, kWh: the sum of `months`.", "type": "number", "minimum": 0 },
+            "battery": {
+              "description": "The battery as the balance took it; absent where the system has none.",
+              "type": "object",
+              "properties": {
+                "usable": { "description": "Its usable capacity, kWh.", "type": "number", "exclusiveMinimum": 0 },
+                "efficiency": { "description": "Its efficiency, charge to discharge, as a fraction.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "depthOfDischarge": { "description": "Its depth of discharge, as a fraction.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+              },
+              "required": ["usable", "efficiency", "depthOfDischarge"],
+              "additionalProperties": true
+            },
+            "limit": { "description": "Why the method could not work out the battery's effect (it lies outside the range of DIN/TS 18599-9, eq. 86 and 87), in words; absent where it could.", "type": "string", "minLength": 1 },
+            "dayDemand": {
+              "description": "The parts of the building's electricity that a calculation of the self-use moves into or out of the hours of daylight, as the balance has them (DIN/TS 18599-9, eq. 77 with eq. 80 to 85): the electricity of the dwellings' instantaneous water heaters, of which the share `instantaneousFactor` leaves the day's and the year's demand; a heat pump's and electric stores' that follow the PV, which add their factor less one times their electricity to the day's demand. A calculation of the self-use applies them as the balance does. Absent where none applies (no such heaters, no PV control).",
+              "type": "object",
+              "properties": {
+                "instantaneous": { "description": "The instantaneous water heaters' electricity for each month, January to December, kWh.", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 12, "maxItems": 12 },
+                "instantaneousFactor": { "description": "The share of it outside the day's demand (f_DLE, eq. 81 to 83), 0 to 0.8.", "type": "number", "minimum": 0, "maximum": 0.8 },
+                "heatPump": { "description": "The heat pump's electricity for each month, kWh.", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 12, "maxItems": 12 },
+                "heatPumpFactor": { "description": "24 hours over the hours the heat pump runs on the PV's control (f_HP, eq. 80); 1 without one.", "type": "number", "minimum": 1 },
+                "stores": { "description": "The electric stores' electricity for each month, kWh.", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 12, "maxItems": 12 },
+                "storesFactor": { "description": "24 hours over the hours the stores charge on the PV's control (f_store, eq. 84); 1 without one.", "type": "number", "minimum": 1 }
+              },
+              "required": ["instantaneous", "instantaneousFactor", "heatPump", "heatPumpFactor", "stores", "storesFactor"],
+              "additionalProperties": true
+            }
+          },
+          "required": ["state", "peak", "months", "year"],
+          "additionalProperties": true
+        }
+      },
+      "reference": {
+        "description": "The building's and its reference building's non-renewable primary energy per year, per state, under the same rules and edition (`rules`, `method`), kWh/(m²·a) on the area the rules rate by: one entry per state where the rules have a reference building for it, with the two figures where the program worked them out, or with why it refused to (`refused`); a refusal is never to be read as rules without a reference building. Since 0.4.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "state": { "description": "The state it is for, as in `figures`: `current`, `target`, a roadmap step's id or a variant's id. A state the record has figures for.", "type": "string", "minLength": 1 },
+            "qp": { "description": "The building's, kWh/(m²·a).", "type": "number", "minimum": 0 },
+            "qpReference": { "description": "The reference building's, kWh/(m²·a), with the program's readings where the rules say nothing taken at the end that gives the lowest figure (the stricter check of the building).", "type": "number", "minimum": 0 },
+            "qpReferenceHighest": { "description": "The reference building's with the same readings at their other end, for a check where a higher reference is the less favourable reading (QNG's band of the building services' lump sum); equal to `qpReference` where no reading moves it, absent where the program does not state it.", "type": "number", "minimum": 0 },
+            "refused": {
+              "description": "Why the program did not work out the reference building the rules have for this building (the rules' reference building not in the program, a building it does not calculate it for), in place of the figures.",
+              "type": "object",
+              "properties": {
+                "reason": { "description": "Why, in words, in the program's language.", "type": "string", "minLength": 1 },
+                "input": { "description": "The input of the calculation the refusal names, by the program's name for it (\"regime\"), where it names one.", "type": "string", "minLength": 1 }
+              },
+              "required": ["reason"],
+              "additionalProperties": true
+            }
+          },
+          "required": ["state"],
+          "oneOf": [{ "required": ["qp", "qpReference"] }, { "required": ["refused"] }],
+          "additionalProperties": true
+        }
+      },
+      "qngNwReference": {
+        "description": "The modified reference building of QNG's benchmark for a non-residential building (QNG Anhang 3.2.1.2 §2.2.1: the reference building the rules have for the building, its heat generated from natural gas, with the conditioning QNG's Tabelle 12 sets for each zone's use and without photovoltaics), per state, as the energy balance worked it out under the same edition: the final energy it takes in, before the benchmark's reduction factor, which the life-cycle assessment applies; what was done to each zone; and the assumptions it rests on. One entry per state at most, where the program worked it out; absent otherwise. Like `delivered`, it is never part of the model, and a life-cycle assessment of the same state that takes it names the record by its hash. Since 0.4.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "state": { "description": "The state it is for, as in `figures`: `current`, `target`, a roadmap step's id or a variant's id. A state the record has figures for.", "type": "string", "minLength": 1 },
+            "edition": { "description": "The edition of the method the reference building was calculated by: \"DIN/TS 18599:2025-10\".", "type": "string", "minLength": 1 },
+            "delivered": {
+              "description": "The final energy the modified reference building takes in, as `delivered` states the building's (each entry with this entry's `state`; its `system` the building's system the reference stands in for, or null), in kWh for the whole building, month by month.",
+              "type": "array",
+              "items": { "$ref": "#/then/properties/delivered/items" }
+            },
+            "zones": {
+              "description": "What the modification did with each zone of the balance.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "zone": { "description": "The zone of the balance, by the program's id for it (the building document's id where the zone is one of its zones).", "type": "string", "minLength": 1 },
+                  "profile": { "description": "The zone's usage profile of DIN/TS 18599-10:2025-10, by its number; absent for a residential zone.", "type": "integer", "minimum": 1 },
+                  "shown": { "description": "Whether QNG's Tabelle 12 shows the zone's use (a residential zone counts as profile 17); one it does not show keeps the reference building's conditioning as the rules have it.", "type": "boolean" },
+                  "cooled": { "description": "Whether the modified reference cools the zone.", "type": "boolean" },
+                  "ventilation": {
+                    "description": "Its mechanical ventilation in the modified reference: `none`, windows only; `half`, a unit at half the use's outside-air flow (Tabelle 12, footnote 10); `full`, at the full flow; `unchanged`, as the reference building has it (a use Tabelle 12 does not show). Each only where the building has a unit; null where the program does not say.",
+                    "anyOf": [{ "enum": ["none", "half", "full", "unchanged"] }, { "type": "null" }, { "$ref": "common.json#/$defs/newerValue" }]
+                  }
+                },
+                "required": ["zone"],
+                "additionalProperties": true
+              }
+            },
+            "assumptions": {
+              "description": "What the modification and the reference balance assumed, the modification's first, as the record's `assumptions` are written: text for people, never an input to another calculation.",
+              "type": "array",
+              "items": { "$ref": "#/then/properties/assumptions/items" }
+            }
+          },
+          "required": ["state", "edition", "delivered"],
+          "additionalProperties": true
+        }
+      },
+      "stage": {
+        "description": "The stage of the work its figures are for: the `stage` of the plan state the building was last merged from (`planState`, where it names one), so that a reader of a share sees which stage a figure was worked out for. Since 0.4.",
+        "$ref": "plan-state.json#/$defs/stage"
+      },
+      "planState": {
+        "description": "The plan state the building was last merged from when it was calculated, whose `stage` is the record's. Since 0.4.",
+        "$ref": "common.json#/$defs/id"
+      },
+      "files": {
+        "description": "The files the program wrote beside this record, in the record's folder, by name → hash: a table of values per item for the source model (`bauteilwerte.json` or `bauteilwerte.<name>.json`, item-values.json) or any other file a program writes with its result. A file that is JSON (its name ends in `.json`) is named by the hash of its canonical JSON, as a document is; any other by the hash of its octets, as a received file is (HASHES.md). The record's staleness and every signature over it cover these files: a file named here that is not there, or not with this hash, is not the one the program wrote with this result, and a reader reports it. A file beside the record that is not named here is no part of the result. A share passes on the files a record names with it. Since 0.4.",
+        "type": "object",
+        "propertyNames": { "description": "A file's name in the record's folder: one path segment, not starting with a dot, and not the record's own or a signature's (`ergebnis.…`).", "pattern": "^[^./\\\\][^/\\\\]*$", "not": { "pattern": "^ergebnis\\." } },
+        "additionalProperties": { "$ref": "common.json#/$defs/hash" }
+      },
+      "inputs": {
+        "description": "The documents it was made from, path → the hash of the document's canonical JSON (RFC 8785): the building, the project root, a roadmap for the states after its steps, a variant and the variants it rests on for the variant's state (README, \"Deriving a state\": the documents the derivation read, up to an adopted variant and not under it), and the program's own document where its settings lie in one. Only what the calculation read: a document that is not listed does not make the result stale.",
+        "type": "object",
+        "additionalProperties": { "$ref": "common.json#/$defs/hash" }
+      },
+      "choices": {
+        "description": "How the program was set for this calculation, where no document in `inputs` holds it (a request to a service): each setting by the program's id for it and its value. A choice that describes the building is a fact and belongs in the building document, not here.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "description": "The program's id of the setting: \"partial-heating\".", "type": "string", "minLength": 1 },
+            "value": { "description": "Its value: a string, a number or a boolean." },
+            "label": { "description": "What it is, for people, in the project's language.", "type": "string" }
+          },
+          "required": ["id", "value"],
+          "additionalProperties": true
+        }
+      },
+      "assumptions": {
+        "description": "What the method assumed where no input named a value: a default by kind and year, a standard condition, the less favourable end of a rule, a reading of the documents. Text for people in the project's language, so that two results that differ can be compared; a reader shows the list and does not calculate from it. With `item` and `field` a reader may point to where the missing or stated value goes in the building document; it still takes no value from here. The model never holds these values.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "quantity": { "description": "What was assumed: \"Verschattungsfaktor der Fenster\".", "type": "string", "minLength": 1 },
+            "value": { "description": "The value used, with its unit, as text: \"0,9\".", "type": "string" },
+            "ref": { "description": "Where the method gives it: the standard and clause, by reference only.", "type": "string" },
+            "item": { "description": "The item of the building it was assumed for, where it is for one. An assumption names one item: for a value assumed alike for several items, a writer writes one assumption per item.", "$ref": "common.json#/$defs/id" },
+            "field": { "description": "The member of `item` (of the building, where there is no `item`) the value stands for, by the name the item's schema gives it: \"construction\", \"heatRecovery\", \"airtightness\". Since 0.4.", "type": "string", "minLength": 1 },
+            "input": { "description": "The input of the calculation the value went into, by the program's name for it (\"komponente[3].u\", \"luftdichtheit\"), where the program names its inputs: one assumption per input. A reader shows it; it is the program's, not a member of the building. Since 0.4.", "type": "string", "minLength": 1 },
+            "kind": {
+              "description": "How the value came to be: `stated`, a value of the documents taken as their writer's statement, without evidence; `default`, the method's own value where the documents state none; `conservative`, the less favourable end of a rule of the method, of its options or of two readings of the documents; `reading`, how the documents were read (rooms from their walls, north as drawn). Since 0.4.",
+              "anyOf": [{ "enum": ["stated", "default", "conservative", "reading"] }, { "$ref": "common.json#/$defs/newerValue" }]
+            },
+            "state": { "description": "The state it was assumed for, as in `figures`; every state where absent.", "type": "string", "minLength": 1 },
+            "verified": { "description": "Whether its program has checked the value against the method's text.", "type": "boolean" }
+          },
+          "required": ["quantity"],
+          "additionalProperties": true
+        }
+      }
+    },
+    "required": ["time", "figures", "inputs"]
+  }
+}

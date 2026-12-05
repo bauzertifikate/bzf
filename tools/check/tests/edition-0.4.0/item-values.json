@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bauzertifikate.de/schema/bzf/1/item-values.json",
+  "title": "bzf values per item for the source model",
+  "description": "The way back into a source model: a table of values per item, written by a program beside its result record, `Ergebnisse/<app>/<title>/bauteilwerte.json` (or `bauteilwerte.<name>.json` where one result has several, one per source model or per state), and named by that record in its `files` by hash, so that the record's staleness and its signatures cover the table (result.json `files`). Its rows are keyed by the ids and names the items have in the source model, so that a person or a program can write the values into that model's own elements, types and materials, by the element's id there (in an IFC export from an authoring application, the GlobalId the application keeps in a parameter of the element). A row is of one of three kinds: an `element` (one instance in the model), a `type` (a build-up shared by every instance of it, our construction, or the type that components share, building.json `component.sourceType`) or a `material` (by its name in the model). A value goes to the most general row where it is the same for every instance: a material's, then a type's, then an element's. The values are what a method worked out or took: its results, the choices it was made with and the facts it rests on, each marked by its `kind`. Like the record's figures, they are never part of the model and never inputs to another calculation. The table is current while its result is, and holds for the plan state it names: once a newer plan state of the same model arrives, it is still current for its own, and a writer into the model compares the model's version with the plan state's files and warns where they differ. Since 0.4. This schema describes documents of schema version 1.x; a document of another major version is only required to say which.",
+  "x-bzf-status": "draft",
+  "x-bzf-class": "building",
+  "type": "object",
+  "properties": {
+    "schema": { "$ref": "common.json#/$defs/schemaVersion" }
+  },
+  "required": ["schema"],
+  "additionalProperties": true,
+  "if": { "properties": { "schema": { "pattern": "^1\\." } } },
+  "then": { "$ref": "#/$defs/table" },
+  "$defs": {
+    "table": {
+      "type": "object",
+      "properties": {
+        "schema": { "$ref": "common.json#/$defs/schemaVersion" },
+        "model": { "description": "The source model the rows' keys are of: the `model` of the plan state named in `planState`. Keys are compared within this model only.", "$ref": "plan-state.json#/$defs/model" },
+        "planState": { "description": "The plan state, a delivery of that model, whose keys the rows carry.", "$ref": "common.json#/$defs/id" },
+        "revision": {
+          "description": "The revision the values were worked out from, as its result record names it; null or absent where the project has no store.",
+          "anyOf": [{ "$ref": "common.json#/$defs/hash" }, { "type": "null" }]
+        },
+        "stage": { "description": "The stage of the work the values are for, as its result record names it.", "$ref": "plan-state.json#/$defs/stage" },
+        "state": {
+          "description": "The state the values are for, one of its result's `figures` states: `current` (the default, left out), a roadmap step's id or a variant's id.",
+          "type": "string",
+          "minLength": 1,
+          "default": "current"
+        },
+        "rows": { "description": "Its rows, in any order.", "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "mapping": {
+          "description": "Where a value goes in a target: per value name (the keys of `values`), the property or parameter it is written to. The names are the owner's of the target (a shared parameter of their authoring application, a property of their IFC exchange requirements); a writer takes them from here and need not know the value names.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "$ref": "#/$defs/target" }
+        }
+      },
+      "required": ["schema", "model", "planState", "rows"],
+      "additionalProperties": true
+    },
+    "name": {
+      "description": "A value's name: a scheme, a colon and the name in it. The scheme `bzf` is the format's, with the names its rows' `values` list; a program writes a value of its own under its own scheme (`<program>:<name>`).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*:.+$"
+    },
+    "row": {
+      "description": "A row of the table: an `element`, a `type` or a `material` of the source model, with its values. A known kind has its known shape; a newer kind may have any, and a reader keeps it.",
+      "type": "object",
+      "properties": {
+        "row": {
+          "description": "Its kind: `element` (one instance in the model, keyed by its ids there), `type` (a build-up or the type components share, keyed by its ids or its name there), `material` (keyed by its name there; a material in an IFC model has no GlobalId).",
+          "anyOf": [{ "enum": ["element", "type", "material"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "keys": {
+          "description": "Its ids in the source model: for an element, the ids of the source element this row is written to (its GlobalId); for a type, the type's ids; for a material, the ids of the elements that use it. An element row without keys is an item of our own that the model never had: it is listed, as unmapped, and not written into the model.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "values": {
+          "description": "Its values by name. The format's names, with the unit each takes: `bzf:uValue` (W/(m²·K)), `bzf:thickness` (m), `bzf:mass` (kg), `bzf:quantity` (the amount a method took, in its `unit`), `bzf:gwp` followed by the life-cycle modules of EN 15978 it covers, without hyphens (`bzf:gwpA1A3`, `bzf:gwpB4`, `bzf:gwpC3C4`, `bzf:gwpD`: kg CO₂-eq for an element row, kg CO₂-eq per the row's declared `unit` for a type or material row), `bzf:gwpPerArea` (kg CO₂-eq/m² of a type's build-up), `bzf:dataset` (a dataset an assessment assigned, as text `<database> <code or UUID> (<release>)`, and on a material row also as `dataset`, the same reference structured), `bzf:serviceLife` (a), `bzf:zone` (the zone of a balance, by its name), `bzf:costGroup` (a cost group, `<scheme> <code>`, the scheme a classification's, `de:din276:2018-12 331`), `bzf:dataQuality` (how the row's quantities are proven, an evidence kind of common.json `evidenceKind`: `model`, `document`, `delivered`, `measured`; how the method grades its datasets is its own and goes under its own name). Any other `bzf:` name is a newer one, kept.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "$ref": "#/$defs/value" }
+        }
+      },
+      "required": ["row"],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": { "properties": { "row": { "const": "element" } }, "required": ["row"] },
+          "then": {
+            "properties": {
+              "item": { "description": "Our item the row is for, by its id in the building (or the variant, for a variant's state).", "$ref": "common.json#/$defs/id" },
+              "share": {
+                "description": "Where one of our items holds several keys of the source model (walls exported one per layer and joined into one): how this row's amounts (mass, GWP, quantity) were got. `whole`: the item's amounts, all on this one row, and the item's other keys get no row; `own`: the amounts of this row's source element itself, as the writer can attribute them to it (a layer exported as a wall of its own carries that layer's mass and GWP); `byVolume`: the item's amounts split by the source elements' volumes, where nothing better is known. Every row of such an item says how; the rows of one item together carry its amounts once. Values that are not amounts (a U-value, a zone) are the item's on every row. Left out where the item holds one key. Any other value is kept.",
+                "anyOf": [{ "enum": ["whole", "own", "byVolume"] }, { "$ref": "common.json#/$defs/newerValue" }]
+              }
+            },
+            "required": ["item"]
+          }
+        },
+        {
+          "if": { "properties": { "row": { "const": "type" } }, "required": ["row"] },
+          "then": {
+            "properties": {
+              "construction": { "description": "Our construction the row is for, by its id in the building.", "$ref": "common.json#/$defs/id" },
+              "components": {
+                "description": "Instead of `construction`, for the type that components share (a column family's type): our components of that type, by their ids in the building (or the variant, for a variant's state), each holding the type's ids in its `sourceType.ids` (building.json `component`). Since 0.4.",
+                "type": "array",
+                "items": { "$ref": "common.json#/$defs/id" },
+                "minItems": 1
+              },
+              "name": { "description": "The type's name in the source model: \"Basiswand:AW STB 25 + WDVS 16\".", "type": "string", "minLength": 1 }
+            },
+            "anyOf": [{ "required": ["keys"] }, { "required": ["name"] }],
+            "not": { "required": ["construction", "components"] }
+          }
+        },
+        {
+          "if": { "properties": { "row": { "const": "material" } }, "required": ["row"] },
+          "then": {
+            "properties": {
+              "name": { "description": "The material's name in the source model: the first of its `material.source.texts` where it has them (since 0.4, kept when a person renames the material), else its `material.name`: \"Beton C30/37\".", "type": "string", "minLength": 1 }
+            },
+            "required": ["name"]
+          }
+        }
+      ]
+    },
+    "value": {
+      "description": "A value of a row: the value with its unit, and what kind of value it is. A value that is the same wherever a material is used goes to the material's row; where it differs by use (a concrete with another reinforcement in columns than in slabs), the material's row says `varies` and the type or element rows carry it.",
+      "type": "object",
+      "properties": {
+        "value": { "description": "The value: a number, a text or a yes/no.", "type": ["number", "string", "boolean"] },
+        "unit": { "description": "Its unit, where it is an amount: \"kg CO2e\", \"W/(m2K)\", \"kg\", \"m2\".", "type": "string" },
+        "kind": {
+          "description": "What kind of value it is: `fact` (a fact about the building, as the building document states it: a stated reinforcement ratio), `choice` (chosen by a person or a rule for the method: a dataset assigned to a material, a service life), `result` (worked out by the method: a GWP, a U-value, a zone). Any other value is kept.",
+          "anyOf": [{ "enum": ["fact", "choice", "result"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "varies": { "description": "On a material row only: the value differs by where the material is used; the type or element rows carry it, and this row has no `value`.", "const": true },
+        "evidence": { "description": "For a `fact`: what kind of proof the building document has for it (common.json `evidenceKind`).", "$ref": "common.json#/$defs/evidenceKind" },
+        "dataset": { "description": "For `bzf:dataset`: the dataset as a structured reference (common.json `datasetRef`), beside its text in `value`.", "$ref": "common.json#/$defs/datasetRef" }
+      },
+      "required": ["kind"],
+      "anyOf": [{ "required": ["value"] }, { "required": ["varies"] }],
+      "if": { "required": ["varies"] },
+      "then": { "not": { "required": ["value"] } },
+      "additionalProperties": true
+    },
+    "target": {
+      "description": "Where one value goes in each target that the table is written into: `application`, a parameter of the source model's authoring application (the application `model` names); `ifc`, a property of an IFC property set. Any other target is kept.",
+      "type": "object",
+      "properties": {
+        "application": {
+          "type": "object",
+          "properties": {
+            "parameter": { "description": "The parameter's name: \"BZ_GWP_A1A3\".", "type": "string", "minLength": 1 },
+            "binding": {
+              "description": "What the parameter is bound to in the application: `instance` (each element, for an element row's values), `type` (every instance of a type), `material`. Any other value is kept.",
+              "anyOf": [{ "enum": ["instance", "type", "material"] }, { "$ref": "common.json#/$defs/newerValue" }]
+            }
+          },
+          "required": ["parameter"],
+          "additionalProperties": true
+        },
+        "ifc": {
+          "type": "object",
+          "properties": {
+            "set": { "description": "The property set: \"Pset_EnvironmentalImpactValues\".", "type": "string", "minLength": 1 },
+            "property": { "description": "The property: \"ClimateChange\".", "type": "string", "minLength": 1 }
+          },
+          "required": ["set", "property"],
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

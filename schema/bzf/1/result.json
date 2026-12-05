@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bauzertifikate.de/schema/bzf/1/result.json",
   "title": "bzf result record",
-  "description": "What a program records of a result, `Ergebnisse/<app>/<title>/ergebnis.json`: the figures it worked out, per state, the documents it worked from, by hash, the method and the program version, how the program was set, and what the method assumed where no input named a value. It is an issue record without the sending: it names no recipient and no person. It lies outside `Daten/` and outside the history, and its program replaces it when it calculates again; a result that an issue names (versand.json `result`) is kept as an object with that issue. A result is current while every document in `inputs` still has the hash named there. Its figures are never part of the model and never inputs to another calculation. The energy it states since 0.4 (`delivered`, `generation`, `reference`) is never part of the model either; a calculation of the same state may take it, naming the record it took it from. This schema describes records of schema version 1.x; a record of another major version is only required to say which.",
+  "description": "What a program records of a result, `Ergebnisse/<app>/<title>/ergebnis.json`: the figures it worked out, per state, the documents it worked from, by hash, the method and the program version, how the program was set, and what the method assumed where no input named a value. It is an issue record without the sending: it names no recipient and no person. It lies outside `Daten/` and outside the history, and its program replaces it when it calculates again; a result that an issue names (versand.json `result`) is kept as an object with that issue. A result is current while every document in `inputs` still has the hash named there. Its figures are never part of the model and never inputs to another calculation. The energy it states since 0.4 (`delivered`, `generation`, `reference`, `qngNwReference`) is never part of the model either; a calculation of the same state may take it, naming the record it took it from. This schema describes records of schema version 1.x; a record of another major version is only required to say which.",
   "x-bzf-status": "draft",
   "x-bzf-class": "building",
   "type": "object",
@@ -149,6 +149,48 @@
           },
           "required": ["state"],
           "oneOf": [{ "required": ["qp", "qpReference"] }, { "required": ["refused"] }],
+          "additionalProperties": true
+        }
+      },
+      "qngNwReference": {
+        "description": "The modified reference building of QNG's benchmark for a non-residential building (QNG Anhang 3.2.1.2 §2.2.1: the reference building the rules have for the building, its heat generated from natural gas, with the conditioning QNG's Tabelle 12 sets for each zone's use and without photovoltaics), per state, as the energy balance worked it out under the same edition: the final energy it takes in, before the benchmark's reduction factor, which the life-cycle assessment applies; what was done to each zone; and the assumptions it rests on. One entry per state at most, where the program worked it out; absent otherwise. Like `delivered`, it is never part of the model, and a life-cycle assessment of the same state that takes it names the record by its hash. Since 0.4.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "state": { "description": "The state it is for, as in `figures`: `current`, `target`, a roadmap step's id or a variant's id. A state the record has figures for.", "type": "string", "minLength": 1 },
+            "edition": { "description": "The edition of the method the reference building was calculated by: \"DIN/TS 18599:2025-10\".", "type": "string", "minLength": 1 },
+            "delivered": {
+              "description": "The final energy the modified reference building takes in, as `delivered` states the building's (each entry with this entry's `state`; its `system` the building's system the reference stands in for, or null), in kWh for the whole building, month by month.",
+              "type": "array",
+              "items": { "$ref": "#/then/properties/delivered/items" }
+            },
+            "zones": {
+              "description": "What the modification did with each zone of the balance.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "zone": { "description": "The zone of the balance, by the program's id for it (the building document's id where the zone is one of its zones).", "type": "string", "minLength": 1 },
+                  "profile": { "description": "The zone's usage profile of DIN/TS 18599-10:2025-10, by its number; absent for a residential zone.", "type": "integer", "minimum": 1 },
+                  "shown": { "description": "Whether QNG's Tabelle 12 shows the zone's use (a residential zone counts as profile 17); one it does not show keeps the reference building's conditioning as the rules have it.", "type": "boolean" },
+                  "cooled": { "description": "Whether the modified reference cools the zone.", "type": "boolean" },
+                  "ventilation": {
+                    "description": "Its mechanical ventilation in the modified reference: `none`, windows only; `half`, a unit at half the use's outside-air flow (Tabelle 12, footnote 10); `full`, at the full flow; `unchanged`, as the reference building has it (a use Tabelle 12 does not show). Each only where the building has a unit; null where the program does not say.",
+                    "anyOf": [{ "enum": ["none", "half", "full", "unchanged"] }, { "type": "null" }, { "$ref": "common.json#/$defs/newerValue" }]
+                  }
+                },
+                "required": ["zone"],
+                "additionalProperties": true
+              }
+            },
+            "assumptions": {
+              "description": "What the modification and the reference balance assumed, the modification's first, as the record's `assumptions` are written: text for people, never an input to another calculation.",
+              "type": "array",
+              "items": { "$ref": "#/then/properties/assumptions/items" }
+            }
+          },
+          "required": ["state", "edition", "delivered"],
           "additionalProperties": true
         }
       },

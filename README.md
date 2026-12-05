@@ -8,7 +8,7 @@ This is the canonical repository for the specification, JSON Schemas, fictional 
 the `bzf` program that checks, packs and signs projects ("Checking").
 The schemas are the source of truth; implementations derive their own calculation models from them.
 
-**Specification edition: 0.3.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed since 0.1.0. The document schemas
+**Specification edition: 0.4.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed since 0.1.0. The document schemas
 describe BZF 1.x. Some schemas are stable and others are drafts, as listed below. Drafts can still change
 incompatibly before specification 1.0; stable schemas retain their compatibility promise. Pin a release tag or
 commit for reproducible integrations. See [VERSIONING.md](VERSIONING.md) for versioning and compatibility, and [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
@@ -151,8 +151,10 @@ So every program that works on a project can add to it, whatever it reads of it.
   named vocabulary (`classifications`: a cost group of DIN 276, a space's use profile of DIN/TS 18599-10, which names
   its edition, `de:din18599-10:2025-10`, because the editions number the profiles differently) and what
   proves its values (`evidence`, per field: the model, a received document, a delivery note, a measurement, the
-  product's declaration, a statement); and a space can be stated by its net floor area and uses alone, as a room
-  programme gives it before the rooms are drawn. A construction read from a source model's type keeps the type's ids
+  product's declaration, a statement); a space can be stated by its net floor area and uses alone, as a room
+  programme gives it before the rooms are drawn; and a space that is a shaft says so and which (`shaft`:
+  `installation` or `lift`, a space on each storey it passes, its DIN 277 group still its `use`), so that a method
+  that counts areas by DIN 277 finds it without reading its name. A construction read from a source model's type keeps the type's ids
   and name in its `source`. Only what is stated is stored: a value a program proposes stays in
   that program's own document until a person confirms it, and a class or a dataset a method chooses is the method's.
 - **The inventory beyond layered items** (drafts since 0.4; the definitions in the stable `common.json` say "Draft
@@ -266,7 +268,11 @@ So every program that works on a project can add to it, whatever it reads of it.
     whole building, with the parts of its electricity a self-use moves into or out of the day (`dayDemand`); and the
     building's and its reference building's primary energy (`reference`, with `qpReferenceHighest` for the other end
     of the program's readings where a higher reference is the less favourable one), or why the program refused to work it out
-    (`refused`, never read as rules without a reference building). A calculation of
+    (`refused`, never read as rules without a reference building). For a non-residential building it may state QNG's
+    modified reference building (`qngNwReference`, QNG Anhang 3.2.1.2 §2.2.1): the reference building the rules have,
+    its heat from natural gas, each zone conditioned as QNG's Tabelle 12 says and no photovoltaics, with the final
+    energy it takes in as `delivered` states the building's, before the benchmark's reduction factor, what was done to
+    each zone, and its assumptions. A calculation of
     the same state that needs operational energy, such as a life-cycle assessment, may take them and names the record
     it took them from by its hash; how much of its own electricity the building uses depends on the demand that
     calculation adds, so it is that calculation's to state.
@@ -462,7 +468,7 @@ These rules apply from specification edition 0.x onward. A reader or writer of b
    needs a newer one than the schema versions say.
 
 Versions: the store format (`bzf/1` in the project file and every revision) changes with the folder or the store; each
-document's `schema` (`"1.0"`) changes with the document, a minor version only adding; the spec edition (`0.3.0`
+document's `schema` (`"1.0"`) changes with the document, a minor version only adding; the spec edition (`0.4.0`
 now) changes with the text. A stable schema changes only by additions within its major version.
 
 ## Checking
@@ -474,8 +480,9 @@ Install the Rust toolchain specified in `tools/rust-toolchain.toml`, then run fr
 ```
 
 This checks schema validity, reference resolution, extensibility, positive and negative document fixtures, and the
-fictional examples, including references between renovation measures and costs, and that the documents the
-additions of 0.4 touch are still valid against the schemas of 0.3.0, so that a reader of that edition reads them. Schema references are registered
+fictional examples, including references between renovation measures and costs, that the documents the
+additions of 0.4.0 touch are still valid against the schemas of 0.3.0, so that a reader of that edition reads them,
+and that no name the last released edition typed is gone (VERSIONING.md). Schema references are registered
 locally; validation does not fetch schemas from the internet. Rust dependencies may need downloading on the first run.
 The check does not require any Bauzertifikate application or private repository.
 
@@ -593,4 +600,4 @@ Bauzertifikate lesen und schreiben. Ein Projekt liegt als Ordner vor oder als ei
 Gebäudedokument beschreibt das Gebäude immer so, wie es steht; geplante Sanierungsschritte stehen im Fahrplan.
 Die Schemas und Beispiele sind frei verfügbar; Beiträge und Forks sind willkommen.
 Mit dem Programm `bzf` in diesem Repository lässt sich ein Projekt prüfen, packen, entpacken und ein Ergebnis signieren.
-Die Spezifikation ist in Version 0.3.0, mit ausdrücklich gekennzeichneten stabilen und vorläufigen Teilen.
+Die Spezifikation ist in Version 0.4.0, mit ausdrücklich gekennzeichneten stabilen und vorläufigen Teilen.
