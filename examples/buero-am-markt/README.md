@@ -17,6 +17,9 @@ What it states:
   switching off, presence detection, constant light and the daylit area switched apart upstairs). Electronically
   controlled instantaneous water heaters (`instantaneousElectronic`), stated for the whole building: they stand in the
   WC and the tea kitchen, and the hot water drawn there counts in the zones whose use causes it. Automation class C.
+- **The envelope's airtightness and thermal bridges**, as a new office of 2027 states them: a measured n50 of 1.5 h⁻¹
+  (`airtightness`, the GEG's § 26 limit for a building with a ventilation system) and a thermal-bridge allowance ΔU_WB
+  of 0.05 W/(m²·K) for details to DIN 4108 Beiblatt 2, category A (`thermalBridges`, `kind` `reduced`).
 - **Openings.** External blinds operated by hand (`shadingControl` `manual`) on the south windows; on the open-plan
   office's south windows light-redirecting blinds (`lightRedirecting`) whose slats follow the daylight
   (`shadingControl` `daylightTracking`), and solar-control glazing (`solarControl`, g 0.35).

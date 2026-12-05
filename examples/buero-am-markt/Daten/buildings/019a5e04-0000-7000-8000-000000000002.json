@@ -1329,6 +1329,14 @@
       ]
     }
   ],
+  "airtightness": {
+    "n50": 1.5,
+    "measured": "2027-05-18"
+  },
+  "thermalBridges": {
+    "kind": "reduced",
+    "deltaU": 0.05
+  },
   "systems": [
     {
       "id": "019a5e04-0000-7000-8000-000000000055",
