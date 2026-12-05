@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### A space that is a shaft (draft)
+
+- `building.json` space `shaft`: that the space is a shaft, a vertical void through the storeys, and which:
+  `installation` (the building's services: pipes, ducts, cables, flues) or `lift`. A shaft through several storeys is
+  a space on each, its clear cross-section as the space's outline or, stated, its `area`. Its DIN 277 group stays
+  `use` (an installation shaft's is usually TF, a lift shaft's VF). How a method counts it (DIN 277:2021-08 §§6.1 to
+  6.3: a clear cross-section over 1 m² in the net room area on each storey, else in the construction area; an opening
+  through a slab over or under it is the shaft, not an air space) is the method's. So a method finds a shaft without
+  reading the space's name; one that still reads a name lists that as its reading.
+- Optional; a newer kind is kept. A writer that uses it writes building `1.2`, as for the other additions of 0.4.
+  Every document valid before stays valid and means what it meant; a reader of 0.3.0 keeps the field and reads the
+  space as before. README, MAPPINGS (with IFC, whose `IfcSpaceTypeEnum` has no shaft) and the check's tests say the
+  same.
+
 ### QNG's modified reference building of a non-residential building (draft)
 
 - `result.json` `qngNwReference`: the reference building QNG's benchmark for a non-residential building rests on

@@ -328,6 +328,10 @@
           "description": "Its use as DIN 277 groups it (\"NUF 1\", \"TF\", \"VF\"); methods derive from it what no classification of the space states. The one place for DIN 277: a writer never writes it again as a classification, and a reader that finds a DIN 277 classification on a space takes `use`.",
           "type": "string"
         },
+        "shaft": {
+          "description": "That the space is a shaft, a vertical void through the storeys, and which: `installation`, a shaft for the building's services (pipes, ducts, cables, flues); `lift`, a lift shaft. A shaft that passes several storeys is a space on each, its clear cross-section as the space's outline (or its `area`, stated). Its DIN 277 group stays `use` (an installation shaft's is usually \"TF\", a lift shaft's \"VF\"). How a method counts a shaft (DIN 277:2021-08 §§6.1 to 6.3 counts its clear cross-section over 1 m² on each storey it passes in the net room area, one of at most 1 m² in the construction area; an opening through a slab over or under a shaft is the shaft, not an air space) is the method's. Absent, it is not stated: a method that still takes a space for a shaft (by its label) lists that as its reading with its results. A reader that does not know the field keeps it and reads the space as before. Since 0.4.",
+          "anyOf": [{ "enum": ["installation", "lift"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
         "classifications": {
           "description": "What the space is used for in the vocabularies the methods share, as the room programme or the planner states it (common.json `classification`): its use profile of DIN/TS 18599-10 (`de:din18599-10:<edition>`, the profile's number in that edition), its class of the Bauwerkszuordnungskatalog (`de:bwz`), any other scheme. They state the planned use of the room; the standard conditions a profile stands for are the method's. A profile a program works out from `use` or from the room's name is not stated and is not stored. Since 0.4.",
           "type": "array",

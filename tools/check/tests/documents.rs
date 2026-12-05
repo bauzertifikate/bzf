@@ -507,7 +507,7 @@ fn facts(spaces: Value, layer: Value) -> Value {
 
 /// The facts of 0.4 that one building feeds an energy balance and a life-cycle assessment with: a product's
 /// declarations by their datasets, a layer's id, evidence and classifications on any item, the stated space, a
-/// construction's documented U-value and its row of the Bek. 2020.
+/// construction's documented U-value and its row of the Bek. 2020, a shaft (installation or lift, a newer kind kept).
 #[test]
 fn the_facts_of_0_4_are_checked() {
     let s = Schemas::new();
@@ -573,6 +573,16 @@ fn the_facts_of_0_4_are_checked() {
             "evidence": [{"fields": ["/uValue"], "kind": "document", "note": "Nachweis 1994"}]}]}),
         json!({"schema": "1.2", "id": ID, "constructions": [{"id": ID, "uValue": 0.35,
             "classifications": [{"scheme": "de:bek2020", "value": "wand_lehmstein"}]}]}),
+        // Shafts: drawn, stated, with and without their DIN 277 group, a newer kind kept.
+        facts(
+            json!([
+                {"id": ID, "outline": [[0, 0], [2000, 0], [2000, 2200], [0, 2200]], "shaft": "lift", "use": "VF"},
+                {"id": ID, "area": 0.6, "shaft": "installation", "use": "TF"},
+                {"id": ID, "seed": [500, 500], "shaft": "installation"},
+                {"id": ID, "seed": [900, 900], "shaft": "lightWell"}
+            ]),
+            plain.clone(),
+        ),
     ];
     for doc in valid {
         let errors = s.errors("building", &doc);
@@ -613,6 +623,9 @@ fn the_facts_of_0_4_are_checked() {
         space(json!({"area": 0})),
         space(json!({"within": ID})),
         space(json!({"seed": [0, 0], "within": ID})),
+        // A shaft's kind is text.
+        space(json!({"seed": [0, 0], "shaft": true})),
+        space(json!({"seed": [0, 0], "shaft": 1})),
     ];
     for doc in invalid {
         assert!(!s.errors("building", &doc).is_empty(), "{doc} passed");

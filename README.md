@@ -151,8 +151,10 @@ So every program that works on a project can add to it, whatever it reads of it.
   named vocabulary (`classifications`: a cost group of DIN 276, a space's use profile of DIN/TS 18599-10, which names
   its edition, `de:din18599-10:2025-10`, because the editions number the profiles differently) and what
   proves its values (`evidence`, per field: the model, a received document, a delivery note, a measurement, the
-  product's declaration, a statement); and a space can be stated by its net floor area and uses alone, as a room
-  programme gives it before the rooms are drawn. A construction read from a source model's type keeps the type's ids
+  product's declaration, a statement); a space can be stated by its net floor area and uses alone, as a room
+  programme gives it before the rooms are drawn; and a space that is a shaft says so and which (`shaft`:
+  `installation` or `lift`, a space on each storey it passes, its DIN 277 group still its `use`), so that a method
+  that counts areas by DIN 277 finds it without reading its name. A construction read from a source model's type keeps the type's ids
   and name in its `source`. Only what is stated is stored: a value a program proposes stays in
   that program's own document until a person confirms it, and a class or a dataset a method chooses is the method's.
 - **The inventory beyond layered items** (drafts since 0.4; the definitions in the stable `common.json` say "Draft
