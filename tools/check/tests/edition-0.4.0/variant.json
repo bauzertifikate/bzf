@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bauzertifikate.de/schema/bzf/1/variant.json",
+  "title": "bzf variant",
+  "description": "A variant of a building, `variants/<id>.json`: a named list of changes over the building, an alternative to be compared with the building as it stands or with other variants (another construction for the ceilings, timber instead of concrete). Its changes are the roadmap's (roadmap.json `$defs/change`): a field set, an item added or removed, by id, or a change to an app's own documents (op `app`). A variant is not a roadmap step: steps follow one another in time, and variants are alternatives to one another. Its state is its base's state with its changes applied in order: the building document as it stands, or, with `base`, the state after a roadmap's step or another variant's state. A reader that shows it derives it this way and never writes it into the building document, as for a planned step (README, \"Variants\"). A result's figures for a variant name its id as their `state`. Since 0.4. This schema describes documents of schema version 1.x; a document of another major version is only required to say which.",
+  "x-bzf-status": "draft",
+  "x-bzf-class": "building",
+  "type": "object",
+  "properties": {
+    "schema": { "$ref": "common.json#/$defs/schemaVersion" }
+  },
+  "required": ["schema"],
+  "additionalProperties": true,
+  "if": { "properties": { "schema": { "pattern": "^1\\." } } },
+  "then": { "$ref": "#/$defs/variant" },
+  "$defs": {
+    "variant": {
+      "type": "object",
+      "properties": {
+        "schema": { "$ref": "common.json#/$defs/schemaVersion" },
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "description": "What people call it: \"Holzhybriddecken statt Stahlbeton\".", "$ref": "common.json#/$defs/label" },
+        "building": { "description": "The building it is a variant of.", "$ref": "common.json#/$defs/id" },
+        "base": {
+          "description": "What it changes, where that is not the building as it stands: a step of a roadmap of the same building, by the step's id, or another variant of the same building, by its id. Its base state is then the state after that step (the building with the changes of every planned step up to it applied in order) or that variant's state. The base of a step that is done is the building as it stands, as is the base of a variant that is adopted: their changes are in the building document already. A step that is declined, or a variant that is dropped, has no state, and a variant over one is broken. No variant is its own base, directly or through others.",
+          "$ref": "common.json#/$defs/id"
+        },
+        "status": {
+          "description": "Open (the default, left out): proposed, to be compared; a reader derives its state. Adopted: chosen, and its changes have been applied to the building document by the writer that marked it adopted, in the same revision, which names it (revision.json `appliedVariants`), as a writer that marks a step done applies the step's changes; its `app` changes it applied to the apps' documents, so a writer that does not know the app of an `app` change does not mark the variant adopted; it is kept as the record of what was chosen, its changes are never applied again, and an id in them may be gone from the building. Dropped: not chosen; kept, never applied. Whether an open variant is broken is not stored: a reader derives it (README, \"Variants\"). A reader that does not know a status derives no state for the variant and keeps it. A base that is not in the project, of another building or leading back to the variant is an error of the document; a target that is gone is not, the variant is then broken.",
+          "anyOf": [{ "enum": ["open", "adopted", "dropped"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "open"
+        },
+        "changes": {
+          "description": "What it changes in its base state, applied in order, in the roadmap's change ops (roadmap.json `$defs/change`): `set`, `add` and `remove` change the building document's items by id; `app` changes what only an app's own documents hold (a dataset an assessment assigns to a layer), never the building document. A reader that knows neither an op nor the app of an `app` change keeps the change as it came and treats the variant's state as unknown: it derives no figures for it and shows none as if the change were not there. A change that does not apply, a reference the state leaves without its item, an id held twice and a building that breaks the building document's own rules make it broken (README, \"Deriving a state\").",
+          "type": "array",
+          "items": { "$ref": "roadmap.json#/$defs/change" }
+        },
+        "affects": {
+          "description": "The items it concerns: the walls, slabs, constructions or systems whose figures it changes, so that every reader sees what the variant touches, the changes of op `app` too.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/id" }
+        },
+        "description": { "description": "What the variant is, for people, in the project's language.", "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["schema", "id", "building", "changes"],
+      "additionalProperties": true
+    }
+  }
+}

@@ -99,7 +99,7 @@ checksum = "175812e0be2bccb6abe50bb8d566126198344f707e304f45c648fd8f2cc0365e"
 
 [[package]]
 name = "bzf"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64ct",
  "bzf-inventory",
@@ -117,7 +117,7 @@ dependencies = [
 
 [[package]]
 name = "bzf-check"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bzf",
  "bzf-solids",
@@ -127,7 +127,7 @@ dependencies = [
 
 [[package]]
 name = "bzf-inventory"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bzf-solids",
  "serde_json",
@@ -135,7 +135,7 @@ dependencies = [
 
 [[package]]
 name = "bzf-solids"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "libm",
  "serde",
@@ -144,7 +144,7 @@ dependencies = [
 
 [[package]]
 name = "bzf-states"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
 ]

@@ -1,5 +1,5 @@
-//! The names the last released edition typed stay in the schemas. For every schema of edition 0.3.0, as released
-//! (`tests/edition-0.3.0/`, copied unchanged from the tag `v0.3.0`), every name under `properties` and `$defs` at every
+//! The names the last released edition typed stay in the schemas. For every schema of edition 0.4.0, as released
+//! (`tests/edition-0.4.0/`, copied unchanged from the tag `v0.4.0`), every name under `properties` and `$defs` at every
 //! path and every `enum` value is still at the same path of the current schema, and no `required` list of the release
 //! has gained a name. A schema keeps the fields it does not know, so a name taken out by mistake still lets every
 //! document validate; only this comparison notices.
@@ -11,7 +11,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// The last released edition, whose schemas are kept in `tests/edition-<RELEASED>/`.
-const RELEASED: &str = "0.3.0";
+const RELEASED: &str = "0.4.0";
 
 /// Deliberate removals: (file, path, name, reason). A name here may be missing from the current schema; a `required`
 /// list may gain the name too. Empty: nothing the release typed has been taken out on purpose.
@@ -143,7 +143,7 @@ fn the_released_names_stay() {
         .filter(|name| name.ends_with(".json"))
         .collect();
     files.sort();
-    assert_eq!(files.len(), 14, "edition {RELEASED} released 14 schema files: {files:?}");
+    assert_eq!(files.len(), 16, "edition {RELEASED} released 16 schema files: {files:?}");
     let mut messages = Vec::new();
     for file in &files {
         let new = current().join(file);

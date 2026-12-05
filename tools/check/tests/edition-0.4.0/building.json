@@ -1,0 +1,1447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bauzertifikate.de/schema/bzf/1/building.json",
+  "title": "bzf building document",
+  "description": "A building, `buildings/<id>.json`: what a project keeps of a building, which every trade reads and writes, each deriving its own figures from it. It stores what is built: where a wall's reference line runs and where its layers lie, the top of a slab, a roof plate's plane; no module's convention (the envelope's planes, a trade's measuring rule) and nothing that can be worked out again (faces, room figures, quantities). It is the building as it stands and holds no later state: an item's `phase` tells what work under way still builds or removes, and what is planned for later lies in a roadmap as changes to this document (roadmap.json). This schema describes documents of schema version 1.x; a document of another major version is only required to say which.",
+  "x-bzf-status": "draft",
+  "x-bzf-class": "building",
+  "type": "object",
+  "properties": {
+    "schema": { "$ref": "common.json#/$defs/schemaVersion" }
+  },
+  "required": ["schema"],
+  "additionalProperties": true,
+  "if": { "properties": { "schema": { "pattern": "^1\\." } } },
+  "then": { "$ref": "#/$defs/building" },
+  "$defs": {
+    "building": {
+      "type": "object",
+      "properties": {
+        "schema": { "$ref": "common.json#/$defs/schemaVersion" },
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "parts": {
+          "description": "Parts standing side by side: a house and its extension, the halves of a split-level house.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/part" }
+        },
+        "constructions": {
+          "description": "The build-ups its walls, slabs and roofs refer to.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/construction" }
+        },
+        "neighbours": {
+          "description": "The buildings next door it is built against.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/neighbour" }
+        },
+        "identifiers": {
+          "description": "Its ids in others' systems: the cadastre's, a land register's, a national building database's once one exists.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/identifier" }
+        },
+        "address": { "description": "Its postal address (a building on a corner may have several: the first is its main one).", "$ref": "common.json#/$defs/address" },
+        "addresses": { "description": "Further addresses of the same building.", "type": "array", "items": { "$ref": "common.json#/$defs/address" } },
+        "year": { "description": "The year it was built (Baujahr); a part built later says its own.", "$ref": "common.json#/$defs/year" },
+        "use": {
+          "description": "Whether it is lived in, used otherwise, or both (a Wohn- und Geschäftshaus).",
+          "anyOf": [{ "enum": ["residential", "nonResidential", "mixed"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "category": {
+          "description": "Its category as the EPBD's Annex I lists them: single-family house, apartment block, office, education, hospital, hotel and restaurant, sports, wholesale and retail, other.",
+          "anyOf": [
+            { "enum": ["singleFamily", "apartmentBlock", "office", "education", "hospital", "hotelRestaurant", "sports", "retail", "other"] },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "dwellings": { "description": "How many dwellings (Wohneinheiten) it has.", "type": "integer", "minimum": 0 },
+        "airtightness": { "$ref": "#/$defs/airtightness" },
+        "thermalBridges": {
+          "description": "How the envelope's thermal bridges are accounted for (EPBD Annex I 4(a)(v)): `default` (a flat allowance), `reduced` (details to a catalogue, DIN 4108 Beiblatt 2), `detailed` (each bridge calculated), with the allowance on the envelope's U-values, W/(m²·K), where one applies.",
+          "type": "object",
+          "properties": {
+            "kind": { "anyOf": [{ "enum": ["default", "reduced", "detailed"] }, { "$ref": "common.json#/$defs/newerValue" }] },
+            "deltaU": { "type": "number", "minimum": 0 }
+          },
+          "additionalProperties": true
+        },
+        "seismic": {
+          "description": "Its seismic safety, where relevant (EPBD Annex VIII 2(f)): the earthquake zone of the national annex to EN 1998-1 (in Germany 0 to 3) and what is known of the structure's resistance.",
+          "type": "object",
+          "properties": { "zone": { "type": "string" }, "note": { "type": "string" } },
+          "additionalProperties": true
+        },
+        "classifications": {
+          "description": "Which class the building belongs to in a named vocabulary (its Bauwerkszuordnung, `de:bwz`), as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the building (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "systems": {
+          "description": "Its technical building systems (EPBD Art. 2(6)): heating, hot water, cooling, ventilation, built-in lighting, building automation, on-site generation and storage, and the charging points and meters that go with them. Each is on the building's plot and, where it generates, behind the building's meter; generation outside the plot that the building's owner holds a share in or draws from is no system of the building (`offSiteGeneration`).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/system" }
+        },
+        "offSiteGeneration": {
+          "description": "Generation outside the building's plot that a life-cycle assessment takes into account (DIN SPEC 91606, renewable electricity from outside the plot): a PV array or a wind turbine the owner holds a share in, connected to the building by a private line or through the public grid (`offSite`). It is no system of the building: an energy balance (DIN/TS 18599, the GEG's own generation) takes nothing from it unless its own rules say so, and a reader that does not know this list reads nothing of it, as before. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/offSite" }
+        },
+        "installed": {
+          "description": "Amounts of materials as installed, stated for a set of items rather than item by item (`installed`): the reinforcing steel of the delivery notes, the pipes of a distribution as invoiced. For each item and each material it holds, a calculation takes the amount from exactly one source, the first that applies, so that no amount is taken from two sources (where solids overlap, SOLIDS.md \"Limits\" applies): an entry here covering the item and the material (delivered); else the item's geometry (a component's body, an item's kept solid while it is valid, the plates of an item made of elements, else the stored layers of a wall, slab, roof plate or dormer, a storey's `floor` build-up over the storey's floor area); else a quantity the source states for the item (`component.quantities`); else what the calculation's method assumes, listed with its results. A component whose extrusion has no valid section (a profile that is no simple ring, holes that do not lie apart inside it) is an error and has no geometry: a quantity its source states gives its amount, else it is what the method assumes. An item made of elements whose elements carry plates has no amount of its own: it is its elements; an element without a plate has none either: its owner's layer counts. Where only some elements of an item carry plates, the item is still its plates (SOLIDS.md), and an element of it without a plate has no source: its layer's amount is what the method assumes, and a reader notes the item and the element. For a constituent of a material (common.json `constituent`, the reinforcing steel of a concrete) the second source is, for one whose `role` is `reinforcement`, the item's components of kind `reinforcement` (whose `of` is the item): an item that has any has its reinforcement as modelled, those components counted each by these rules, and every constituent of that role of its materials, whatever its name, is shown beside them and never counted; a method assumes no reinforcement for such an item, even where only part of it may be modelled (under-counted at worst, never twice), and lists that it took the item's reinforcement as modelled. Else the stated share times the item's own volume of that material, by its geometry or a quantity its source states, never a delivered total (a `massFraction` needs the material's `density` too). A `fraction` (a share whose basis its source does not state) is a case of its own: a method may take it as a share of the volume under its named assumptions and lists that it did. A constituent without a share, and one without such a volume, is what the method assumes; there is no further source. A material that is only its constituents (common.json `constituentsOnly`) holds no amount of its own beside them: its own name is no material of the item, each constituent is counted as one, and the item's own volume of the material is the volume their shares are of. An entry covers its material in every item it covers, whether or not the item states that material (delivered reinforcing steel for concrete whose ratio nobody stated); an entry that states the `role` `reinforcement` covers the reinforcement of every item it covers, its constituents of that role and its components of kind `reinforcement`, whatever their names; its amount is the total for all those items together and is counted once; how a calculation splits it per item, for per-item figures or a table of values (item-values.json), is its method's, listed with its results. A calculation may show beside it what geometry or a ratio would have given, as a check. Two entries of one material covering the same item are an error, and so are two entries of the `role` `reinforcement` covering the same item, whatever their names; a calculation counts neither of them and lists them. An entry that covers no item of the building (a delivery for the site's facilities) is listed and never counted. An opening (in a wall, in a roof, in a dormer's wall) holds no material of the building: it is counted as a whole, by its product, and its amount by geometry is its area, `width` × `height` in m² (in its wall's elevation, in the roof's plane), and its count, one; never its kept solid, which is what it takes out of its wall. An opening without a width and a height above zero has none, and is what the method assumes. A curtain wall's field runs to the axes of its members, which are components of their own and counted as such, so a method takes a dataset of the field's glazing for it, not of a window with its frame. An entry covering an opening covers the material it names in it, as in any item, and does not replace the opening's area. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/installed" }
+        }
+      },
+      "required": ["schema", "id"],
+      "additionalProperties": true
+    },
+    "part": {
+      "description": "A building part: its ground, its storeys and its roof.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "ground": { "description": "The ground level, mm.", "type": "integer", "default": 0 },
+        "year": { "description": "The year it was built, where it isn't the building's: an extension.", "$ref": "common.json#/$defs/year" },
+        "airtightness": { "$ref": "#/$defs/airtightness" },
+        "storeys": { "description": "Bottom to top.", "type": "array", "items": { "$ref": "#/$defs/storey" } },
+        "roofs": { "description": "The roof's plates.", "type": "array", "items": { "$ref": "#/$defs/roofPlate" } },
+        "roof": {
+          "description": "The roof as drawn: a shape, free planes or faces each over its region; its plates follow from it.",
+          "$ref": "#/$defs/roof"
+        },
+        "roofOpenings": {
+          "description": "Openings in the part's roof: roof windows (Dachflächenfenster), skylights and light domes. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/roofOpening" }
+        },
+        "dormers": {
+          "description": "Dormers (Gauben) on the part's roof. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/dormer" }
+        },
+        "components": {
+          "description": "Components of the part that span storeys (`component`): a stair through several storeys, a column of a hall. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/component" }
+        },
+        "terrain": {
+          "description": "The ground along stretches of its facades where it lies at another level than `ground`.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/terrain" }
+        },
+        "classifications": {
+          "description": "Which class the part belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the part (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id"],
+      "additionalProperties": true
+    },
+    "terrain": {
+      "description": "The ground along a stretch of a part's facades, or a newer kind of stretch, which names its `kind`. Only measured levels are stored; a level computed from a licensed terrain model that may not be stored is never kept here.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "from": { "description": "Where the stretch begins in plan, mm, on the outer face of the exterior walls.", "$ref": "common.json#/$defs/point" },
+            "to": { "description": "Where it ends, mm; either way round along the wall.", "$ref": "common.json#/$defs/point" },
+            "level": { "description": "The ground level along it, mm.", "type": "integer" }
+          },
+          "required": ["from", "to", "level"],
+          "additionalProperties": true
+        },
+        { "type": "object", "required": ["kind"] },
+        { "type": "string" }
+      ]
+    },
+    "neighbour": {
+      "description": "A building next door, as a solid: its outline from a level up to a height, cut by its roof; how warm it is kept decides what the walls against it count as (§ 29 GEG).",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "outline": { "description": "The outer face of its walls, mm, counter-clockwise.", "$ref": "common.json#/$defs/ring" },
+        "level": { "description": "Where it starts, mm.", "type": "integer" },
+        "height": { "description": "Up to its highest point, mm.", "type": "integer" },
+        "roof": { "description": "Its roof as drawn.", "$ref": "#/$defs/roof" },
+        "condition": {
+          "description": "How warm it is kept: to at least 19 °C, to 12–19 °C, without heated rooms, or not known yet.",
+          "anyOf": [{ "enum": ["heated", "lowHeated", "unheated", "unknown"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "unknown"
+        },
+        "classifications": {
+          "description": "Which class the building next door belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the building next door (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "outline", "level", "height"],
+      "additionalProperties": true
+    },
+    "storey": {
+      "description": "A storey.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "level": {
+          "description": "The top of its structural slab (Rohdecke), mm. The plane an energy method measures to is its builder's.",
+          "type": "integer"
+        },
+        "height": { "description": "Up to the next storey's level, mm.", "type": "integer", "default": 0 },
+        "floor": {
+          "description": "The floor build-up on the slab (screed, insulation), a construction; its top is the finished floor. A further floor build-up that does not insulate and every other covering are components of kind `covering` (since 0.4); a build-up that insulates goes into a construction, of the slab or of the storey, since a covering never enters a U-value.",
+          "$ref": "common.json#/$defs/id"
+        },
+        "walls": { "type": "array", "items": { "$ref": "#/$defs/wall" } },
+        "spaces": { "description": "Its rooms and areas.", "type": "array", "items": { "$ref": "#/$defs/space" } },
+        "slabs": { "type": "array", "items": { "$ref": "#/$defs/slab" } },
+        "openings": { "description": "The windows and doors in its walls.", "type": "array", "items": { "$ref": "#/$defs/opening" } },
+        "elements": {
+          "description": "The built parts as the plans give them (frame and cladding, a slab's plate), each pointing at its wall, slab or roof plate.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/element" }
+        },
+        "components": {
+          "description": "The built parts of the storey that are no wall, slab, roof plate, opening or element (`component`): its columns, beams, footings, stairs, railings, a curtain wall's mullions and transoms, its coverings. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/component" }
+        },
+        "classifications": {
+          "description": "Which class the storey belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the storey (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "level"],
+      "additionalProperties": true
+    },
+    "wall": {
+      "description": "A wall: a reference line in plan and where its layers lie relative to it, as IFC's material layer set usage. Layers can be added on either side without moving the line or what refers to it. A drawn wall's layers are its construction; a wall of elements has its layers from them, never both.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "line": {
+          "description": "The reference line from its start to its end, mm. For a wall of elements it lies on the load-bearing layer's outer face, for an inner wall on the load-bearing layer's axis.",
+          "type": "array",
+          "prefixItems": [{ "$ref": "common.json#/$defs/point" }, { "$ref": "common.json#/$defs/point" }],
+          "items": false,
+          "minItems": 2
+        },
+        "placement": { "$ref": "#/$defs/placement" },
+        "construction": { "description": "A drawn wall's build-up.", "$ref": "common.json#/$defs/id" },
+        "elements": {
+          "description": "A wall of elements: its elements, outside first.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/id" }
+        },
+        "bottom": { "description": "Its own bottom, mm, where it isn't its storey's level.", "type": "integer" },
+        "top": { "description": "Its own top, mm, where it isn't the slab or roof above.", "type": "integer" },
+        "kind": {
+          "description": "A wall of layers, or a separation line: no layers and no building element, only a boundary between rooms, as where an open plan is divided into kitchen and living room or a hall into zones.",
+          "anyOf": [{ "enum": ["wall", "separation"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "wall"
+        },
+        "exterior": { "description": "One side faces outdoors. A half of a wall between two parts (`between`) says false: it faces the abutting part.", "type": "boolean", "default": false },
+        "between": {
+          "description": "The wall of an abutting building part this half-wall stands against: both walls name each other, and each holds its part of the wall between the parts on its own part's side of the shared line (half of one inner wall each, or each its own). Each half says `exterior: false`, so that a reader that does not know `between` takes it for an inner wall; a stretch of a half its partner does not cover faces outdoors. An opening between the parts is recorded once, in one half, and goes through both (SOLIDS.md). Since 0.4.",
+          "$ref": "common.json#/$defs/id"
+        },
+        "facade": {
+          "description": "How the wall is built where it is more than a wall of layers: `curtainWall` (a curtain wall, Vorhang- or Pfosten-Riegel-Fassade). A curtain wall is a wall in every other respect, so that a reader that does not know `facade` reads a wall with windows: its glazed fields are its openings (`kind` `window`), each to the axes of the mullions and transoms around it and to the curtain wall's edge where no field or spandrel lies beyond (so that a perimeter member lies in the field at the edge), with the field's `uValue` (U_cw by EN ISO 12631: glass, its share of mullions and transoms and the glass edge's ψ; a pane's own value is its `glazingUValue`, never its `uValue`) and the glass's `gValue`, so that the frames lie in the openings' region and not in the spandrel, and the fields and spandrels tile the wall; its opaque spandrels are its `construction`; and its mullions and transoms are components of kind `member` whose `of` is the wall. Its envelope, solar gains and U-values follow from these as for any wall with windows, and it is never a kind of wall of its own. Any other value is kept. Since 0.4.",
+          "anyOf": [{ "enum": ["curtainWall"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`line`, `placement`, `bottom`, `top`, `kind`, and `construction` with its layers' thicknesses). A wall a model gave exactly (curved, gabled, stepped) keeps its true volume this way while the stored wall stays the simple one. A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
+          "type": "string"
+        },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the wall belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the wall (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "line"],
+      "additionalProperties": true
+    },
+    "placement": {
+      "description": "Where a wall's layers lie: its first layer's face `offset` mm from the reference line, to the line's left seen from its start where positive, and the layers following one another to the `sense` side.",
+      "type": "object",
+      "properties": {
+        "offset": { "description": "From the line to the first layer's face, mm, to the left where positive.", "type": "integer", "default": 0 },
+        "sense": {
+          "description": "The side of the line, seen from its start, the layers follow one another to.",
+          "anyOf": [{ "enum": ["left", "right"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "left"
+        }
+      },
+      "additionalProperties": true
+    },
+    "space": {
+      "description": "A space: drawn, its outline primary and on the reference lines of the walls around it; or bounded by walls, a seed point inside with its clear outline as a cache of what the walls enclose; or, since 0.4, stated: neither outline nor seed, its net floor area (`area`) and its uses only, as a room programme gives the rooms of a storey before they are drawn. A stated space has no geometry: it lies in its storey, or with `within` in a drawn or bounded space of that storey. A reader that does not read stated spaces leaves them out and reads the storey's other spaces, and the rooms its walls enclose, as if they were not there, so that it works out the building from its geometry as before. How a calculation takes a stated space (into a zone's floor area, into a share of the storey's envelope) is a reading of its method, which the method states with its results; the format holds only what is stated. A writer that draws the rooms a stated space stood for removes the stated space.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "outline": { "description": "A drawn space's outline, mm, counter-clockwise. A space that holds both an outline and a seed is a drawn space: its outline counts.", "$ref": "common.json#/$defs/ring" },
+        "seed": { "description": "A bounded space's seed, mm. Beside an outline, a reader ignores it (the outline counts).", "$ref": "common.json#/$defs/point" },
+        "clear": {
+          "description": "A bounded space's clear outline as last derived: the outer ring counter-clockwise, then what stands free in it.",
+          "$ref": "#/$defs/cache",
+          "properties": { "value": { "type": "array", "items": { "$ref": "common.json#/$defs/ring" } } }
+        },
+        "use": {
+          "description": "Its use as DIN 277 groups it (\"NUF 1\", \"TF\", \"VF\"); methods derive from it what no classification of the space states. The one place for DIN 277: a writer never writes it again as a classification, and a reader that finds a DIN 277 classification on a space takes `use`.",
+          "type": "string"
+        },
+        "shaft": {
+          "description": "That the space is a shaft, a vertical void through the storeys, and which: `installation`, a shaft for the building's services (pipes, ducts, cables, flues); `lift`, a lift shaft. A shaft that passes several storeys is a space on each, its clear cross-section as the space's outline (or its `area`, stated). Its DIN 277 group stays `use` (an installation shaft's is usually \"TF\", a lift shaft's \"VF\"). How a method counts a shaft (DIN 277:2021-08 §§6.1 to 6.3 counts its clear cross-section over 1 m² on each storey it passes in the net room area, one of at most 1 m² in the construction area; an opening through a slab over or under a shaft is the shaft, not an air space) is the method's. Absent, it is not stated: a method that still takes a space for a shaft (by its label) lists that as its reading with its results. A reader that does not know the field keeps it and reads the space as before. Since 0.4.",
+          "anyOf": [{ "enum": ["installation", "lift"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "classifications": {
+          "description": "What the space is used for in the vocabularies the methods share, as the room programme or the planner states it (common.json `classification`): its use profile of DIN/TS 18599-10 (`de:din18599-10:<edition>`, the profile's number in that edition), its class of the Bauwerkszuordnungskatalog (`de:bwz`), any other scheme. They state the planned use of the room; the standard conditions a profile stands for are the method's. A profile a program works out from `use` or from the room's name is not stated and is not stored. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "area": {
+          "description": "A stated space's net floor area, m², as the room programme or another document states it (its evidence in `evidence`). Only on a stated space: a drawn or bounded space's area follows from its outline and is never stored. Since 0.4.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "within": {
+          "description": "The drawn or bounded space of the same storey this stated space lies in: a room programme's rooms inside one hall. Its area is part of that space's, not added to it; that space keeps the rest. Without it, the stated space lies somewhere in its storey. Since 0.4.",
+          "$ref": "common.json#/$defs/id"
+        },
+        "apartment": { "description": "The unit it belongs to.", "type": "string" },
+        "designTemperature": {
+          "description": "The indoor temperatures it is designed for, °C, where they differ from the method's standard conditions for its use (EPBD Annex I 4(i)).",
+          "type": "object",
+          "properties": { "heating": { "type": "number" }, "cooling": { "type": "number" } },
+          "additionalProperties": true
+        },
+        "internalGains": { "description": "Its internal heat gains, W/m², where they differ from the method's standard conditions for its use (EPBD Annex I 4(j)).", "type": "number", "minimum": 0 },
+        "occupancy": {
+          "description": "How densely the room is planned to be used, as the planner or the room programme states it: `low`, `medium` or `high`, the three occupancies DIN/TS 18599-10 gives a use profile's internal gains for (Anhang A), read in the edition of the space's `de:din18599-10` profile. A fact of the planned use, as the profile is; the gains, hours and set points a method takes for the profile at that occupancy are the method's and are never stored (they are not `internalGains`, which states a deviation). A method that prescribes its own occupancy for a certificate takes that one and does not read this. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know the field keeps it and reads the space as before. Since 0.4.",
+          "anyOf": [{ "enum": ["low", "medium", "high"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "hotWaterUse": {
+          "description": "What the room is equipped for in hot water, where the space's use profile has several cases of hot water by use: `staffHandWashing` or `allHandWashing` (a school's hand washing for its staff only, or for all), `barracks`, `residentialHome` or `careWard` (showers and washing in barracks, in homes and lodgings, on a hospital's or care home's wards), `hotelUpper`, `hotelMiddle` or `hotelLower` (a hotel's category), `kitchenPreparation` or `kitchenDishwasher` (a kitchen preparing food and rinsing by hand, or with a dishwasher; for a commercial kitchen, up to 500 meals a day), `largeKitchenPreparation` or `largeKitchenDishwasher` (a commercial kitchen of more than 500 meals a day), `showers` or `noShowers` (a workshop or hall with showers, or without). The names are the format's own, not a norm's: MAPPINGS.md gives the row of DIN/TS 18599-10:2025-10's hot water by use (Tabelle 10) that each stands for with each profile. A fact of the room's equipment; the hot water per m² a method takes for it is the method's and is never stored. One per space. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the space as before. Since 0.4.",
+          "anyOf": [{ "enum": ["staffHandWashing", "allHandWashing", "barracks", "residentialHome", "careWard", "hotelUpper", "hotelMiddle", "hotelLower", "kitchenPreparation", "kitchenDishwasher", "largeKitchenPreparation", "largeKitchenDishwasher", "showers", "noShowers"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "condition": { "$ref": "#/$defs/condition" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "evidence": {
+          "description": "What proves values of the space (common.json `evidence`): a stated space's area by the room programme (`/area`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id"],
+      "dependentSchemas": {
+        "area": { "not": { "anyOf": [{ "required": ["outline"] }, { "required": ["seed"] }] } },
+        "within": { "required": ["area"] }
+      },
+      "additionalProperties": true
+    },
+    "cache": {
+      "description": "A value derived from stored ones and kept for speed, with the derivation that made it, so a newer one is noticed.",
+      "type": "object",
+      "properties": {
+        "value": { "description": "The derived value." },
+        "derivation": { "description": "What made it: \"geometry::rooms 1\".", "type": "string" }
+      },
+      "required": ["value", "derivation"],
+      "additionalProperties": true
+    },
+    "condition": {
+      "description": "What a space is for the energy balance: heated in a zone, unheated with its kind, or open to the outside air; or a newer condition, kept as it came.",
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "description": "Kept at room temperature, in a zone of the balance.",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "heated" },
+                "zone": { "description": "The zone; spaces of one zone share it. Empty for a building with a single zone.", "type": "string", "default": "" }
+              },
+              "required": ["kind"],
+              "additionalProperties": true
+            },
+            {
+              "description": "Inside the building but not heated.",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "unheated" },
+                "space": {
+                  "description": "What the space is, which decides its temperature in the balance: an attic under an uninsulated or an insulated roof, another unheated room (a stairwell, a garage), a cellar, a room kept at 12 to 19 °C, a sunspace with single, double or low-e glazing. Documents written before 2026-11-08 have the German names, which readers take as aliases: `dachraum_ungedaemmt`, `dachraum_gedaemmt`, `unbeheizter_raum`, `keller`, `niedrig_beheizt`, `glasvorbau_einfach`, `glasvorbau_zweifach`, `glasvorbau_waermeschutz`.",
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "atticUninsulatedRoof",
+                        "atticInsulatedRoof",
+                        "unheatedRoom",
+                        "cellar",
+                        "lowHeated",
+                        "sunspaceSingleGlazed",
+                        "sunspaceDoubleGlazed",
+                        "sunspaceLowE"
+                      ]
+                    },
+                    { "$ref": "common.json#/$defs/newerValue" }
+                  ]
+                }
+              },
+              "required": ["kind", "space"],
+              "additionalProperties": true
+            },
+            {
+              "description": "Inside the outline but open to the outside air: a loggia, a passage.",
+              "type": "object",
+              "properties": { "kind": { "const": "outdoor" } },
+              "required": ["kind"],
+              "additionalProperties": true
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": { "kind": { "not": { "enum": ["heated", "unheated", "outdoor"] } } },
+          "additionalProperties": true
+        },
+        { "type": "string" }
+      ]
+    },
+    "slab": {
+      "description": "A slab: an outline in plan, its top and its layers.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "outline": { "description": "mm, counter-clockwise.", "$ref": "common.json#/$defs/ring" },
+        "holes": { "description": "Openings through it (a stairwell), clockwise.", "type": "array", "items": { "$ref": "common.json#/$defs/ring" } },
+        "top": { "description": "Its top, mm.", "type": "integer" },
+        "construction": { "description": "Its build-up.", "$ref": "common.json#/$defs/id" },
+        "elements": { "description": "Its elements, outside first.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`outline`, `holes`, `top`, and `construction` with its layers' thicknesses). A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
+          "type": "string"
+        },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the slab belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the slab (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "outline", "top"],
+      "additionalProperties": true
+    },
+    "opening": {
+      "description": "A window, a door, an opening: one item hosted by a wall, so a window in a two-layer wall is one window; the holes in each layer are derived from it.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "host": { "description": "The wall it is in. In a wall with `between` it goes through the partner wall too.", "$ref": "common.json#/$defs/id" },
+        "offset": { "description": "From the wall's reference line's start to the opening's near side, mm.", "type": "integer" },
+        "sill": { "description": "Its bottom above the storey's level, mm.", "type": "integer", "default": 0 },
+        "width": { "description": "mm.", "type": "integer" },
+        "height": { "description": "mm.", "type": "integer" },
+        "kind": {
+          "description": "A window, a door, or neither (a pass-through, a hatch).",
+          "anyOf": [{ "enum": ["window", "door", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "window"
+        },
+        "uValue": { "description": "Its thermal transmittance as a whole, frame included (Uw, Ud), W/(m²·K), from the product or as assessed.", "type": "number", "exclusiveMinimum": 0 },
+        "glazingUValue": { "description": "The glazing's own thermal transmittance U_g, W/(m²·K): the glass's value in the middle of the pane (EN 673), without the frame and the glass edge, from the product or as its source states it. It is never read in place of `uValue`, which is the opening's value as a whole; a method may work that value out from it with the frame's value and the glass edge's ψ by its own rules (EN ISO 10077-1, for a curtain wall's field EN ISO 12631), and says so with what it took for them. Absent, it is not stated. A reader that does not know it keeps it and reads the opening by its `uValue` as before. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
+        "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "lightTransmittance": { "description": "The glazing's light transmittance τv (τD65), as a fraction: the daylight it lets in (EPBD Annex I 5(d), natural lighting).", "type": "number", "minimum": 0, "maximum": 1 },
+        "glazing": {
+          "anyOf": [{ "enum": ["single", "double", "triple", "insulatingDouble", "boxWindow"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "frame": {
+          "anyOf": [{ "enum": ["wood", "plastic", "aluminium", "woodAluminium", "steel"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "shading": {
+          "description": "Its fixed or movable sun shading.",
+          "anyOf": [
+            { "enum": ["none", "rollerShutter", "externalBlinds", "internalBlinds", "awning", "overhang"] },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "shadingControl": {
+          "description": "How its movable shading is moved, as installed or planned: `manual` (by a person, a motor switched by hand included), `motorised` (by a motor on a timer or a sun or wind sensor, closing fully), `daylightTracking` (its slats' angle or cut-off follows the daylight, and it opens again by itself). What a method makes of it (DIN/TS 18599-4:2025-10 Tabelle 16 credits only the last as automatic) is the method's. Only beside a movable `shading`: on `none` or an `overhang`, `bzf check` reports an error. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "anyOf": [{ "enum": ["manual", "motorised", "daylightTracking"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lightRedirecting": {
+          "description": "Whether its blinds or louvres redirect daylight into the depth of the room (light-redirecting slats), `true`, or not, `false`, as the product states it; `shading` still says what and where they are. A reader takes it beside blinds only; `true` on `shading` `none` is an error of `bzf check`. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "solarControl": {
+          "description": "Whether its glazing is solar-control glazing (Sonnenschutzverglasung), as the product or the planner states it, beside its `gValue`. A fact of the product; what a method makes of it (the reference building of GModG 2027 Anlage 2 Nr. 1.14 takes it into account) is the method's. Absent, it is not stated. A reader that does not know it keeps it and reads the glazing by its `gValue` as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`host`, `offset`, `sill`, `width`, `height`). A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
+          "type": "string"
+        },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the opening belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the opening (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "host", "offset", "width", "height"],
+      "additionalProperties": true
+    },
+    "roofOpening": {
+      "description": "An opening in a part's roof: a roof window (Dachflächenfenster), a flat-roof skylight (Oberlicht) or a light dome (Lichtkuppel). Placed by its centre in plan and its size in the roof's plane, so it applies to both roof plates and a roof as drawn; where the part has roof plates, `host` names the plate it cuts. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "host": { "description": "The roof plate it is in, where the part has roof plates.", "$ref": "common.json#/$defs/id" },
+        "at": { "description": "Its centre in plan, mm.", "$ref": "common.json#/$defs/point" },
+        "width": { "description": "Width, mm: along the roof plane's horizontal direction (the eaves), or along `angle` on an exactly horizontal plane.", "type": "integer" },
+        "height": { "description": "Height in the roof's plane, mm: up the slope on a sloping roof (as roof-window sizes are given), or at right angles to `width` on a flat one.", "type": "integer" },
+        "angle": { "description": "Orientation on an exactly horizontal roof plane, degrees counter-clockwise from the x-axis; ignored on any other plane (also a flat roof laid to a fall), where `width` runs along the eaves.", "type": "number", "default": 0 },
+        "kind": {
+          "description": "A roof window in a sloping roof (Dachflächenfenster), a flat-roof skylight (Oberlicht), a light dome (Lichtkuppel), or anything else.",
+          "anyOf": [{ "enum": ["roofWindow", "skylight", "lightDome", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "roofWindow"
+        },
+        "uValue": { "description": "Its thermal transmittance as a whole, frame included (Uw), W/(m²·K), as installed or from the product.", "type": "number", "exclusiveMinimum": 0 },
+        "glazingUValue": { "description": "The glazing's own thermal transmittance U_g, W/(m²·K): the glass's value in the middle of the pane (EN 673), without the frame and the glass edge, from the product or as its source states it. It is never read in place of `uValue`, which is the opening's value as a whole; a method may work that value out from it with the frame's value and the glass edge's ψ by its own rules (EN ISO 10077-1, for a curtain wall's field EN ISO 12631), and says so with what it took for them. Absent, it is not stated. A reader that does not know it keeps it and reads the opening by its `uValue` as before. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
+        "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "lightTransmittance": { "description": "The glazing's light transmittance τv (τD65), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "glazing": {
+          "anyOf": [{ "enum": ["single", "double", "triple", "insulatingDouble", "boxWindow"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "frame": {
+          "anyOf": [{ "enum": ["wood", "plastic", "aluminium", "woodAluminium", "steel"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "shading": {
+          "description": "Its fixed or movable sun shading.",
+          "anyOf": [
+            { "enum": ["none", "rollerShutter", "externalBlinds", "internalBlinds", "awning", "overhang"] },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "shadingControl": {
+          "description": "How its movable shading is moved, as installed or planned: `manual` (by a person, a motor switched by hand included), `motorised` (by a motor on a timer or a sun or wind sensor, closing fully), `daylightTracking` (its slats' angle or cut-off follows the daylight, and it opens again by itself). What a method makes of it (DIN/TS 18599-4:2025-10 Tabelle 16 credits only the last as automatic) is the method's. Only beside a movable `shading`: on `none` or an `overhang`, `bzf check` reports an error. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "anyOf": [{ "enum": ["manual", "motorised", "daylightTracking"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lightRedirecting": {
+          "description": "Whether its blinds or louvres redirect daylight into the depth of the room (light-redirecting slats), `true`, or not, `false`, as the product states it; `shading` still says what and where they are. A reader takes it beside blinds only; `true` on `shading` `none` is an error of `bzf check`. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "solarControl": {
+          "description": "Whether its glazing is solar-control glazing (Sonnenschutzverglasung), as the product or the planner states it, beside its `gValue`. A fact of the product; what a method makes of it (the reference building of GModG 2027 Anlage 2 Nr. 1.14 takes it into account) is the method's. Absent, it is not stated. A reader that does not know it keeps it and reads the glazing by its `gValue` as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the roof opening belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the roof opening (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "at", "width", "height"],
+      "additionalProperties": true
+    },
+    "dormer": {
+      "description": "A dormer (Gaube) on a part's roof: its outline in plan (four corners counter-clockwise, the first edge the front wall's outer face), its roof shape and heights, its walls' and roof's build-ups and its windows. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "kind": {
+          "description": "The dormer's roof shape: `shed` (Schleppgaube, rising from `eaves` at the front to `top` at the back), `gable` (Satteldachgaube, eaves along the cheeks and ridge at `top` from front to back), `hip` (Walmgaube, gable with a front hip plane reaching `top` at `hipRun` from the front), `flat` (Flachdachgaube, horizontal at `eaves`), or a newer kind.",
+          "anyOf": [{ "enum": ["shed", "gable", "hip", "flat"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "outline": {
+          "description": "The dormer's footprint in plan, mm, a rectangle of four corners counter-clockwise: corner 0 to corner 1 is the front wall's outer face, 1 to 2 the right cheek, 2 to 3 the back where it meets the roof, 3 to 0 the left cheek. Other outlines have no solids' rule yet (SOLIDS.md).",
+          "$ref": "common.json#/$defs/ring"
+        },
+        "bottom": {
+          "description": "Its walls' own bottom, mm relative to ±0,00, where they do not start on the host roof (a dormer flush with an exterior wall or standing on a slab).",
+          "type": "integer"
+        },
+        "eaves": {
+          "description": "The dormer roof's eaves height, mm relative to ±0,00 (the roof height for `flat`, the front eaves for `shed`, the cheek eaves for `gable`, all three for `hip`).",
+          "type": "integer"
+        },
+        "top": {
+          "description": "The dormer roof's highest point, mm relative to ±0,00 (the back edge for `shed`, the ridge for `gable` and `hip`; left out or equal to `eaves` for `flat`).",
+          "type": "integer"
+        },
+        "hipRun": {
+          "description": "For `hip`, how far back from the front edge the hip plane reaches `top`, mm (by default half the front width, as steep as the sides).",
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "host": {
+          "description": "The roof plate it sits on, where the part has roof plates.",
+          "$ref": "common.json#/$defs/id"
+        },
+        "frontConstruction": { "description": "The front wall's build-up.", "$ref": "common.json#/$defs/id" },
+        "cheekConstruction": { "description": "The cheek walls' build-up (Gaubenwangen).", "$ref": "common.json#/$defs/id" },
+        "roofConstruction": { "description": "The dormer roof's build-up.", "$ref": "common.json#/$defs/id" },
+        "openings": {
+          "description": "Windows in the dormer's walls.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/dormerOpening" }
+        },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the dormer belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the dormer (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "kind", "outline", "eaves"],
+      "additionalProperties": true
+    },
+    "dormerOpening": {
+      "description": "A window or opening in a dormer's wall. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "side": {
+          "description": "Which wall of the dormer it is in: `front` (edge 0 to 1), `right` (cheek 1 to 2) or `left` (cheek 3 to 0).",
+          "anyOf": [{ "enum": ["front", "right", "left"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "front"
+        },
+        "offset": { "description": "From that wall's start corner to the opening's near side, mm.", "type": "integer" },
+        "bottom": { "description": "Its sill height, mm relative to ±0,00.", "type": "integer" },
+        "width": { "description": "mm.", "type": "integer" },
+        "height": { "description": "mm.", "type": "integer" },
+        "kind": {
+          "description": "A window, a door, or neither.",
+          "anyOf": [{ "enum": ["window", "door", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "window"
+        },
+        "uValue": { "description": "Its thermal transmittance as a whole, frame included (Uw, Ud), W/(m²·K), from the product or as assessed.", "type": "number", "exclusiveMinimum": 0 },
+        "glazingUValue": { "description": "The glazing's own thermal transmittance U_g, W/(m²·K): the glass's value in the middle of the pane (EN 673), without the frame and the glass edge, from the product or as its source states it. It is never read in place of `uValue`, which is the opening's value as a whole; a method may work that value out from it with the frame's value and the glass edge's ψ by its own rules (EN ISO 10077-1, for a curtain wall's field EN ISO 12631), and says so with what it took for them. Absent, it is not stated. A reader that does not know it keeps it and reads the opening by its `uValue` as before. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
+        "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "lightTransmittance": { "description": "The glazing's light transmittance τv (τD65), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "glazing": {
+          "anyOf": [{ "enum": ["single", "double", "triple", "insulatingDouble", "boxWindow"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "frame": {
+          "anyOf": [{ "enum": ["wood", "plastic", "aluminium", "woodAluminium", "steel"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "shading": {
+          "description": "Its fixed or movable sun shading.",
+          "anyOf": [
+            { "enum": ["none", "rollerShutter", "externalBlinds", "internalBlinds", "awning", "overhang"] },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "shadingControl": {
+          "description": "How its movable shading is moved, as installed or planned: `manual` (by a person, a motor switched by hand included), `motorised` (by a motor on a timer or a sun or wind sensor, closing fully), `daylightTracking` (its slats' angle or cut-off follows the daylight, and it opens again by itself). What a method makes of it (DIN/TS 18599-4:2025-10 Tabelle 16 credits only the last as automatic) is the method's. Only beside a movable `shading`: on `none` or an `overhang`, `bzf check` reports an error. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "anyOf": [{ "enum": ["manual", "motorised", "daylightTracking"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lightRedirecting": {
+          "description": "Whether its blinds or louvres redirect daylight into the depth of the room (light-redirecting slats), `true`, or not, `false`, as the product states it; `shading` still says what and where they are. A reader takes it beside blinds only; `true` on `shading` `none` is an error of `bzf check`. Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the shading as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "solarControl": {
+          "description": "Whether its glazing is solar-control glazing (Sonnenschutzverglasung), as the product or the planner states it, beside its `gValue`. A fact of the product; what a method makes of it (the reference building of GModG 2027 Anlage 2 Nr. 1.14 takes it into account) is the method's. Absent, it is not stated. A reader that does not know it keeps it and reads the glazing by its `gValue` as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the opening belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the opening (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "offset", "bottom", "width", "height"],
+      "additionalProperties": true
+    },
+    "roofPlate": {
+      "description": "A roof plate, or any sloping plate.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "plate": { "$ref": "#/$defs/plate" },
+        "construction": { "description": "Its build-up.", "$ref": "common.json#/$defs/id" },
+        "elements": { "description": "Its elements, outside first.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`plate`, and `construction` with its layers' thicknesses). A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
+          "type": "string"
+        },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the roof plate belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the roof plate (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "plate"],
+      "additionalProperties": true
+    },
+    "plate": {
+      "description": "A plate, exact and plane: a plane through three integer points and its outline in the plane's own integer coordinates (from the first point, u towards the second, v at right angles to it in the plane, mm), the plate reaching `thickness` mm from it against the plane's normal (the right-handed normal of its three points).",
+      "type": "object",
+      "properties": {
+        "plane": { "$ref": "#/$defs/plane" },
+        "outline": { "description": "The outline in the plane's coordinates, mm.", "$ref": "common.json#/$defs/ring" },
+        "holes": { "description": "Holes through it, in the same coordinates.", "type": "array", "items": { "$ref": "common.json#/$defs/ring" } },
+        "thickness": { "description": "mm.", "type": "integer", "default": 0 }
+      },
+      "required": ["plane", "outline"],
+      "additionalProperties": true
+    },
+    "plane": {
+      "description": "A plane through three points, mm, which must not lie on one line.",
+      "type": "object",
+      "properties": {
+        "points": {
+          "description": "Three points on the plane: x, y and height.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/point3" },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": ["points"],
+      "additionalProperties": true
+    },
+    "element": {
+      "description": "A built part as a source gives it: a layer of a wall, a slab's or a roof's plate.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "description": "The source's name for it: \"Außenwand Holzrahmen\".", "type": "string" },
+        "kind": {
+          "description": "A wall's layer, a slab's plate, a roof's plate, or anything else.",
+          "anyOf": [{ "enum": ["wall", "slab", "roof", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
+          "default": "wall"
+        },
+        "of": { "description": "The wall, slab or roof plate it is part of.", "$ref": "common.json#/$defs/id" },
+        "layer": { "description": "Which of their layers, outside first, by its index; where the layers have ids (common.json `layer`), the index still counts.", "type": "integer", "minimum": 0 },
+        "plate": { "$ref": "#/$defs/plate" },
+        "solid": { "description": "The solid it came as, in its plan state's import: valid while the plate is unchanged. Since 0.4 walls, slabs, roof plates, openings and components may name theirs the same way.", "type": "string" },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the element belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the element (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id"],
+      "additionalProperties": true
+    },
+    "roof": {
+      "description": "A roof over a building part as drawn: a shape over a rectangle of the frame, free planes, or faces each over its own region; or a newer kind of roof, kept as it came. Heights are mm like the storey levels. The shapes and free planes are convex, over each point their lowest plane; faces carry valleys and steps.",
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "description": "Free planes; over each point the lowest one is the roof.",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "planes" },
+                "planes": { "type": "array", "items": { "$ref": "#/$defs/plane" } }
+              },
+              "required": ["kind", "planes"],
+              "additionalProperties": true
+            },
+            {
+              "description": "Pultdach: one plane, at `eaves` along the rectangle's `low` side and at `top` along the opposite one.",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "mono" },
+                "rect": { "$ref": "#/$defs/rect" },
+                "low": { "$ref": "#/$defs/rectSide" },
+                "eaves": { "type": "integer" },
+                "top": { "type": "integer" }
+              },
+              "required": ["kind", "rect", "low", "eaves", "top"],
+              "additionalProperties": true
+            },
+            {
+              "description": "Satteldach: eaves at `eaves` on both long sides, the ridge at `top` along `ridge`, halfway across or at `ridgeAt`.",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "gable" },
+                "rect": { "$ref": "#/$defs/rect" },
+                "ridge": { "$ref": "#/$defs/axis" },
+                "eaves": { "type": "integer" },
+                "top": { "type": "integer" },
+                "ridgeAt": { "description": "For an asymmetric roof, the ridge's coordinate across the rectangle (y for a ridge along x).", "type": "integer" }
+              },
+              "required": ["kind", "rect", "ridge", "eaves", "top"],
+              "additionalProperties": true
+            },
+            {
+              "description": "Walmdach: a gable whose ends slope too, each hip plane reaching the ridge's height `hipRun` in from its end (by default as steep as the long sides).",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "hip" },
+                "rect": { "$ref": "#/$defs/rect" },
+                "ridge": { "$ref": "#/$defs/axis" },
+                "eaves": { "type": "integer" },
+                "top": { "type": "integer" },
+                "hipRun": { "type": "integer" }
+              },
+              "required": ["kind", "rect", "ridge", "eaves", "top"],
+              "additionalProperties": true
+            },
+            {
+              "description": "Krüppelwalmdach: a gable whose end walls stop at `hipBase`; above it a small hip plane reaches the ridge's height `hipRun` in from the end.",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "halfHip" },
+                "rect": { "$ref": "#/$defs/rect" },
+                "ridge": { "$ref": "#/$defs/axis" },
+                "eaves": { "type": "integer" },
+                "top": { "type": "integer" },
+                "hipBase": { "type": "integer" },
+                "hipRun": { "type": "integer" }
+              },
+              "required": ["kind", "rect", "ridge", "eaves", "top", "hipBase", "hipRun"],
+              "additionalProperties": true
+            },
+            {
+              "description": "Mansarddach: each long side rises steeply from `eaves` to `breakHeight`, `breakRun` in from its edge, then less steeply to the ridge at `top` halfway across; the ends are walls.",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "mansard" },
+                "rect": { "$ref": "#/$defs/rect" },
+                "ridge": { "$ref": "#/$defs/axis" },
+                "eaves": { "type": "integer" },
+                "top": { "type": "integer" },
+                "breakHeight": { "type": "integer" },
+                "breakRun": { "type": "integer" }
+              },
+              "required": ["kind", "rect", "ridge", "eaves", "top", "breakHeight", "breakRun"],
+              "additionalProperties": true
+            },
+            {
+              "description": "Zeltdach: four planes rising from `eaves` on every side to a peak at `top` in the rectangle's middle.",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "pyramid" },
+                "rect": { "$ref": "#/$defs/rect" },
+                "eaves": { "type": "integer" },
+                "top": { "type": "integer" }
+              },
+              "required": ["kind", "rect", "eaves", "top"],
+              "additionalProperties": true
+            },
+            {
+              "description": "Faces, each a plane over its own region of the plan, as LoD2 delivers a roof. The regions must not overlap; where two faces meet at different heights, the step between them is a wall to outside air.",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "faces" },
+                "faces": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "outline": { "description": "The region in plan, mm, counter-clockwise.", "$ref": "common.json#/$defs/ring" },
+                      "plane": { "$ref": "#/$defs/plane" }
+                    },
+                    "required": ["outline", "plane"],
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "required": ["kind", "faces"],
+              "additionalProperties": true
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "not": { "enum": ["planes", "mono", "gable", "hip", "halfHip", "mansard", "pyramid", "faces"] } }
+          },
+          "additionalProperties": true
+        },
+        { "type": "string" }
+      ]
+    },
+    "rect": {
+      "description": "A rectangle along the frame's axes, mm: from and to in x and in y.",
+      "type": "object",
+      "properties": {
+        "x": { "type": "array", "prefixItems": [{ "type": "integer" }, { "type": "integer" }], "items": false, "minItems": 2 },
+        "y": { "type": "array", "prefixItems": [{ "type": "integer" }, { "type": "integer" }], "items": false, "minItems": 2 }
+      },
+      "required": ["x", "y"],
+      "additionalProperties": true
+    },
+    "axis": {
+      "description": "An axis of the frame.",
+      "anyOf": [{ "enum": ["x", "y"] }, { "$ref": "common.json#/$defs/newerValue" }]
+    },
+    "rectSide": {
+      "description": "A side of a rectangle: at the smaller or larger x or y.",
+      "anyOf": [{ "enum": ["xMin", "xMax", "yMin", "yMax"] }, { "$ref": "common.json#/$defs/newerValue" }]
+    },
+    "airtightness": {
+      "description": "The airtightness measured with a blower-door test (EN ISO 9972): the air change rate at 50 Pa, and when it was measured.",
+      "type": "object",
+      "properties": {
+        "n50": { "description": "Air changes per hour at 50 Pa, 1/h.", "type": "number", "minimum": 0 },
+        "q50": { "description": "Air permeability at 50 Pa, m³/(h·m²), where given instead.", "type": "number", "minimum": 0 },
+        "measured": { "$ref": "common.json#/$defs/date" },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "additionalProperties": true
+    },
+    "system": {
+      "description": "A technical building system or a part of one, as it is installed: a generator, a store, a distribution, the emitters, a ventilation unit, a PV array, a battery, a charging point, a meter, the building automation. What the data sheet or the type plate says is stored; what a method assumes for it (DIN/TS 18599's defaults by kind and year) is derived, never stored. Systems connect by `feeds` (a boiler feeds a store, a store the distribution, the distribution the emitters) and say what they serve.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "kind": {
+          "description": "What it is. Since 0.4 also a `lift`, an `escalator` or a moving walk, a `tank` (for fuel, water or a sprinkler system), and a `hallHeater`: a decentral heater standing in the hall it heats, a room over 4 m, that makes the heat and gives it off in one unit without a water network (a direct-fired warm-air heater, a dark or luminous radiator; DIN/TS 18599-5 6.5.5.6).",
+          "anyOf": [
+            {
+              "enum": [
+                "boiler",
+                "heatPump",
+                "districtHeatingStation",
+                "electricHeater",
+                "stove",
+                "chp",
+                "solarThermal",
+                "photovoltaic",
+                "battery",
+                "thermalStorage",
+                "distribution",
+                "emitters",
+                "ventilationUnit",
+                "coolingUnit",
+                "chargingPoint",
+                "meter",
+                "automation",
+                "lighting",
+                "lift",
+                "escalator",
+                "tank",
+                "hallHeater"
+              ]
+            },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "type": {
+          "description": "Its type within its kind. Known values: a boiler `standard`, `lowTemperature` or `condensing`; a heat pump by its source, `outdoorAir`, `exhaustAir`, `ground` or `water`; an electric heater `storage` or `direct` (room heaters), `central` (a central electric heating, its heat store on a water network) or `airHeating` (an air heating: the supply air of a ventilation unit heated by an electric coil); a thermal storage `hotWater`, `buffer` or `combined`; emitters `radiators`, `underfloor`, `wallOrCeiling` or `air`; a ventilation unit `exhaust`, `supply` or `supplyAndExhaust`; a charging point `ac` or `dc`; a meter by what it measures (a carrier); automation `bacs`, `roomControl`, `indoorQualitySensors` or `indoorQualityControls`; a lift `traction` or `hydraulic`; an escalator `escalator` or `movingWalk`; a tank by what it holds, `heatingOil`, `water`, `rainwater` or `sprinkler`. Since 0.4: a cooling unit `windowUnit` (a window or wall unit), `split`, `multiSplit`, `vrf`, `rooftop` (a compact unit on the roof whose coil is its own refrigerant circuit's evaporator; its air handling is written as a `ventilationUnit` it feeds, with the coil), `chiller` (a compression chiller on chilled water), `sorption` (an absorption or adsorption chiller) or `passive` (cooling without a compressor: from a ground probe or ground water through a heat exchanger, or by an earth-air heat exchanger), a room unit's size following from its `output`; a heat pump that also cools is one system, a `heatPump` with `cooling` among its `services` and its source as its type, with its cooling facts (`coolingOutput`, `seer`, `compressor`, `condenser`, `compressorControl`, `chilledWaterTemperature`), and is not written again as a cooling unit; a generator of steam (for a unit's steam humidifier) `steam`: a `boiler` by its `carrier`, an `electricHeater`, or a `districtHeatingStation` for district steam; emitters also `fanCoil` (fan coil units); an electric heater for hot water `instantaneousHydraulic` or `instantaneousElectronic` (an instantaneous water heater, hydraulically or electronically controlled; `direct` is one of unstated control) or `storage` (a storage water heater); lighting by its lamps and their gear, `led` (LED luminaires), `ledBand` (LED light bands), `ledTube` (LED tubes in place of fluorescent tubes), `ledBulb` (LED lamps in place of incandescent lamps), `fluorescentElectronic`, `fluorescentLowLoss` or `fluorescentMagnetic` (fluorescent tubes on electronic, low-loss or conventional gear), `t5` (T5 tubes on electronic gear), `compactElectronic`, `compactLowLoss`, `compactMagnetic` or `compactIntegrated` (compact fluorescent lamps, the last with their gear built in), `halogen`, `incandescent`, `highPressure` (a high-pressure discharge lamp of unstated kind), `metalHalideElectronic`, `metalHalideMagnetic`, `sodium` or `mercury`; lamps of several kinds are several lighting systems. Since 0.4, drafts: a hall heater `warmAir` (a direct-fired warm-air heater with a fan and a forced flue), `darkRadiator` (a dark radiator, tube or recirculating system), `luminousRadiator` (a luminous radiator with a flue and its flue-gas heat exchanger) or `luminousIndirect` (a luminous radiator venting through the hall air, DIN EN 13410 type A); emitters on a heating water network in a hall also `airHeater` (water-fed air heaters, wall or ceiling units with a fan) or `ceilingRadiantPanel` (ceiling radiant panels, DIN EN 14037). Any other is kept.",
+          "type": "string"
+        },
+        "services": { "description": "The energy services it serves.", "type": "array", "items": { "$ref": "common.json#/$defs/service" } },
+        "carrier": { "description": "The energy carrier it takes in: gas for a gas boiler, electricity for a heat pump.", "$ref": "common.json#/$defs/carrier" },
+        "year": { "description": "The year it was installed (Baujahr, from the type plate).", "$ref": "common.json#/$defs/year" },
+        "endOfLife": { "description": "The year it is expected to be replaced, where someone assessed it (EPBD Annex V: remaining lifespan).", "$ref": "common.json#/$defs/year" },
+        "output": { "description": "Nominal output, kW: heat for a generator, cooling for a cooling unit, charging power for a charging point; since 0.4, for a hall heater one unit's rating, its `count` saying how many alike there are.", "type": "number", "minimum": 0 },
+        "peakPower": { "description": "A PV array's peak power, kWp.", "type": "number", "minimum": 0 },
+        "volume": { "description": "A thermal storage's or a tank's volume, litres (not m³).", "type": "number", "minimum": 0 },
+        "energy": { "description": "A battery's usable capacity, kWh: an amount of energy, not a volume.", "type": "number", "minimum": 0 },
+        "area": { "description": "Collector or module area, m².", "type": "number", "minimum": 0 },
+        "flowTemperature": { "description": "The design supply temperature of a distribution or of emitters, °C: whether the heating can run at low temperature follows from it (EPBD Annex V).", "type": "number" },
+        "heatRecovery": { "description": "A ventilation unit's heat recovery efficiency, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "efficiency": { "description": "A generator's seasonal efficiency as its data sheet or an assessment gives it, as a fraction (EPBD Art. 16(1): energy performance of building services).", "type": "number", "exclusiveMinimum": 0 },
+        "scop": { "description": "A heat pump's seasonal coefficient of performance (SCOP) or seasonal performance factor (Jahresarbeitszahl), as stated.", "type": "number", "exclusiveMinimum": 0 },
+        "seer": { "description": "A cooling unit's seasonal energy efficiency ratio (SEER), as stated (EPBD Annex I 4(d), Art. 16(1)); since 0.4 also a heat pump's whose `services` include `cooling`, for its cooling.", "type": "number", "exclusiveMinimum": 0 },
+        "power": { "description": "Rated electrical input power, kW: built-in lighting (EPBD Annex I 4(f)), fans, pumps. For lighting, that of the luminaires with their gear, not of the lamps alone.", "type": "number", "minimum": 0 },
+        "airflow": { "description": "A ventilation unit's design air volume flow, m³/h (EPBD Annex I 4(e)).", "type": "number", "minimum": 0 },
+        "specificFanPower": { "description": "A ventilation unit's specific fan power, W/(m³/h).", "type": "number", "minimum": 0 },
+        "insulation": {
+          "description": "How a distribution's pipes or a thermal storage are insulated (EPBD Annex I 4(b): the installations' insulation characteristics): `none`, `partial`, `toStandard` (as the energy law requires for new pipes).",
+          "anyOf": [{ "enum": ["none", "partial", "toStandard"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "standingLoss": { "description": "A thermal storage's standing heat loss, kWh a day, as its data sheet gives it.", "type": "number", "minimum": 0 },
+        "factors": {
+          "description": "The primary energy and emission factors of what it takes in where they are its own: a district heating station's network (EPBD Annex V 2(s)), a CHP's fuel.",
+          "type": "object",
+          "properties": {
+            "primary": { "description": "Primary energy factor (non-renewable part).", "type": "number", "minimum": 0 },
+            "emission": { "description": "Emission factor, g CO₂-eq/kWh.", "type": "number", "minimum": 0 },
+            "source": { "description": "Who states them: the network operator's certificate, a published value.", "type": "string" }
+          },
+          "additionalProperties": true
+        },
+        "automationClass": {
+          "description": "The building automation and control class of EN ISO 52120-1, A (highest) to D.",
+          "anyOf": [{ "enum": ["A", "B", "C", "D"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "signals": { "description": "Whether it can react to external signals and adjust its consumption (EPBD Annex V).", "type": "boolean" },
+        "coverage": { "description": "The share of its services' demand it covers where several generators share it (a heat pump with a gas boiler for the peaks), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "perDwelling": { "description": "One like it in each dwelling (an Etagenheizung) rather than one for the building.", "type": "boolean", "default": false },
+        "count": { "description": "How many alike it stands for: charging points, room devices; since 0.4 the units of a hall heater (one system for the alike units of one hall, its `output` one unit's).", "type": "integer", "minimum": 1, "default": 1 },
+        "feeds": { "description": "The systems it supplies.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+        "serves": { "description": "What it serves: parts, storeys, spaces; all of the building where absent.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+        "location": { "description": "The space or storey it stands in.", "$ref": "common.json#/$defs/id" },
+        "on": { "description": "The roof plate or wall it is mounted on: a PV array's or collectors' orientation and tilt follow from it.", "$ref": "common.json#/$defs/id" },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "values": { "description": "Further product values as the data sheet gives them (efficiencies, COP or SCOP, standing loss), each by a name its reader knows; opaque to others.", "type": "object" },
+        "refrigerant": {
+          "description": "The refrigerant it holds, where it holds one (a heat pump, a cooling unit, an air conditioner): the substance by its designation (EN 378, ISO 817: `R290`, `R32`, `R410A`) and its charge, kg, as its type plate or data sheet states them. Since 0.4.",
+          "type": "object",
+          "properties": {
+            "substance": { "type": "string", "minLength": 1 },
+            "charge": { "description": "The charge, kg.", "type": "number", "exclusiveMinimum": 0 }
+          },
+          "required": ["substance"],
+          "additionalProperties": true
+        },
+        "usageCategory": { "description": "A lift's usage category of VDI 4707-1 (`1`, very low, to `5`, very high), as text. A category by another standard (EN ISO 25745-2 counts 1 to 6) is not written here. Since 0.4.", "type": "string", "minLength": 1 },
+        "efficiencyClass": { "description": "A lift's energy efficiency class of VDI 4707-1 (`A`, the best, to `G`), as stated. A class by another standard is not written here; an escalator has no class field yet. Since 0.4.", "type": "string", "minLength": 1 },
+        "ratedLoad": { "description": "A lift's rated load, kg. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
+        "speed": { "description": "A lift's or escalator's rated speed, m/s. Since 0.4.", "type": "number", "exclusiveMinimum": 0 },
+        "stops": { "description": "How many stops a lift serves. Since 0.4.", "type": "integer", "minimum": 2 },
+        "travel": { "description": "A lift's travel or an escalator's rise, mm: from the lowest stop to the highest. Since 0.4.", "type": "integer", "minimum": 0 },
+        "lightDistribution": {
+          "description": "How a lighting system's luminaires send out their light: `direct`, `directIndirect` or `indirect`, the kinds of DIN/TS 18599-4:2025-10 Tabelle 5, as planned or installed. A method needs it only where the system's `power` is not stated. On a lighting system (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["direct", "directIndirect", "indirect"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lightingControl": {
+          "description": "How a lighting system is switched, as installed or planned. `daylight`, its control by daylight: `permanent` (on through the hours of use), `manual` (switched by a person), `dimmed` (dimmed by daylight, never switched off), `dimmedOff` (dimmed and switched off by daylight), `dimmedLatched` or `dimmedOffLatched` (as those two, but not switched on again by itself); `presence`, switched by presence detection; `constantLight`, a dimmable system held at a constant illuminance as its lamps age; `separateDaylit`, the luminaires near the windows are switched apart from the others. DIN/TS 18599-4:2025-10 reads them in Tabellen 26 and 29, 5.4.6 and 5.2.2. Each member is a fact of its own: `false` states that the system has not got it, a member left out is not stated, and a method takes its own reading for it, which it lists with its results. On a lighting system (`bzf check` notes it elsewhere). A reader that does not know it keeps it and reads the system as before, without a control. Since 0.4.",
+          "type": "object",
+          "properties": {
+            "daylight": { "anyOf": [{ "enum": ["permanent", "manual", "dimmed", "dimmedOff", "dimmedLatched", "dimmedOffLatched"] }, { "$ref": "common.json#/$defs/newerValue" }] },
+            "presence": { "type": "boolean" },
+            "constantLight": { "type": "boolean" },
+            "separateDaylit": { "type": "boolean" }
+          },
+          "additionalProperties": true
+        },
+        "heatingCoil": {
+          "description": "Whether a ventilation unit heats its supply air with a coil (`true`) or not (`false`), as installed or planned. What heats a water coil feeds the unit (`feeds` of the heating's distribution or generator); an electric coil has no feeder, and the unit's `carrier` is `electricity`. On a ventilation unit (`bzf check` notes it elsewhere), and never `true` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "coolingCoil": {
+          "description": "Whether a ventilation unit cools its supply air with a coil (`true`) or not (`false`), as installed or planned. What cools the coil feeds the unit (`feeds` of a chiller or a heat pump serving `cooling`, or of a room unit whose refrigerant circuit it is on). On a ventilation unit (`bzf check` notes it elsewhere), and never `true` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "humidification": {
+          "description": "How a ventilation unit humidifies its supply air, as installed or planned: `none`, `steam` (a steam humidifier), `evaporative` (an evaporative humidifier whose output is not controlled) or `evaporativeControlled` (one whose output is). A steam humidifier's steam comes from the system of type `steam` that feeds the unit (an electric steam generator, a boiler by its carrier, district steam). On a ventilation unit (`bzf check` notes it elsewhere), and only `none` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["none", "steam", "evaporative", "evaporativeControlled"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "humidityRequirement": {
+          "description": "The humidity a ventilation unit is planned to hold its supply air at, as DIN/TS 18599-3:2025-10 7.2 and Tabelle 7 tell them apart: `none`, `withTolerance` (a range as for usual occupied rooms) or `withoutTolerance` (a range held without tolerance, as for a museum or a laboratory). A planned fact of the installation, not a use profile's standard condition. On a ventilation unit (`bzf check` notes it elsewhere), and only `none` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["none", "withTolerance", "withoutTolerance"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "airflowControl": {
+          "description": "How a ventilation unit's air flow follows the demand, by the control classes of DIN EN 16798-3:2017-11 (IDA-C): `C1` constant, `C2` switched by hand, `C3` by time, `C4` by presence, `C5` by the number of people, `C6` by gas sensors (CO₂, mixed gas); `C2R` and `C3R` are C2 and C3 room by room rather than for all the unit serves, as DIN/TS 18599-7:2025-10 Tabelle 12 tells them apart. As installed or planned. On a ventilation unit (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["C1", "C2", "C2R", "C3", "C3R", "C4", "C5", "C6"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "variableAirflow": {
+          "description": "Whether a ventilation unit's supply flow varies with the cooling load of the rooms it serves (`true`, a variable air volume system) or not (`false`), as installed or planned. On a ventilation unit (`bzf check` notes it elsewhere), and never `true` on an exhaust unit (an error). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "coolingOutput": {
+          "description": "A heat pump's nominal cooling output, kW, where its `services` include `cooling`; its `output` stays its heat. A cooling unit states its cooling as `output`. On a heat pump whose `services` include `cooling` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "number",
+          "minimum": 0
+        },
+        "compressor": {
+          "description": "A chiller's or a heat pump's compressor, as its data sheet states it: `pistonScroll` (a piston or scroll compressor), `screw` or `turbo`; the kinds DIN/TS 18599-7:2025-10 Tabellen 24 and 26 tell apart. On a cooling unit, or a heat pump whose `services` include `cooling` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["pistonScroll", "screw", "turbo"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "compressorControl": {
+          "description": "How a chiller's, a heat pump's or a room unit's compressor follows the load, as its data sheet states it: `onOff` (switched on and off), `stages` (several compressors or stages switched), `slideValve` (a screw compressor's slide valve), `inverter` (its speed varied), `inletVanes` (a turbo compressor's inlet guide vanes), `digitalScroll` (a scroll compressor unloaded in pulses). The method maps it to its classes (DIN/TS 18599-7:2025-10 Tabellen 23 and 25 for a chiller, Tabelle 38 for a room unit). On a cooling unit, or a heat pump whose `services` include `cooling` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["onOff", "stages", "slideValve", "inverter", "inletVanes", "digitalScroll"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "condenser": {
+          "description": "How a chiller or a heat pump serving `cooling` rejects its heat, as planned or as its data sheet states it: `air` (air-cooled), `evaporative` (water-cooled over an evaporative cooling tower) or `dryCooler` (water-cooled over a dry cooler). On a cooling unit, or a heat pump whose `services` include `cooling` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["air", "evaporative", "dryCooler"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "chilledWaterTemperature": {
+          "description": "The chilled water's design supply temperature, °C, as planned (6 °C, 16 °C): on a cooling unit or a heat pump that makes chilled water, or on a distribution or emitters serving `cooling`. The temperature level a method reads from it is the method's. `flowTemperature` stays the heating's, so a network serving heating and cooling states both. On those kinds (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "number"
+        },
+        "balancing": {
+          "description": "How a distribution is hydraulically balanced, as installed or as a document states it: `none` (not balanced), `staticPerRadiator` (statically, at each radiator), `staticPerRadiatorAndGroup` (statically at each radiator and for each group of them, a riser or a circuit), `staticPerRadiatorDynamicPerGroup` (statically at each radiator and dynamically for each group, by differential pressure controllers) or `dynamicPerRadiator` (dynamically at each radiator, by pressure-independent valves). The method maps it to its cases (DIN/TS 18599-5). On a distribution (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["none", "staticPerRadiator", "staticPerRadiatorAndGroup", "staticPerRadiatorDynamicPerGroup", "dynamicPerRadiator"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "pumpControl": {
+          "description": "How a distribution's circulating pump is controlled, as installed or as its data sheet states it: `uncontrolled` (it runs at one speed), `constantPressure` (its speed held at a constant differential pressure) or `variablePressure` (at a differential pressure that varies with the flow). The method maps it to its cases (DIN/TS 18599-5). On a distribution (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["uncontrolled", "constantPressure", "variablePressure"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "circulation": {
+          "description": "Whether a distribution of hot water has a circulation loop (`true`) or none (`false`), as installed (DIN/TS 18599-8). Read on a distribution whose `services` include `hotWater`. On a distribution (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "roomTemperatureControl": {
+          "description": "How the temperature of the rooms the emitters serve is controlled, as installed: `kind` `uncontrolled` (none), `leadRoom` (by a lead room), `twoPoint` (a two-point controller), `twoPointHysteresis` (a two-point controller with a hysteresis of up to 0.5 K), `pController` (a P controller, such as a thermostatic valve), `piController` (a PI controller) or `piControllerOptimised` (a PI controller with optimisation); `certified`, whether the controller is certified (`true`, as by an energy-efficiency certification of room controllers) or not (`false`), absent not stated. The method maps them to its cases (DIN/TS 18599-5). On emitters (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "object",
+          "properties": {
+            "kind": { "anyOf": [{ "enum": ["uncontrolled", "leadRoom", "twoPoint", "twoPointHysteresis", "pController", "piController", "piControllerOptimised"] }, { "$ref": "common.json#/$defs/newerValue" }] },
+            "certified": { "type": "boolean" }
+          },
+          "additionalProperties": true
+        },
+        "radiatorPlacement": {
+          "description": "Where radiators stand, as installed: `opaqueWall` (in front of an opaque exterior wall or a parapet), `glass` (in front of glazing without radiation protection), `glassProtected` (in front of glazing with radiation protection) or `innerWall` (at an inner wall). The method maps it to its cases (DIN/TS 18599-5). On emitters (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["opaqueWall", "glass", "glassProtected", "innerWall"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "sharing": {
+          "description": "How a heat generator shares the load with the other generators that feed the same systems, as installed or planned: `sequence` (boilers switched on in an order, `switchingOrder`), `parallel` (all at once, without priority), `bivalent` (a heat pump, with its other generators running below its bivalence point), `hybrid` (a hybrid heat pump, by the ratio of its carriers) or `powerShares` (by shares of their outputs). The generators of one plant state the same value. The method maps it to its cases (DIN/TS 18599-5, 6.5.4.2). On a heat generator: a boiler, a heat pump, a district heating station, an electric heater, a stove or a CHP unit (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["sequence", "parallel", "bivalent", "hybrid", "powerShares"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "switchingOrder": {
+          "description": "A heat generator's place in the switching order of the generators that feed the same systems, 1 first, as installed or planned (`sharing`). On a heat generator: a boiler, a heat pump, a district heating station, an electric heater, a stove or a CHP unit (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "condensing": {
+          "description": "Whether a hall heater has a condensing flue-gas heat exchanger (`true`) or not (`false`), as its data sheet states it. A luminous radiator with a flue always has one; one venting through the hall air has none. The method maps it to its efficiencies (DIN/TS 18599-5 Tabelle 59). On a hall heater (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "modulating": {
+          "description": "Whether a hall heater's output is stepped or modulating with its combustion air adjusted to it (`true`), or single-stage or modulating without (`false`), as its data sheet states it (DIN/TS 18599-5 Tabelle 59, the control of the output). On a hall heater (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "fan": {
+          "description": "A warm-air heater's fan: `axial` or `radial` (DIN/TS 18599-5 Tabelle 22), as its data sheet states it. On a hall heater of type `warmAir` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["axial", "radial"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "airCirculation": {
+          "description": "Whether the hall's air is circulated vertically beside the heaters (ceiling fans) and how they are controlled: `none`, `twoPoint` (a two-point control) or `pi` (a PI control) (DIN/TS 18599-5 Tabellen 19, 22, 23), as installed. Not the `circulation` of a hot-water distribution. On a hall heater of type `warmAir` or emitters of type `airHeater` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["none", "twoPoint", "pi"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "outlet": {
+          "description": "Where warm-air heaters or air heaters blow their air out where no ceiling fans circulate it: `horizontal` (wall units) or `top` (ceiling units blowing down) (DIN/TS 18599-5 Tabelle 19), as installed. On a hall heater of type `warmAir` or emitters of type `airHeater` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["horizontal", "top"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "lowOutlet": {
+          "description": "Whether warm-air heaters or air heaters blow out at most 15 K above the room's temperature (`true`) or not (`false`), as planned or as their data sheet states it (DIN/TS 18599-5 Tabelle 19 footnote d; the method counts it only in rooms up to 6 m). On a hall heater of type `warmAir` or emitters of type `airHeater` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "grade": {
+          "description": "A radiant heater's execution as DIN/TS 18599-5 Tabelle 19 tells them apart: a dark or luminous radiator `standard` or `improved` (a radiation factor of 0.55 or 0.69); ceiling radiant panels `simple` (their insulation's thermal resistance below 1 m²K/W), `standard` or `improved` (standard insulation and a radiant share over 75 %), as their data sheet states it. On a hall heater of type `darkRadiator`, `luminousRadiator` or `luminousIndirect`, or emitters of type `ceilingRadiantPanel` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["simple", "standard", "improved"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "radiationFactor": {
+          "description": "A dark or luminous radiator's radiation factor RF by DIN EN 416 or DIN EN 419, a fraction, as its maker states it; a method takes it before the `grade`'s table value (DIN/TS 18599-5 Tabelle 19 footnote b). On a hall heater of type `darkRadiator`, `luminousRadiator` or `luminousIndirect` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "motor": {
+          "description": "The motor of air heaters' fans: `asynchronous` or `ec` (an electronically commutated, controlled motor) (DIN/TS 18599-5 Tabelle 23), as their data sheet states it. On emitters of type `airHeater` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "anyOf": [{ "enum": ["asynchronous", "ec"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "wallDistance": {
+          "description": "Whether the ceiling radiant panel nearest an exterior wall hangs at least half of (its height over the floor less 1.1 m) away from that wall (`true`) or nearer (`false`), as installed (DIN/TS 18599-5 Tabelle 19 footnote h). On emitters of type `ceilingRadiantPanel` (`bzf check` notes it elsewhere). Absent, it is not stated, and a method takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the system as before. Since 0.4.",
+          "type": "boolean"
+        },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the system belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the system (common.json `evidence`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "kind"],
+      "additionalProperties": true
+    },
+    "component": {
+      "description": "A component: a built part that is no wall, slab, roof plate, opening or layer of one, as a source model or a plan gives it: a column, a beam, a footing, a pile, a stair, a ramp, a railing, a curtain wall's mullion or transom (`member`), a plate, a covering (a suspended ceiling, a cladding, a lining, a further floor build-up), reinforcement a source models on its own (bars, meshes, tendons). It lies in a storey's `components`, or in a part's where it spans storeys. Its shape is its `body` (an extrusion), or the solid its import kept (`solid`), or, where neither is known, only the quantities its source states (`quantities`); its build-up is a `material` or a `construction`, never both. A component is never an envelope surface: an energy balance takes its envelope from the walls, slabs, roof plates and openings, and a column in an exterior wall lies within the wall's layers or is a thermal bridge, never a face of its own. A reader that does not know components leaves them out: the envelope stays as it was, and a life-cycle assessment lacks them, which VERSIONING.md asks it to report. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "description": "Its name, as the source gives it: \"Stütze C12\".", "type": "string" },
+        "kind": {
+          "description": "What it is: `column`, `beam`, `footing`, `pile`, `stair` (a stair or a flight of one), `ramp`, `railing`, `member` (a curtain wall's mullion or transom, a frame's member), `plate` (a plate that is no slab and no roof: a landing, a cover), `covering` (a suspended ceiling, a rear-ventilated cladding, a lining or a floor build-up that does not insulate), `reinforcement` (reinforcing or prestressing steel laid into another item as the source models it: a bar or a set of bars, a mesh, a tendon or a tendon's anchor, `of` the item it lies in where the source says; since 0.4), `other`, or a newer kind. A layer that belongs to the thermal build-up of a wall, slab or roof (an inner insulating lining, a floor build-up with insulation) is no covering: it goes into that item's construction (a construction of its own for the rooms that have it), since a covering never enters a U-value.",
+          "anyOf": [
+            { "enum": ["column", "beam", "footing", "pile", "stair", "ramp", "railing", "member", "plate", "covering", "reinforcement", "other"] },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "of": {
+          "description": "The wall, slab, roof plate or other component of the same building it belongs to, where it belongs to one: a curtain wall's members (of the wall), a ceiling's suspended covering (of the slab above it), a wall's cladding (of the wall), a reinforcement (of the wall, slab, column, beam or footing it lies in). Never the component itself, nor one that is `of` it, directly or through others: `of` forms no cycle. A component of another component since 0.4.",
+          "$ref": "common.json#/$defs/id"
+        },
+        "body": { "$ref": "#/$defs/body" },
+        "solid": {
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`body`, and `construction` with its layers' thicknesses). A stair or a railing a model gave exactly keeps its true volume this way. A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from its `body` by SOLIDS.md, else from its `quantities`, and says which. Since 0.4.",
+          "type": "string"
+        },
+        "material": { "description": "Its material, where it is of one: a column's reinforced concrete, a member's aluminium.", "$ref": "common.json#/$defs/material" },
+        "construction": {
+          "description": "Its build-up, where it has layers (a covering of boards on battens): a construction of the building. Its layers lie through its body along the body's `direction`, the first at the profile (for a component, the profile's side is the first layer's, where a wall's first layer is its outside), and the body's `length` is their thickness, to within 0.5 mm.",
+          "$ref": "common.json#/$defs/id"
+        },
+        "quantities": {
+          "description": "The quantities its source states for it (`quantity`): an IFC model's base quantities, a schedule's line.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/quantity" }
+        },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class the component belongs to in a named vocabulary, as its source or the planner states it (common.json `classification`): a DIN 276 cost group a model states. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": {
+          "description": "What proves values of the component (common.json `evidence`): a reinforcement ratio by the structural calculation (`/material/constituents/0`), a stated quantity by a schedule (`/quantities/0`). Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" },
+        "sourceType": {
+          "description": "The type it is an instance of in its source model, where it has one (an IFC `IfcColumnType`, an authoring application's family type): the type's ids there in `ids` and its name there as the first of `texts`, as a construction read from a type holds them in its own `source`. Components of one type each hold it. Its ids are the type's, never the component's own: those stay in `source.ids`, and a type's ids there would be keys of the component in a table of values per item (item-values.json, whose element rows carry every key of their item). What is kept about the type is written back to it by a `type` row naming the components (item-values.json). A reader that does not know it reads the component as before; a table then has no type row for it, and its values go to its element rows. Since 0.4.",
+          "$ref": "common.json#/$defs/source"
+        }
+      },
+      "required": ["id", "kind"],
+      "not": { "required": ["material", "construction"] },
+      "additionalProperties": true
+    },
+    "body": {
+      "description": "A component's shape as a fact: an extrusion, or a newer kind of body (an object with another `kind`, or a string), kept as it came and written back unchanged; a reader that does not know it takes the component's kept solid or its stated quantities. Since 0.4.",
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "description": "An extrusion: the region its `profile` encloses, in the plane through `at` at right angles to `direction`, swept along `direction` by `length`, as most columns, beams, footings, piles and members are. The profile's points are mm in its own frame (u, v) from `at`: where `direction` is vertical, up or down, u is the project's x and v its y, so that a column's or a pile's profile is drawn as in plan; otherwise u is horizontal, at right angles to `direction` and to its left seen from above, and v is `direction` × u, upwards for a horizontal beam. The profile is a simple ring (no edge meets another but at the corner they share), written counter-clockwise in (u, v); a reader takes the region it encloses, less its `holes`, whichever way each runs. The frame is that of the direction as written: a writer rounds the direction to integers first and works out the profile in that frame, and writes a direction it reads as vertical as exactly vertical. Profiles are whole millimetres: a section a writer cannot give within 1 % of its area that way (a thin steel or aluminium section), a curved profile and an oblique extrusion (a direction not at right angles to the profile) are no `body`; such a component keeps its import's solid (`solid`) or goes with its stated `quantities`. Its solid is SOLIDS.md's (\"Components\").",
+              "type": "object",
+              "properties": {
+                "kind": { "const": "extrusion" },
+                "profile": { "description": "The section, mm, in the frame (u, v) from `at`.", "$ref": "common.json#/$defs/ring" },
+                "holes": {
+                  "description": "Holes through it, a hollow section's (a tube, a hollow mullion), mm in the same frame: each a simple ring wholly inside the profile, apart from it and from the others, written clockwise.",
+                  "type": "array",
+                  "items": { "$ref": "common.json#/$defs/ring" }
+                },
+                "at": { "description": "Where the profile's origin lies, mm: x, y and height above ±0,00.", "$ref": "common.json#/$defs/point3" },
+                "direction": {
+                  "description": "The direction it is swept in: x, y and height, any length but not zero (`[0, 0, -1]` for a pile from its head down). Straight up where left out.",
+                  "type": "array",
+                  "prefixItems": [{ "type": "integer" }, { "type": "integer" }, { "type": "integer" }],
+                  "items": false,
+                  "minItems": 3,
+                  "not": { "const": [0, 0, 0] },
+                  "default": [0, 0, 1]
+                },
+                "length": { "description": "How far it is swept, mm.", "type": "integer", "exclusiveMinimum": 0 }
+              },
+              "required": ["kind", "profile", "at", "length"],
+              "additionalProperties": true
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": { "kind": { "not": { "enum": ["extrusion"] } } },
+          "required": ["kind"],
+          "additionalProperties": true
+        },
+        { "type": "string" }
+      ]
+    },
+    "quantity": {
+      "description": "A quantity an item's source states for it, as an IFC model's base quantities, a schedule's line or a bill of quantities give it: which quantity, its value and its unit. It is a fact of the source: one the import took from the model needs no evidence entry, as the item's `source` says where it came from; one a person or another document adds or corrects is proven on the item (`evidence`, the field `/quantities/<index>`). A calculation takes a quantity from the item's geometry where it has some and may list the stated one beside it; it takes the stated one where the item has no geometry (building `installed` gives the order). Since 0.4.",
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "description": "Which quantity: `netVolume`, `grossVolume`, `netArea`, `grossArea`, `length`, `mass`, `count`, or another.",
+          "anyOf": [
+            { "enum": ["netVolume", "grossVolume", "netArea", "grossArea", "length", "mass", "count"] },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "value": { "type": "number", "minimum": 0 },
+        "unit": { "$ref": "#/$defs/unit" }
+      },
+      "required": ["quantity", "value", "unit"],
+      "additionalProperties": true
+    },
+    "unit": {
+      "description": "The unit of a stated quantity or an installed amount: `m3`, `m2`, `m`, `kg`, `t`, `piece`, or another, as a dataset's declared unit is written (common.json `datasetRef`). Since 0.4.",
+      "anyOf": [{ "enum": ["m3", "m2", "m", "kg", "t", "piece"] }, { "type": "string", "minLength": 1 }]
+    },
+    "offSite": {
+      "description": "A generating plant outside the building's plot (building `offSiteGeneration`): what it is, its size, who owns it and how its energy reaches the building. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "kind": {
+          "description": "What it is: `photovoltaic`, `wind`, or another.",
+          "anyOf": [{ "enum": ["photovoltaic", "wind"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "peakPower": { "description": "A PV array's peak power, kWp.", "type": "number", "minimum": 0 },
+        "output": { "description": "Nominal electrical output, kW.", "type": "number", "minimum": 0 },
+        "share": { "description": "The share of the plant the building's owner holds, or the building draws, as a fraction.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "ownership": {
+          "description": "Who owns it: `owned` (the building's owner), `coOwned` (the owner holds a share), `notOwned`, or another.",
+          "anyOf": [{ "enum": ["owned", "coOwned", "notOwned"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "connection": {
+          "description": "How its energy reaches the building: `direct` (by a private line of its own), `grid` (through the public grid only), or another.",
+          "anyOf": [{ "enum": ["direct", "grid"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "year": { "description": "The year it was installed.", "$ref": "common.json#/$defs/year" },
+        "product": { "$ref": "common.json#/$defs/product" },
+        "classifications": { "type": "array", "items": { "$ref": "common.json#/$defs/classification" } },
+        "evidence": { "description": "What proves its values (common.json `evidence`): the contract of the share.", "type": "array", "items": { "$ref": "common.json#/$defs/evidence" } },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "kind"],
+      "additionalProperties": true
+    },
+    "installed": {
+      "description": "An amount of one material as installed, for the items it covers (building `installed`, where the order of the sources an amount is taken from is stated): what it is, how much, which items, and what proves it. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "material": { "description": "The material, by value, matched to the items' materials (main materials and constituents) by its `name`, byte for byte; it covers that material in every item it covers, whether or not the item states it. A writer that renames a material renames it here too.", "$ref": "common.json#/$defs/material" },
+        "role": {
+          "description": "Draft until spec 1.0. What the material is in the items it covers, where it is a role constituents have (common.json `constituent.role`): `reinforcement` for reinforcing steel delivered for them. With it, the entry covers each covered item's constituents of that role and its components of kind `reinforcement`, whatever their names (a delivery note's \"Betonstahl B500B\" covers bars a model names \"B500B\"). Since 0.4.",
+          "$ref": "common.json#/$defs/constituentRole"
+        },
+        "amount": { "description": "How much, in `unit`.", "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "covers": {
+          "description": "The items it covers: those `items` names (walls, slabs, roof plates, elements, openings, roof openings, dormers' openings, components, dormers, systems, and storeys for their `floor` build-up, of this building), with the elements of an item made of elements and the components of kind `reinforcement` of an item (whose `of` it is; for an entry without a `role` of the entry's material by name, for one with the role `reinforcement` whatever their names), and every component of a kind `kinds` names. Left out or empty, it covers none.",
+          "type": "object",
+          "properties": {
+            "items": { "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
+            "kinds": {
+              "description": "Kinds of component (`component.kind`).",
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          },
+          "additionalProperties": true
+        },
+        "evidence": {
+          "description": "What proves it (common.json `evidence`): the delivery notes (`delivered`), an invoice of quantities. Since 0.4.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/evidence" }
+        },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "material", "amount", "unit"],
+      "additionalProperties": true
+    },
+    "override": {
+      "description": "A value typed over a derived one: the derived item's key (the ids it comes from, the kind and an ordinal among equal keys) and a fingerprint, so it is re-attached after an edit or shown as orphaned, never dropped. Opaque to readers: the key's grammar is the deriving builder's. Not yet placed in a document.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" },
+        "area": { "description": "What it was typed over: its area, m².", "type": "number" },
+        "centre": {
+          "description": "And its centre, mm.",
+          "type": "array",
+          "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }],
+          "items": false,
+          "minItems": 3
+        },
+        "value": { "description": "The value typed." }
+      },
+      "required": ["key", "value"],
+      "additionalProperties": true
+    }
+  }
+}
