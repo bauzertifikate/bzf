@@ -35,6 +35,76 @@
     "dwellings": 1,
     "n50": 6.0
   },
+  "envelope": {
+    "heatedVolume": 548.0,
+    "netFloorArea": 136.7778,
+    "area": 396.11942809610923,
+    "parts": [
+      {
+        "kind": "door",
+        "boundary": "outside",
+        "azimuth": 0.0,
+        "area": 2.15635
+      },
+      {
+        "kind": "floor",
+        "boundary": "ground",
+        "area": 80.0
+      },
+      {
+        "kind": "roof",
+        "boundary": "outside",
+        "azimuth": 0.0,
+        "area": 48.25971404805461
+      },
+      {
+        "kind": "roof",
+        "boundary": "outside",
+        "azimuth": 180.0,
+        "area": 48.25971404805461
+      },
+      {
+        "kind": "wall",
+        "boundary": "outside",
+        "azimuth": 0.0,
+        "area": 52.84365
+      },
+      {
+        "kind": "wall",
+        "boundary": "outside",
+        "azimuth": 90.0,
+        "area": 53.3699
+      },
+      {
+        "kind": "wall",
+        "boundary": "outside",
+        "azimuth": 180.0,
+        "area": 50.1248
+      },
+      {
+        "kind": "wall",
+        "boundary": "outside",
+        "azimuth": 270.0,
+        "area": 54.8
+      },
+      {
+        "kind": "window",
+        "boundary": "outside",
+        "azimuth": 90.0,
+        "area": 1.4301
+      },
+      {
+        "kind": "window",
+        "boundary": "outside",
+        "azimuth": 180.0,
+        "area": 4.8751999999999995
+      }
+    ],
+    "meanUTransparent": 2.7764514013224373,
+    "commonWindow": "insulatingDouble",
+    "meanG": 0.7499999999999999,
+    "shadedShare": 0.7451619955918763
+  },
   "systems": [
     {
       "id": "019a5e00-0000-7000-8000-00000000001a",
