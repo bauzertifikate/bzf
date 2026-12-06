@@ -84,12 +84,12 @@ fn a_signature_shows_who_signed_the_record_as_it_stands() {
     // A line end after it, as an editor leaves one, is no part of it.
     assert!(verify(&record(), &format!("{jws}\n")).is_ok());
 
-    // The record written another way (key order, whitespace, 192.0 for 192) is the same record.
+    // The record written another way (key order, whitespace, 141.0 for 141) is the same record.
     let mut rewritten = record();
     let mut fields: Vec<_> = rewritten.as_object().unwrap().clone().into_iter().collect();
     fields.reverse();
     rewritten = Value::Object(fields.into_iter().collect());
-    rewritten["figures"][0]["area"] = json!(192.0);
+    rewritten["figures"][0]["area"] = json!(141.0);
     assert!(verify(&rewritten, &jws).is_ok());
 }
 

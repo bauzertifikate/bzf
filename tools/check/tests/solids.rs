@@ -895,18 +895,36 @@ fn by_hand() -> Vec<(&'static str, &'static str, &'static str, f64)> {
     let mut out = Vec::new();
     let mut put = |file: &'static str, kind: &'static str, id: &'static str, v: f64| out.push((file, kind, id, v));
 
-    // Haus am Hang: 10 m × 8 m, walls of 335 mm inside their lines and mitred at the four corners, so a wall's mean
-    // length is its line's less 335; two storeys of 2750.
-    let (t, h) = (335.0, 2750.0);
+    // Haus am Hang: 10 m × 8 m, walls of 400 mm inside their lines and mitred at the four corners, so a wall's mean
+    // length is its line's less 400; two storeys of 2750.
+    let (t, h) = (400.0, 2750.0);
     let window = |w: f64, h: f64| w * h * t;
-    put("haus-am-hang", "wall", "0b", (10000.0 - t) * t * h - window(2010.0, 1385.0));
+    put("haus-am-hang", "wall", "0b", (10000.0 - t) * t * h - window(2010.0, 1385.0) - window(1010.0, 2135.0));
     put("haus-am-hang", "wall", "0c", (8000.0 - t) * t * h - window(1135.0, 1260.0));
-    put("haus-am-hang", "wall", "0d", (10000.0 - t) * t * h - window(1010.0, 2135.0));
-    put("haus-am-hang", "wall", "0e", (8000.0 - t) * t * h);
-    for (id, w) in [("16", window(2010.0, 1385.0)), ("17", window(1135.0, 1260.0)), ("18", window(1010.0, 2135.0))] {
+    put(
+        "haus-am-hang",
+        "wall",
+        "0d",
+        (10000.0 - t) * t * h - window(1010.0, 2135.0) - window(1135.0, 1260.0) - window(635.0, 760.0),
+    );
+    put("haus-am-hang", "wall", "0e", (8000.0 - t) * t * h - window(1760.0, 1385.0));
+    for (id, w) in [
+        ("16", window(2010.0, 1385.0)),
+        ("40", window(1010.0, 2135.0)),
+        ("17", window(1135.0, 1260.0)),
+        ("18", window(1010.0, 2135.0)),
+        ("42", window(1135.0, 1260.0)),
+        ("43", window(635.0, 760.0)),
+        ("41", window(1760.0, 1385.0)),
+        ("19", window(1510.0, 1385.0)),
+        ("46", window(1510.0, 1385.0)),
+        ("47", window(885.0, 1010.0)),
+        ("48", window(1010.0, 1010.0)),
+        ("49", window(1260.0, 1385.0)),
+        ("4a", window(1260.0, 1385.0)),
+    ] {
         put("haus-am-hang", "opening", id, w);
     }
-    put("haus-am-hang", "opening", "19", window(1510.0, 1385.0));
     // Upper storey, 2750 to 5500. The roof plates rise 2700 on 4000 from 5500 at the eaves lines and are 160 thick.
     // A plate's lower face is its outline moved 160 against its normal: it lies 160 · √(1 + 0,675²) under the upper
     // one and begins `e` inside the eaves line. From there to `d`, where it passes 5500, it cuts the walls; the strip
@@ -923,14 +941,16 @@ fn by_hand() -> Vec<(&'static str, &'static str, &'static str, f64)> {
         (e, d, [long(e), long(d)], [lower(e), h]),
         (d, t, [long(d), long(t)], [h, h]),
     ]);
-    put("haus-am-hang", "wall", "0f", eaves_wall - window(1510.0, 1385.0));
-    put("haus-am-hang", "wall", "11", eaves_wall);
+    put("haus-am-hang", "wall", "0f", eaves_wall - 2.0 * window(1510.0, 1385.0));
+    put("haus-am-hang", "wall", "11", eaves_wall - window(1010.0, 1010.0) - window(1260.0, 1385.0));
     // A gable wall: the slope cuts only its two mitred ends, where it is as wide as it is far from the eaves line.
     let end = under(&[(0.0, e, [0.0, e], [h, h]), (e, d, [e, d], [lower(e), h]), (d, t, [d, t], [h, h])]);
-    for id in ["10", "12"] {
-        put("haus-am-hang", "wall", id, 2.0 * end + (8000.0 - 2.0 * t) * t * h);
-    }
-    put("haus-am-hang", "slab", "13", 10000.0 * 8000.0 * 160.0);
+    put("haus-am-hang", "wall", "10", 2.0 * end + (8000.0 - 2.0 * t) * t * h - window(885.0, 1010.0));
+    put("haus-am-hang", "wall", "12", 2.0 * end + (8000.0 - 2.0 * t) * t * h - window(1260.0, 1385.0));
+    // The top ceiling's build-up is 297 thick (plaster, concrete, insulation, boards), the ground slab's 245; the attic
+    // above is a storey of one drawn space and no walls, so it has no solid.
+    put("haus-am-hang", "slab", "13", 10000.0 * 8000.0 * 297.0);
+    put("haus-am-hang", "slab", "44", 10000.0 * 8000.0 * 245.0);
     for id in ["14", "15"] {
         put("haus-am-hang", "roof", id, 10000.0 * 4826.0 * 160.0);
     }

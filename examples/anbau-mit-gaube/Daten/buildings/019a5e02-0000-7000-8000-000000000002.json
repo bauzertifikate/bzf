@@ -335,5 +335,51 @@
         { "material": { "name": "Gipskarton", "lambda": 0.25, "density": 900 }, "thickness": 0.02 }
       ]
     }
+  ],
+  "systems": [
+    {
+      "id": "019a5e02-0000-7000-8000-000000000030",
+      "label": "Gas-Brennwertkessel",
+      "kind": "boiler",
+      "type": "condensing",
+      "services": ["heating", "hotWater"],
+      "carrier": "naturalGas",
+      "year": 2012,
+      "output": 20,
+      "location": "019a5e02-0000-7000-8000-00000000000a",
+      "feeds": ["019a5e02-0000-7000-8000-000000000031", "019a5e02-0000-7000-8000-000000000032"],
+      "phase": "existing"
+    },
+    {
+      "id": "019a5e02-0000-7000-8000-000000000031",
+      "label": "Warmwasserspeicher",
+      "kind": "thermalStorage",
+      "type": "hotWater",
+      "services": ["hotWater"],
+      "volume": 150,
+      "year": 2012,
+      "location": "019a5e02-0000-7000-8000-00000000000a",
+      "phase": "existing"
+    },
+    {
+      "id": "019a5e02-0000-7000-8000-000000000032",
+      "label": "Heizkreis",
+      "kind": "distribution",
+      "services": ["heating"],
+      "flowTemperature": 55,
+      "feeds": ["019a5e02-0000-7000-8000-000000000033"],
+      "phase": "existing"
+    },
+    {
+      "id": "019a5e02-0000-7000-8000-000000000033",
+      "label": "Heizkörper",
+      "kind": "emitters",
+      "type": "radiators",
+      "services": ["heating"],
+      "flowTemperature": 55,
+      "radiatorPlacement": "opaqueWall",
+      "serves": ["019a5e02-0000-7000-8000-00000000000a", "019a5e02-0000-7000-8000-00000000000b", "019a5e02-0000-7000-8000-00000000000c"],
+      "phase": "existing"
+    }
   ]
 }

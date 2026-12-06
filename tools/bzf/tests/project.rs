@@ -772,7 +772,7 @@ fn the_program_packs_unpacks_checks_and_verifies() {
     let (code, text) = bzf(&["verify", &record]);
     assert_eq!(code, Some(0), "{text}");
     assert!(text.contains("energieberater: signed by "), "{text}");
-    let changed = fs::read_to_string(&record).unwrap().replace("\"primaryEnergy\": 182", "\"primaryEnergy\": 150");
+    let changed = fs::read_to_string(&record).unwrap().replace("\"primaryEnergy\": 270", "\"primaryEnergy\": 150");
     fs::write(&record, changed).unwrap();
     let (code, text) = bzf(&["verify", &record]);
     assert_eq!(code, Some(1), "{text}");

@@ -287,8 +287,8 @@ its material. Such a wall has no solid of its own and its openings have none: th
   "building": "examples/haus-am-hang/Daten/buildings/019a5e00-0000-7000-8000-000000000002.json",
   "tolerance": { "point": 1, "volume": 0.001 },
   "solids": [
-    { "item": "…", "kind": "wall", "part": "…", "storey": "…", "volume": 7971291500, "faces": [[[[0, 0, 2750], …]]] },
-    { "item": "…", "kind": "wall", "part": "…", "storey": "…", "layer": 0, "material": "Kalkzementputz", "volume": 493223000, "faces": [ … ] }
+    { "item": "…", "kind": "wall", "part": "…", "storey": "…", "volume": 8583920000, "faces": [[[[0, 0, 2750], …]]] },
+    { "item": "…", "kind": "wall", "part": "…", "storey": "…", "layer": 0, "material": "Kalkzementputz", "volume": 450096000, "faces": [ … ] }
   ],
   "without": [{ "item": "…", "kind": "wall", "part": "…", "storey": "…", "rule": "separation" }]
 }
@@ -323,7 +323,7 @@ millimetre, which is well inside the tolerance.
 
 | Example | Covers |
 |---|---|
-| [Haus am Hang](examples/haus-am-hang/) | Exterior walls mitred at four corners, on two storeys; layers; windows and a door; a slab; two roof plates and a drawn gable roof cutting the upper storey's walls across their thickness |
+| [Haus am Hang](examples/haus-am-hang/) | Exterior walls mitred at four corners, on two storeys; layers; windows and a door; the ground slab and the top ceiling; two roof plates and a drawn gable roof cutting the upper storey's walls across their thickness; the attic above, a storey of one drawn space and no walls, which has no solid |
 | [Werkstatt am Bach](examples/werkstatt-am-bach/) | A wall placed with `sense` `right`; an inner wall centred on its line and cut back at two exterior walls; an inner wall with a top of its own, cut back at an inner wall running past and at an exterior wall; a separation line; a door in an inner wall; a slab with a hole; a slab without a construction; a monopitch roof plate with an overhang and a hole, cutting every wall it covers |
 | [Büro am Kanal](examples/buero-am-kanal/) | Components (since 0.4): two columns and two footings of one material, extruded straight up; a suspended ceiling with its build-up, whole and as its one layer; the hollow mullions (straight up) and transoms (swept along x, in the frame of a horizontal direction) of a curtain wall, with holes; a stair kept as its import's solid (rule `imported`). Besides them: a curtain wall of 154 mm mitred with walls of 410 mm, its glazed fields reaching into the mitres; an inner wall cut back at two exterior walls; a slab with a hole |
 | [Anbau mit Gaube](examples/anbau-mit-gaube/) | Two abutting parts joined on the ground floor by a wall between them of two unlike halves, the house's 1975 exterior wall and the Anbau's own 1998 wall against it, both `exterior: false`, while the upper floor above stays an exterior wall; a door between the two parts cutting both halves; a sloping roof window (DFF) and a flat-roof light dome cutting their host roof plates; a shed dormer (Schleppgaube) with its walls on the sloping roof, its shed roof, its front window and its cutout in the host roof plate |

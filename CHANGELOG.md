@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+Examples only: no schema, no program and no rule changed. The examples now give an energy balance what a house of
+their kind would give it, so that a method that calculates them (DIN/TS 18599 from the documents) is not led astray.
+
+- Haus am Hang (`examples/haus-am-hang`): its top ceiling was 16 cm of bare concrete under an uninsulated attic
+  (U 3.7) and the house had 6.3 m² of windows on 137 m², so that a balance came to about three times its gas bills.
+  Now the house is one of 1968 improved in part: 36.5 cm walls of lightweight perforated brick (U 0.87), twelve
+  windows (20.3 m²) replaced in 2005 (U 1.3), the top ceiling plastered, with 10 cm of mineral wool and boards laid on
+  it in 2005 (U 0.34), a ground slab with its floor (U 0.77), the attic stated as an unheated storey of one drawn space
+  under the uninsulated roof (so that a method need not guess it), the hot-water pipes without circulation, the
+  radiators in front of the walls; building `1.2`. The roadmap's first step is now the windows and the top ceiling of
+  2005, its second takes the ceiling to 24 cm (its build-up written from the underside up), its third the walls of
+  36.5 cm. The result records, the issues, `examples/bzf-epbd/haus-am-hang.json` and the expected solids follow; the
+  certificate's record was signed again with a new key of the same made-up signer. Their figures stay illustrative:
+  class G on the certificate (GEG, A_N), class H by the made-up service (GModG 2027, net floor area), about 1.6 times
+  the gas the consumption document bills, as a demand for such a house usually is. `examples/Haus am Hang.bzf` packed
+  again.
+- Anbau mit Gaube (`examples/anbau-mit-gaube`): its heating, a gas condensing boiler of 2012 with a hot-water store, a
+  heating circuit and radiators.
+- Büro am Kanal (`examples/buero-am-kanal`): the window's U-value that the merge of Index b left as a conflict is
+  settled, by the manufacturer's declaration (0.9), so that the building can be calculated; the import's outcome
+  still records the conflict, and the life-cycle result names the building by its new hash. The building as the merge
+  left it, conflict and all, is now `examples/conflicts/buero-am-kanal-index-b.json`, checked against the project's.
+- Werkstatt am Bach (`examples/werkstatt-am-bach`): a README says what it is for (solids and a life-cycle assessment)
+  and that it is no example for an energy balance.
+
 ## 0.4.0 — 2026-12-05
 
 The edition in which one building document feeds both an energy balance and a life-cycle assessment. It brings the
