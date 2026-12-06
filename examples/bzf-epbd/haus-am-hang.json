@@ -222,6 +222,7 @@
       "areaKind": "referenceFloorArea",
       "areaKindNational": "de:AN"
     },
+    "lowTemperatureHeating": false,
     "passportAvailable": true,
     "heatNetwork": "none"
   },

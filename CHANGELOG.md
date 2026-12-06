@@ -26,6 +26,10 @@ their kind would give it, so that a method that calculates them (DIN/TS 18599 fr
   left it, conflict and all, is now `examples/conflicts/buero-am-kanal-index-b.json`, checked against the project's.
 - Werkstatt am Bach (`examples/werkstatt-am-bach`): a README says what it is for (solids and a life-cycle assessment)
   and that it is no example for an energy balance.
+- The EPBD dataset examples (`examples/bzf-epbd`) written again by the kernel's bz-epbd (1.10.0): Haus am Hang's now
+  states `lowTemperatureHeating: false` (read from the heating's circuit and radiators, no longer left open by the
+  new hot-water pipes, which state no flow temperature); `every-field.json` follows the fixed house (its hot-water
+  pipes, the certificate's and the roadmap's figures, the first step's windows and top ceiling of 2005).
 
 ## 0.4.0 — 2026-12-05
 

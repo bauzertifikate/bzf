@@ -110,6 +110,13 @@
       "insulation": "none"
     },
     {
+      "id": "019a5e00-0000-7000-8000-00000000004d",
+      "kind": "distribution",
+      "services": [
+        "hotWater"
+      ]
+    },
+    {
       "id": "019a5e00-0000-7000-8000-00000000001d",
       "kind": "emitters",
       "type": "radiators",
@@ -330,17 +337,17 @@
     "current": {
       "class": "F",
       "classScale": "de:geg",
-      "primaryEnergy": 182.0,
-      "finalEnergy": 165.0,
-      "emissions": 41.0,
+      "primaryEnergy": 270.0,
+      "finalEnergy": 242.0,
+      "emissions": 60.0,
       "energyCosts": 2860.0
     },
     "target": {
       "class": "A",
       "classScale": "de:geg",
-      "primaryEnergy": 41.0,
-      "finalEnergy": 28.0,
-      "emissions": 9.0,
+      "primaryEnergy": 52.0,
+      "finalEnergy": 31.0,
+      "emissions": 17.0,
       "renewableShare": 2.4,
       "selfConsumption": 0.35,
       "standard": "de:effizienzhaus-70"
@@ -369,12 +376,15 @@
     "steps": [
       {
         "id": "019a5e00-0000-7000-8000-000000000020",
-        "label": "Fenster (1985)",
-        "year": 1985,
+        "label": "Fenster und oberste Geschossdecke (2005)",
+        "year": 2005,
         "status": "done",
         "measures": [
           {
-            "label": "Fenster mit Isolierverglasung"
+            "label": "Fenster mit Wärmeschutzverglasung"
+          },
+          {
+            "label": "Oberste Geschossdecke mit 10 cm Mineralwolle"
           }
         ]
       },
@@ -386,7 +396,7 @@
         "rationale": "Günstig und ohne Gerüst; senkt die Heizlast vor dem Kesseltausch.",
         "measures": [
           {
-            "label": "Oberste Geschossdecke mit 24 cm dämmen",
+            "label": "Oberste Geschossdecke auf 24 cm dämmen",
             "description": "Mineralwolle zwischen Lagerhölzern, darauf Holzwerkstoffplatten, begehbar",
             "options": [
               "Mineralwolle",
@@ -443,10 +453,10 @@
         "figures": {
           "class": "E",
           "classScale": "de:geg",
-          "primaryEnergy": 151.0,
-          "finalEnergy": 137.0,
-          "emissions": 34.0,
-          "energyCosts": 2390.0
+          "primaryEnergy": 255.0,
+          "finalEnergy": 229.0,
+          "emissions": 57.0,
+          "energyCosts": 2720.0
         }
       },
       {
@@ -493,10 +503,10 @@
         "figures": {
           "class": "C",
           "classScale": "de:geg",
-          "primaryEnergy": 98.0,
-          "finalEnergy": 89.0,
-          "emissions": 22.0,
-          "energyCosts": 1640.0
+          "primaryEnergy": 167.0,
+          "finalEnergy": 150.0,
+          "emissions": 37.0,
+          "energyCosts": 1820.0
         }
       },
       {
@@ -561,9 +571,9 @@
         "figures": {
           "class": "A",
           "classScale": "de:geg",
-          "primaryEnergy": 41.0,
-          "finalEnergy": 28.0,
-          "emissions": 9.0,
+          "primaryEnergy": 52.0,
+          "finalEnergy": 31.0,
+          "emissions": 17.0,
           "energyCosts": 980.0,
           "standard": "de:effizienzhaus-70"
         }
