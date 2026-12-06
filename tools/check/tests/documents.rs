@@ -1385,6 +1385,7 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
         ("building", "werkstatt-am-bach/Daten/buildings/019a5e01-0000-7000-8000-000000000002.json"),
         ("building", "anbau-mit-gaube/Daten/buildings/019a5e02-0000-7000-8000-000000000002.json"),
         ("building", "buero-am-kanal/Daten/buildings/019a5e03-0000-7000-8000-000000000002.json"),
+        ("building", "conflicts/buero-am-kanal-index-b.json"),
         ("building", "buero-am-markt/Daten/buildings/019a5e04-0000-7000-8000-000000000002.json"),
         ("building", "buero-im-angebot/Daten/buildings/019a5e05-0000-7000-8000-000000000002.json"),
         ("building", "werkstatthalle-am-bach/Daten/buildings/019a5e06-0000-7000-8000-000000000002.json"),
@@ -1456,6 +1457,25 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
     ] {
         assert!(text.contains(field), "no {field} in the examples");
     }
+}
+
+/// The office's building as the merge of Index b left it (examples/conflicts/), before a person settled the window's
+/// U-value: valid as the apps read it, its one conflict naming the model's value first, and the project's building is
+/// that document settled by the person's value, the manufacturer's declaration, with nothing else changed.
+#[test]
+fn the_office_as_the_merge_left_it() {
+    let s = Schemas::new();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let merged = read(&root.join("conflicts/buero-am-kanal-index-b.json"));
+    assert!(s.errors("building", &merged).is_empty(), "{:?}", s.errors("building", &merged));
+    let window = "/parts/0/storeys/0/openings/0/uValue";
+    let conflict = &merged.pointer(window).unwrap()["$conflict"];
+    assert_eq!(conflict, &json!({"base": 1.3, "values": [1.1, 0.9], "model": 1.1}));
+    assert_eq!(settled(merged.clone()).pointer(window), Some(&json!(1.1)));
+    let mut by_hand = merged;
+    *by_hand.pointer_mut(window).unwrap() = json!(0.9);
+    let building = read(&root.join("buero-am-kanal/Daten/buildings/019a5e03-0000-7000-8000-000000000002.json"));
+    assert_eq!(by_hand, building);
 }
 
 /// The example projects in examples, each a project folder as a reader sees it without the store: its project file,

@@ -39,7 +39,8 @@ fn the_office_s_outcome_checks_clean() {
     let report = check(&office(), &Schemas::new());
     assert!(report.errors.is_empty(), "{:?}", report.errors);
     assert!(!has(&report.notes, "orphaned cannot be told"), "{:?}", report.notes);
-    // It shows the three cases: a conflict the building holds with the model's value first, an orphaned column, a split.
+    // It shows the three cases: a conflict the merge left (a person has since settled it in the building; the building as
+    // the merge left it is examples/conflicts/buero-am-kanal-index-b.json), an orphaned column, a split.
     let import: Value = serde_json::from_slice(&office()[IMPORT_B]).unwrap();
     let states: Vec<&str> =
         import["outcome"]["items"].as_array().unwrap().iter().map(|x| x["state"].as_str().unwrap()).collect();

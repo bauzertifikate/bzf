@@ -11,32 +11,32 @@
   "figures": [
     {
       "state": "current",
-      "class": "F",
+      "class": "G",
       "classScale": "de:geg",
-      "primaryEnergy": 182,
-      "finalEnergy": 165,
-      "emissions": 41,
+      "primaryEnergy": 270,
+      "finalEnergy": 242,
+      "emissions": 60,
       "renewableShare": 0,
-      "area": 192,
+      "area": 141,
       "areaKind": "referenceFloorArea",
       "areaKindNational": "de:AN",
-      "energyNeed": 131,
+      "energyNeed": 190,
       "uses": {
         "heating": {
-          "energyNeed": 118,
-          "finalEnergy": 140,
-          "primaryEnergy": 154
+          "energyNeed": 180,
+          "finalEnergy": 217,
+          "primaryEnergy": 242
         },
         "hotWater": {
-          "energyNeed": 12.5,
+          "energyNeed": 9.3,
           "finalEnergy": 25,
-          "primaryEnergy": 27.5
+          "primaryEnergy": 28
         }
       }
     }
   ],
   "inputs": {
-    "buildings/019a5e00-0000-7000-8000-000000000002.json": "bf2b3ef4734cfa35700016c22d93c4ce81830bc4f4a649f2062c236d38b13088",
+    "buildings/019a5e00-0000-7000-8000-000000000002.json": "6c21eded9a64b77304b1ce864a48235e727e535620e7b3f07d5c042b1e230da0",
     "energieberatung/settings.json": "cb31a780a5f3b5983d419991f8aaa8e7740d1f173c2dde014f33a39a8be7049a",
     "project.json": "9a2feaa6e5207c1f1b11d99d9882751635a96ff565884e8e122e598e435c0873"
   },

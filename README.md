@@ -532,8 +532,9 @@ of its functions answers. How a state of a building is derived (README, "Derivin
 [`tools/states`](tools/states/), by which `bzf check` tells a project's variants; its cases are in
 [`vectors/states.json`](vectors/states.json).
 
-[`examples/haus-am-hang/`](examples/haus-am-hang/) is a fictional house of 1968, with a gas boiler, consumption,
-an issued certificate, renovation steps, costs and consent records, three result records, one of them made with a
+[`examples/haus-am-hang/`](examples/haus-am-hang/) is a fictional house of 1968, partly improved (windows and 10 cm
+on the top ceiling in 2005), with its ground slab, an unheated attic stated as a storey of its own, a gas boiler of
+1994, consumption, an issued certificate, renovation steps, costs and consent records, three result records, one of them made with a
 program's settings document and signed by a made-up Energieberater, one by a made-up service that says what it is
 (`status`, `tags`, `deviations`) and names each assumption by its `kind`, `item` and `field`; their figures are
 illustrative. `examples/Haus am Hang.bzf` is that project as
@@ -541,12 +542,16 @@ illustrative. `examples/Haus am Hang.bzf` is that project as
 [`examples/werkstatt-am-bach/`](examples/werkstatt-am-bach/) is a fictional workshop of 1995, a building document
 only, drawn for the solids' rules: inner walls, a separation line, a monopitch roof plate with an overhang. Its rooms
 carry their uses, and it shows the facts of 0.4 a life-cycle assessment takes: an office stated by its area, layer
-ids, a product's declarations, evidence.
+ids, a product's declarations, evidence. It states no plant and is no example for an energy balance; its
+[README](examples/werkstatt-am-bach/README.md) says so, and Werkstatthalle am Bach below is the hall for one.
 [`examples/anbau-mit-gaube/`](examples/anbau-mit-gaube/) is a fictional house of 1975 with an Anbau of 1998, a
 building document only: the wall between the two parts with a door through it, a roof window, a light dome on the
-Anbau's flat roof and a shed dormer. [`examples/buero-am-kanal/`](examples/buero-am-kanal/) is a fictional office
+Anbau's flat roof and a shed dormer, and its heating: a gas condensing boiler with a hot-water store and
+radiators. [`examples/buero-am-kanal/`](examples/buero-am-kanal/) is a fictional office
 of 2027 read from an IFC model: two plan states of one model (bid and design) with their imports, the second
-merged under what people had added (a window's U-value both corrected and changed by the model, held as a conflict;
+merged under what people had added (a window's U-value both corrected and changed by the model, left as a conflict
+that a person has since settled by the manufacturer's declaration; the building as the merge left it, conflict and
+all, is [`examples/conflicts/buero-am-kanal-index-b.json`](examples/conflicts/buero-am-kanal-index-b.json);
 a column the model dropped, its stated reinforcement kept as orphaned; a curtain-wall field split in two), a joined
 wall that holds two of the model's elements, its inventory (precast columns with a stated reinforcement ratio, footings and a ground slab under
 one delivery of reinforcing steel, a stair kept as its import's exact solid, a suspended ceiling, a roof pavilion

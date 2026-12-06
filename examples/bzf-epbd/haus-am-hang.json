@@ -36,9 +36,9 @@
     "n50": 6.0
   },
   "envelope": {
-    "heatedVolume": 548.0,
-    "netFloorArea": 136.7778,
-    "area": 396.11942809610923,
+    "heatedVolume": 440.0,
+    "netFloorArea": 132.48,
+    "area": 358.0,
     "parts": [
       {
         "kind": "door",
@@ -52,58 +52,63 @@
         "area": 80.0
       },
       {
-        "kind": "roof",
-        "boundary": "outside",
-        "azimuth": 0.0,
-        "area": 48.25971404805461
-      },
-      {
-        "kind": "roof",
-        "boundary": "outside",
-        "azimuth": 180.0,
-        "area": 48.25971404805461
+        "kind": "topCeiling",
+        "boundary": "unheated",
+        "area": 80.0
       },
       {
         "kind": "wall",
         "boundary": "outside",
         "azimuth": 0.0,
-        "area": 52.84365
+        "area": 48.16575
       },
       {
         "kind": "wall",
         "boundary": "outside",
         "azimuth": 90.0,
-        "area": 53.3699
+        "area": 41.676050000000004
       },
       {
         "kind": "wall",
         "boundary": "outside",
         "azimuth": 180.0,
-        "area": 50.1248
+        "area": 45.8771
       },
       {
         "kind": "wall",
         "boundary": "outside",
         "azimuth": 270.0,
-        "area": 54.8
+        "area": 39.8173
+      },
+      {
+        "kind": "window",
+        "boundary": "outside",
+        "azimuth": 0.0,
+        "area": 4.6779
       },
       {
         "kind": "window",
         "boundary": "outside",
         "azimuth": 90.0,
-        "area": 1.4301
+        "area": 2.32395
       },
       {
         "kind": "window",
         "boundary": "outside",
         "azimuth": 180.0,
-        "area": 4.8751999999999995
+        "area": 9.122900000000001
+      },
+      {
+        "kind": "window",
+        "boundary": "outside",
+        "azimuth": 270.0,
+        "area": 4.1827000000000005
       }
     ],
-    "meanUTransparent": 2.7764514013224373,
+    "meanUTransparent": 1.463186771605873,
     "commonWindow": "insulatingDouble",
-    "meanG": 0.7499999999999999,
-    "shadedShare": 0.7451619955918763
+    "meanG": 0.5999999999999999,
+    "shadedShare": 0.7973228037998915
   },
   "systems": [
     {
@@ -136,6 +141,13 @@
         "heating"
       ],
       "flowTemperature": 70.0
+    },
+    {
+      "id": "019a5e00-0000-7000-8000-00000000004d",
+      "kind": "distribution",
+      "services": [
+        "hotWater"
+      ]
     },
     {
       "id": "019a5e00-0000-7000-8000-00000000001d",
@@ -200,17 +212,16 @@
     "basis": "calculated",
     "method": "DIN/TS 18599:2025-10",
     "figures": {
-      "class": "F",
+      "class": "G",
       "classScale": "de:geg",
-      "primaryEnergy": 182.0,
-      "finalEnergy": 165.0,
-      "emissions": 41.0,
+      "primaryEnergy": 270.0,
+      "finalEnergy": 242.0,
+      "emissions": 60.0,
       "renewableShare": 0.0,
-      "area": 192.0,
+      "area": 141.0,
       "areaKind": "referenceFloorArea",
       "areaKindNational": "de:AN"
     },
-    "lowTemperatureHeating": false,
     "passportAvailable": true,
     "heatNetwork": "none"
   },
@@ -218,16 +229,16 @@
     "issued": "2026-11-06T12:00:00+01:00",
     "visit": "2026-10-14",
     "current": {
-      "primaryEnergy": 182.0,
-      "finalEnergy": 165.0,
-      "emissions": 41.0,
+      "primaryEnergy": 270.0,
+      "finalEnergy": 242.0,
+      "emissions": 60.0,
       "energyCosts": 2860.0
     },
     "target": {
       "class": "A",
-      "primaryEnergy": 41.0,
-      "finalEnergy": 28.0,
-      "emissions": 9.0,
+      "primaryEnergy": 52.0,
+      "finalEnergy": 31.0,
+      "emissions": 17.0,
       "standard": "de:effizienzhaus-70"
     },
     "targetYear": 2031,
@@ -251,12 +262,15 @@
     "steps": [
       {
         "id": "019a5e00-0000-7000-8000-000000000020",
-        "label": "Fenster (1985)",
-        "year": 1985,
+        "label": "Fenster und oberste Geschossdecke (2005)",
+        "year": 2005,
         "status": "done",
         "measures": [
           {
-            "label": "Fenster mit Isolierverglasung"
+            "label": "Fenster mit Wärmeschutzverglasung"
+          },
+          {
+            "label": "Oberste Geschossdecke mit 10 cm Mineralwolle"
           }
         ]
       },
@@ -267,7 +281,7 @@
         "rationale": "Günstig und ohne Gerüst; senkt die Heizlast vor dem Kesseltausch.",
         "measures": [
           {
-            "label": "Oberste Geschossdecke mit 24 cm dämmen",
+            "label": "Oberste Geschossdecke auf 24 cm dämmen",
             "options": [
               "Mineralwolle",
               "Holzfaser",
@@ -292,10 +306,10 @@
           }
         ],
         "figures": {
-          "primaryEnergy": 151.0,
-          "finalEnergy": 137.0,
-          "emissions": 34.0,
-          "energyCosts": 2390.0
+          "primaryEnergy": 255.0,
+          "finalEnergy": 229.0,
+          "emissions": 57.0,
+          "energyCosts": 2720.0
         }
       },
       {
@@ -323,10 +337,10 @@
           }
         ],
         "figures": {
-          "primaryEnergy": 98.0,
-          "finalEnergy": 89.0,
-          "emissions": 22.0,
-          "energyCosts": 1640.0
+          "primaryEnergy": 167.0,
+          "finalEnergy": 150.0,
+          "emissions": 37.0,
+          "energyCosts": 1820.0
         }
       },
       {
@@ -361,9 +375,9 @@
           }
         ],
         "figures": {
-          "primaryEnergy": 41.0,
-          "finalEnergy": 28.0,
-          "emissions": 9.0,
+          "primaryEnergy": 52.0,
+          "finalEnergy": 31.0,
+          "emissions": 17.0,
           "energyCosts": 980.0,
           "standard": "de:effizienzhaus-70"
         }

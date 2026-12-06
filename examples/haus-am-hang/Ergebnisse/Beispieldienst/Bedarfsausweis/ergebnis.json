@@ -21,12 +21,12 @@
   "figures": [
     {
       "state": "current",
-      "class": "G",
+      "class": "H",
       "classScale": "de:geg",
-      "primaryEnergy": 214,
-      "finalEnergy": 193,
-      "emissions": 48,
-      "area": 171,
+      "primaryEnergy": 306,
+      "finalEnergy": 277,
+      "emissions": 66,
+      "area": 132,
       "areaKind": "netFloorArea",
       "areaKindNational": "de:NGF"
     }
@@ -39,8 +39,8 @@
       "service": "heating",
       "part": "generator",
       "technology": "lowTemperature",
-      "months": [5200, 4400, 3700, 2200, 900, 150, 0, 0, 600, 2100, 3600, 4750],
-      "year": 27600,
+      "months": [6066, 5133, 4317, 2567, 1050, 175, 0, 0, 700, 2450, 4200, 5542],
+      "year": 32200,
       "calorificBasis": "gross",
       "hsHi": 1.11
     },
@@ -51,8 +51,8 @@
       "service": "heating",
       "part": "auxiliary",
       "technology": "lowTemperature",
-      "months": [95, 82, 70, 45, 22, 6, 0, 0, 15, 43, 74, 108],
-      "year": 560,
+      "months": [75, 64, 55, 35, 17, 5, 0, 0, 12, 34, 58, 85],
+      "year": 440,
       "hsHi": 1
     },
     {
@@ -62,8 +62,8 @@
       "service": "hotWater",
       "part": "generator",
       "technology": "lowTemperature",
-      "months": [420, 380, 410, 390, 385, 370, 375, 375, 370, 395, 400, 430],
-      "year": 4700,
+      "months": [350, 316, 341, 325, 321, 308, 312, 312, 308, 329, 333, 358],
+      "year": 3913,
       "calorificBasis": "gross",
       "hsHi": 1.11
     },
@@ -74,8 +74,8 @@
       "service": "hotWater",
       "part": "auxiliary",
       "technology": "lowTemperature",
-      "months": [12, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12],
-      "year": 143,
+      "months": [10, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+      "year": 119,
       "hsHi": 1
     }
   ],
@@ -89,7 +89,7 @@
     }
   ],
   "inputs": {
-    "buildings/019a5e00-0000-7000-8000-000000000002.json": "bf2b3ef4734cfa35700016c22d93c4ce81830bc4f4a649f2062c236d38b13088",
+    "buildings/019a5e00-0000-7000-8000-000000000002.json": "6c21eded9a64b77304b1ce864a48235e727e535620e7b3f07d5c042b1e230da0",
     "project.json": "9a2feaa6e5207c1f1b11d99d9882751635a96ff565884e8e122e598e435c0873"
   },
   "assumptions": [
@@ -106,11 +106,11 @@
       "item": "019a5e00-0000-7000-8000-000000000005"
     },
     {
-      "quantity": "U-Wert Dach",
-      "value": "1,4 W/(m²·K)",
-      "ref": "Bek. 2020 Tabelle 2: der höchste Pauschalwert der Bauteilart im Baujahr",
+      "quantity": "U-Wert Rollladenkasten",
+      "value": "0,85 W/(m²·K)",
+      "ref": "Bek. 2020 Tabellen 2 und 3: der höchste Pauschalwert der Bauteilart im Baujahr",
       "kind": "conservative",
-      "item": "019a5e00-0000-7000-8000-00000000000a",
+      "item": "019a5e00-0000-7000-8000-000000000016",
       "field": "construction"
     },
     {

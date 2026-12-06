@@ -13,36 +13,36 @@
   "figures": [
     {
       "state": "current",
-      "primaryEnergy": 182,
-      "finalEnergy": 165,
-      "emissions": 41,
+      "primaryEnergy": 270,
+      "finalEnergy": 242,
+      "emissions": 60,
       "energyCosts": {
         "amount": 2860
       }
     },
     {
       "state": "019a5e00-0000-7000-8000-000000000021",
-      "primaryEnergy": 151,
-      "finalEnergy": 137,
-      "emissions": 34,
+      "primaryEnergy": 255,
+      "finalEnergy": 229,
+      "emissions": 57,
       "energyCosts": {
-        "amount": 2390
+        "amount": 2720
       }
     },
     {
       "state": "019a5e00-0000-7000-8000-000000000022",
-      "primaryEnergy": 98,
-      "finalEnergy": 89,
-      "emissions": 22,
+      "primaryEnergy": 167,
+      "finalEnergy": 150,
+      "emissions": 37,
       "energyCosts": {
-        "amount": 1640
+        "amount": 1820
       }
     },
     {
       "state": "019a5e00-0000-7000-8000-000000000023",
-      "primaryEnergy": 41,
-      "finalEnergy": 28,
-      "emissions": 9,
+      "primaryEnergy": 52,
+      "finalEnergy": 31,
+      "emissions": 17,
       "energyCosts": {
         "amount": 980
       },
@@ -50,16 +50,16 @@
     },
     {
       "state": "target",
-      "primaryEnergy": 41,
-      "finalEnergy": 28,
-      "emissions": 9,
+      "primaryEnergy": 52,
+      "finalEnergy": 31,
+      "emissions": 17,
       "standard": "de:effizienzhaus-70"
     }
   ],
   "inputs": {
-    "buildings/019a5e00-0000-7000-8000-000000000002.json": "bf2b3ef4734cfa35700016c22d93c4ce81830bc4f4a649f2062c236d38b13088",
+    "buildings/019a5e00-0000-7000-8000-000000000002.json": "6c21eded9a64b77304b1ce864a48235e727e535620e7b3f07d5c042b1e230da0",
     "project.json": "9a2feaa6e5207c1f1b11d99d9882751635a96ff565884e8e122e598e435c0873",
-    "roadmaps/019a5e00-0000-7000-8000-00000000002c.json": "362f823daa3c895da43fd4b436cdd6e69f4fbde49dbd33e877e8301f162929ee"
+    "roadmaps/019a5e00-0000-7000-8000-00000000002c.json": "ea999ce8ddad296d7838f900d8e2e4906d4b5dd54b5e58cdd9e1a89e143999c0"
   },
   "files": [
     {
@@ -77,5 +77,5 @@
     }
   ],
   "roadmap": "019a5e00-0000-7000-8000-00000000002c",
-  "result": "1b3fd5437daaa1b696519739840dc077729b7739f69a0f692fdd7ac3dcc19589"
+  "result": "8d0d33d1ede64bd06254982f09a675a348125ccb2fc3b2a8492ebb85c511df1a"
 }
