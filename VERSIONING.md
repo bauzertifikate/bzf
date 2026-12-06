@@ -4,7 +4,7 @@ BZF has three independent version identifiers:
 
 | Identifier | Meaning | Current value |
 |---|---|---|
-| Specification edition / Git release tag | A complete, reproducible snapshot of schemas, documentation and tests | `0.4.0` / `v0.4.0` |
+| Specification edition / Git release tag | A complete, reproducible snapshot of schemas, documentation and tests | `0.4.1` / `v0.4.1` |
 | Document `schema` | The version of that document's data contract | `1.0` |
 | Store `format` | The project folder and revision format | `bzf/1` |
 
@@ -25,7 +25,8 @@ Schema validity alone does not prove compatibility. Changes must also be reviewe
 preservation and their effect on existing readers. Add regression fixtures for changed behavior.
 
 `./check.sh` guards the names the last released edition typed (`tools/check/tests/released.rs`, against that
-edition's schemas, kept unchanged in `tools/check/tests/edition-<edition>/`): no name under `properties` or `$defs`
+edition's schemas, kept unchanged in `tools/check/tests/edition-<edition>/`; a patch edition, whose schemas are those
+of its x.y.0, adds no copy, so the guard stays on x.y.0): no name under `properties` or `$defs`
 and no `enum` value of the release may disappear, and no `required` list of the release may gain a name. A deliberate
 removal, possible in a draft before 1.0, is recorded with its reason in that test's `REMOVED` list and described in the
 changelog.
@@ -45,6 +46,10 @@ while the overall specification is 0.x.
 Once specification 1.0 is released, compatible additions use minor specification releases and editorial corrections
 use patch releases. Breaking format changes require a major specification release and the relevant document/store
 major-version changes. During 0.x, patch releases must not break either draft or stable contracts.
+
+A patch edition never changes a schema: the schemas of x.y.z are those of x.y.0, byte for byte, and a patch
+corrects only text, examples, tests or programs. So a reader that reads x.y.0 reads every x.y.z, and may accept any
+edition x.y.z where it accepts x.y.0.
 
 ## Reproducible releases
 

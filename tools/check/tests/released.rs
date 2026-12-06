@@ -10,7 +10,8 @@ use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// The last released edition, whose schemas are kept in `tests/edition-<RELEASED>/`.
+/// The last released edition, whose schemas are kept in `tests/edition-<RELEASED>/`. A patch edition changes no schema
+/// (VERSIONING.md), so this stays on its x.y.0: 0.4.1 has the schemas of 0.4.0.
 const RELEASED: &str = "0.4.0";
 
 /// Deliberate removals: (file, path, name, reason). A name here may be missing from the current schema; a `required`

@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-Examples only: no schema, no program and no rule changed. The examples now give an energy balance what a house of
+## 0.4.1 — 2026-12-06
+
+Examples only: no schema, no program and no rule changed. The schemas are identical to 0.4.0's, so a reader of
+0.4.0 reads 0.4.1 unchanged, and a document valid under one is valid under the other. The programs' version is
+0.4.1. The examples now give an energy balance what a house of
 their kind would give it, so that a method that calculates them (DIN/TS 18599 from the documents) is not led astray.
 
 - Haus am Hang (`examples/haus-am-hang`): its top ceiling was 16 cm of bare concrete under an uninsulated attic
