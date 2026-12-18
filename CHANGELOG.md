@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-A system can lie on a roof as drawn. Until now `system.on` could name only a roof plate or a wall, and a part whose
+## 0.5.0 — 2026-12-18
+
+One addition to the building document; the programs' version is 0.5.0. A system can lie on a roof as drawn. Until now `system.on` could name only a roof plate or a wall, and a part whose
 roof is drawn (`roof`: a shape, free planes or faces) has no plates, so a PV array or collectors on such a roof had
 nothing to name.
 

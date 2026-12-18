@@ -519,9 +519,23 @@ fn the_roof_slopes_of_0_5_are_checked() {
         ),
         part(json!([])),
     ];
+    // A reader of edition 0.4.0 keeps the slopes as fields it does not know: the documents are valid under its schemas.
+    let old = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/edition-0.4.0");
+    let mut registry = Registry::new();
+    for name in ["common", "building"] {
+        registry = registry.add(format!("{BASE}{name}.json"), read(&old.join(format!("{name}.json")))).unwrap();
+    }
+    let registry = registry.prepare().unwrap();
+    let released = jsonschema::options()
+        .with_draft(Draft::Draft202012)
+        .with_registry(&registry)
+        .build(&json!({ "$ref": format!("{BASE}building.json") }))
+        .unwrap();
     for doc in valid {
         let errors = s.errors("building", &doc);
         assert!(errors.is_empty(), "{doc}: {errors:?}");
+        let errors: Vec<String> = released.iter_errors(&doc).map(|e| format!("{}: {e}", e.instance_path())).collect();
+        assert!(errors.is_empty(), "{doc} under 0.4.0: {errors:?}");
     }
     let invalid = [
         part(json!([{"id": "019a5e00-0000-7000-8000-0000000000f2"}])),

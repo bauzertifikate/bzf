@@ -1,5 +1,5 @@
-//! The names the last released edition typed stay in the schemas. For every schema of edition 0.4.0, as released
-//! (`tests/edition-0.4.0/`, copied unchanged from the tag `v0.4.0`), every name under `properties` and `$defs` at every
+//! The names the last released edition typed stay in the schemas. For every schema of edition 0.5.0, as released
+//! (`tests/edition-0.5.0/`, copied unchanged from the tag `v0.5.0`), every name under `properties` and `$defs` at every
 //! path and every `enum` value is still at the same path of the current schema, and no `required` list of the release
 //! has gained a name. A schema keeps the fields it does not know, so a name taken out by mistake still lets every
 //! document validate; only this comparison notices.
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 /// The last released edition, whose schemas are kept in `tests/edition-<RELEASED>/`. A patch edition changes no schema
 /// (VERSIONING.md), so this stays on its x.y.0: 0.4.1 has the schemas of 0.4.0.
-const RELEASED: &str = "0.4.0";
+const RELEASED: &str = "0.5.0";
 
 /// Deliberate removals: (file, path, name, reason). A name here may be missing from the current schema; a `required`
 /// list may gain the name too. Empty: nothing the release typed has been taken out on purpose.

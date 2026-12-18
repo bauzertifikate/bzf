@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bauzertifikate.de/schema/bzf/1/plan-state.json",
+  "title": "bzf plan state",
+  "description": "A plan state, `plans/<id>.json`: the files that came together, by their hash, each with its storey and its transform into the frame; since 0.4, the stage of the work the delivery is for and the source model it is a version of. A partial update shares the files that didn't change; the folder `Zeichnungen/` holds them under their own names, and this document, not the folder, says what belongs to which state. This schema describes documents of schema version 1.x; a document of another major version is only required to say which.",
+  "x-bzf-status": "draft",
+  "x-bzf-class": "building",
+  "type": "object",
+  "properties": {
+    "schema": { "$ref": "common.json#/$defs/schemaVersion" }
+  },
+  "required": ["schema"],
+  "additionalProperties": true,
+  "if": { "properties": { "schema": { "pattern": "^1\\." } } },
+  "then": { "$ref": "#/$defs/planState" },
+  "$defs": {
+    "planState": {
+      "type": "object",
+      "properties": {
+        "schema": { "$ref": "common.json#/$defs/schemaVersion" },
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "description": "\"Planstand 2\", \"Index b\".", "type": "string" },
+        "from": { "description": "From whom it came.", "type": "string" },
+        "received": { "description": "When it came.", "$ref": "common.json#/$defs/time" },
+        "note": { "description": "A note.", "type": "string" },
+        "previous": { "description": "The plan state it replaces.", "$ref": "common.json#/$defs/id" },
+        "files": { "description": "Its files.", "type": "array", "items": { "$ref": "#/$defs/file" } },
+        "stage": {
+          "description": "What this delivery is for: the stage of the work it was made at. Since 0.4.",
+          "$ref": "#/$defs/stage"
+        },
+        "model": {
+          "description": "The source model this delivery is a version of, where its files are exports of one model that is delivered again and again. Since 0.4.",
+          "$ref": "#/$defs/model"
+        }
+      },
+      "required": ["schema", "id", "files"],
+      "additionalProperties": true
+    },
+    "stage": {
+      "description": "The stage of the work a delivery was made at, and so what it is for: `concept` (a first design, a feasibility study), `permit` (the design a building permit is applied for with), `tender` (the design works are put out to tender on), `bid` (a contractor's bid, priced on the tendered or its own design), `design` (the detailed design the works are built from), `construction` (updated while the works are under way), `asBuilt` (the building as handed over). A national stage carries its country, `<country>:<stage>` (`de:hoai-lph-5`, the fifth work stage of the German fee scale HOAI); any other value is kept. A stage is not a `phase`: `phase` says of one item whether it stands and stays, goes or is to be built (common.json `phase`), the stage says of the whole delivery when in the work it was made. An as-built delivery marks what now stands `existing`; that does not make it an item that stood before the works. Since 0.4.",
+      "anyOf": [
+        { "enum": ["concept", "permit", "tender", "bid", "design", "construction", "asBuilt"] },
+        { "$ref": "common.json#/$defs/newerValue" }
+      ]
+    },
+    "model": {
+      "description": "The source model a delivery is a version of. A model's ids are scoped by the model: the ids an item has in a source (its `source.ids`, an IFC GlobalId) are compared only with ids from plan states of the same model, the same `scheme` and `project`, never across models, so that two models that happen to share an id, or one model copied into two projects, are never taken for one. A reader that matches the items of a newer plan state to those of an earlier one does so only within one model. Since 0.4.",
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "description": "The kind of model, as an item's `source.kind` names it: `ifc`. Any other value is kept.",
+          "anyOf": [{ "enum": ["ifc"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "project": {
+          "description": "The model's own id of itself, which stays from one export to the next: for IFC the GlobalId of its `IfcProject`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "application": { "description": "The application the model is authored in, with its version, as the export names it: \"ArchiModell 2026\".", "type": "string" }
+      },
+      "required": ["scheme", "project"],
+      "additionalProperties": true
+    },
+    "file": {
+      "description": "A file of a plan state.",
+      "type": "object",
+      "properties": {
+        "hash": { "description": "Its content's hash, as the store keeps it.", "$ref": "common.json#/$defs/hash" },
+        "name": { "description": "Its name as received: \"eg.dwg\".", "type": "string" },
+        "storey": {
+          "description": "The storey it shows, where it shows one (\"EG\"); a section, an elevation or a site plan shows none.",
+          "type": "string"
+        },
+        "transform": { "$ref": "#/$defs/transform" }
+      },
+      "required": ["hash", "name"],
+      "additionalProperties": true
+    },
+    "transform": {
+      "description": "From a file's coordinates into the frame: scaled to millimetres, turned about its origin, moved. Absent where the file is in the frame's own coordinates.",
+      "type": "object",
+      "properties": {
+        "scale": { "description": "Millimetres per unit of the source: 1000 for a drawing in metres.", "type": "number", "exclusiveMinimum": 0 },
+        "rotation": { "description": "Degrees counter-clockwise.", "type": "number", "default": 0 },
+        "offset": {
+          "description": "Then moved by, mm.",
+          "type": "array",
+          "prefixItems": [{ "type": "number" }, { "type": "number" }],
+          "items": false,
+          "minItems": 2,
+          "default": [0, 0]
+        },
+        "height": { "description": "Its heights moved by, mm.", "type": "number", "default": 0 },
+        "proposed": { "description": "Found automatically and not yet confirmed.", "type": "boolean", "default": false }
+      },
+      "required": ["scale"],
+      "additionalProperties": true
+    }
+  }
+}

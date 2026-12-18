@@ -8,7 +8,7 @@ This is the canonical repository for the specification, JSON Schemas, fictional 
 the `bzf` program that checks, packs and signs projects ("Checking").
 The schemas are the source of truth; implementations derive their own calculation models from them.
 
-**Specification edition: 0.4.1.** [CHANGELOG.md](CHANGELOG.md) lists what changed since 0.1.0. The document schemas
+**Specification edition: 0.5.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed since 0.1.0. The document schemas
 describe BZF 1.x. Some schemas are stable and others are drafts, as listed below. Drafts can still change
 incompatibly before specification 1.0; stable schemas retain their compatibility promise. Pin a release tag or
 commit for reproducible integrations. See [VERSIONING.md](VERSIONING.md) for versioning and compatibility, and [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
@@ -26,7 +26,7 @@ maps the building data to EPBD and iSFP information requirements. The EPBD datas
 | [`result.json`](schema/bzf/1/result.json) | A result record `Ergebnisse/<app>/<title>/ergebnis.json`: the figures a method worked out, the documents they were made from, the program and kernel version, its settings and what the method assumed | draft |
 | [`project.json`](schema/bzf/1/project.json) | The root document: the frame (north, origin, CRS, NHN datum), buildings, plan states | stable |
 | [`common.json`](schema/bzf/1/common.json) | Ids, hashes, times, dates, versions, points, open values, sources, constructions, products, identifiers, addresses, carriers, services, money, document classes, conflicts | stable |
-| [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls (also the wall between two parts), spaces, slabs, openings (with Uw, the glazing's own Ug, g, glazing), roofs, roof openings, dormers, elements, neighbours; its technical building systems | draft |
+| [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls (also the wall between two parts), spaces, slabs, openings (with Uw, the glazing's own Ug, g, glazing), roofs (plates, or a roof as drawn with its slopes), roof openings, dormers, elements, neighbours; its technical building systems (a PV array or collectors on the plate, slope or wall they lie on) | draft |
 | [`plan-state.json`](schema/bzf/1/plan-state.json) | A plan state `plans/<id>.json`: its files by hash with their transforms, the stage of the work it is for and the source model it is a version of | draft |
 | [`plan-import.json`](schema/bzf/1/plan-import.json) | An import's result `imports/<id>.json`, with its lineage, the solids its elements came as and what it did to the items of its model (`outcome`) | draft |
 | [`roadmap.json`](schema/bzf/1/roadmap.json) | A renovation roadmap `roadmaps/<id>.json` (renovation passport, iSFP): steps, measures and their changes to the building, targets, assumptions | draft |
@@ -468,7 +468,7 @@ These rules apply from specification edition 0.x onward. A reader or writer of b
    needs a newer one than the schema versions say.
 
 Versions: the store format (`bzf/1` in the project file and every revision) changes with the folder or the store; each
-document's `schema` (`"1.0"`) changes with the document, a minor version only adding; the spec edition (`0.4.1`
+document's `schema` (`"1.0"`) changes with the document, a minor version only adding; the spec edition (`0.5.0`
 now) changes with the text, a patch edition never changing a schema. A stable schema changes only by additions within its major version.
 
 ## Checking
@@ -481,7 +481,8 @@ Install the Rust toolchain specified in `tools/rust-toolchain.toml`, then run fr
 
 This checks schema validity, reference resolution, extensibility, positive and negative document fixtures, and the
 fictional examples, including references between renovation measures and costs, that the documents the
-additions of 0.4.0 touch are still valid against the schemas of 0.3.0, so that a reader of that edition reads them,
+additions of 0.4.0 touch are still valid against the schemas of 0.3.0 and those 0.5.0 adds against the schemas of
+0.4.0, so that a reader of the edition before reads them,
 and that no name the last released edition typed is gone (VERSIONING.md). Schema references are registered
 locally; validation does not fetch schemas from the internet. Rust dependencies may need downloading on the first run.
 The check does not require any Bauzertifikate application or private repository.
@@ -605,4 +606,4 @@ Bauzertifikate lesen und schreiben. Ein Projekt liegt als Ordner vor oder als ei
 Gebäudedokument beschreibt das Gebäude immer so, wie es steht; geplante Sanierungsschritte stehen im Fahrplan.
 Die Schemas und Beispiele sind frei verfügbar; Beiträge und Forks sind willkommen.
 Mit dem Programm `bzf` in diesem Repository lässt sich ein Projekt prüfen, packen, entpacken und ein Ergebnis signieren.
-Die Spezifikation ist in Version 0.4.1, mit ausdrücklich gekennzeichneten stabilen und vorläufigen Teilen.
+Die Spezifikation ist in Version 0.5.0, mit ausdrücklich gekennzeichneten stabilen und vorläufigen Teilen.
