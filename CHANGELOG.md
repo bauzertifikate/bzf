@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+A system can lie on a roof as drawn. Until now `system.on` could name only a roof plate or a wall, and a part whose
+roof is drawn (`roof`: a shape, free planes or faces) has no plates, so a PV array or collectors on such a roof had
+nothing to name.
+
+- `part.roofSlopes` (building): the slopes of the roof as drawn, each `{id, plane}`, with the plane through three
+  integer points in the building's frame like a plate's. The writer that draws the roof writes them, one for each
+  plane a storey of the part has its roof in, and keeps them in step with the roof. A slope keeps its id while it
+  faces the same way in plan and keeps its place among the slopes facing that way, whatever its pitch, heights or the
+  house's place and north. Where it no longer exists (the ridge turned, the planes facing that way became more or
+  fewer, the roof taken away or replaced by plates), it goes with its id, and the id is never given to another slope.
+  The list's order is the writer's; others keep it as it came.
+- `system.on` may name a slope; its orientation and tilt are the slope's upward normal's, as for a plate.
+
+Migration:
+
+- Optional and additive: every document valid before stays valid. A writer that uses `roofSlopes` writes building
+  `1.3`.
+- A reader that does not know `roofSlopes` keeps it as it came, and finds no plate or wall for an `on` that names a
+  slope. VERSIONING.md asks it to report that system where it changes what it works out, rather than guess its
+  orientation.
+
 ## 0.4.1 — 2026-12-06
 
 Examples only: no schema, no program and no rule changed. The schemas are identical to 0.4.0's, so a reader of

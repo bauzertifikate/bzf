@@ -115,6 +115,11 @@
           "description": "The roof as drawn: a shape, free planes or faces each over its region; its plates follow from it.",
           "$ref": "#/$defs/roof"
         },
+        "roofSlopes": {
+          "description": "The slopes of the roof as drawn (`roof`), each with an id for life, so that a system mounted on the roof (`system.on`) can name one where the part has no plates. Since 0.5.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/roofSlope" }
+        },
         "roofOpenings": {
           "description": "Openings in the part's roof: roof windows (Dachflächenfenster), skylights and light domes. Since 0.4.",
           "type": "array",
@@ -825,6 +830,16 @@
       "required": ["id"],
       "additionalProperties": true
     },
+    "roofSlope": {
+      "description": "A slope of a part's roof as drawn: one of the roof's planes, with an id for life. Its plane is the roof's own, through three integer points in the building's frame like a plate's `plane`; its pitch and the way it faces are its upward normal's. The writer that draws the roof writes the slopes, one for each plane a storey of the part has its roof in, and keeps them in step with the roof. A slope keeps its id while it stays the same slope: it faces the same way in plan and keeps its place among the slopes that face that way (from the lowest eaves up), whatever its pitch, its heights or the house's place and north. Where it no longer exists (the ridge turned, the roof's planes facing that way became more or fewer, the roof taken away or replaced by plates), it and its id go, and the id is never given to another slope. The list's order is the writer's; another program keeps the list as it came. Since 0.5.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "plane": { "$ref": "#/$defs/plane" }
+      },
+      "required": ["id", "plane"],
+      "additionalProperties": true
+    },
     "roof": {
       "description": "A roof over a building part as drawn: a shape over a rectangle of the frame, free planes, or faces each over its own region; or a newer kind of roof, kept as it came. Heights are mm like the storey levels. The shapes and free planes are convex, over each point their lowest plane; faces carry valleys and steps.",
       "anyOf": [
@@ -1070,7 +1085,7 @@
         "feeds": { "description": "The systems it supplies.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "serves": { "description": "What it serves: parts, storeys, spaces; all of the building where absent.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "location": { "description": "The space or storey it stands in.", "$ref": "common.json#/$defs/id" },
-        "on": { "description": "The roof plate or wall it is mounted on: a PV array's or collectors' orientation and tilt follow from it.", "$ref": "common.json#/$defs/id" },
+        "on": { "description": "The roof plate, slope of a roof as drawn (`roofSlopes`, since 0.5) or wall it is mounted on: a PV array's or collectors' orientation and tilt follow from it.", "$ref": "common.json#/$defs/id" },
         "product": { "$ref": "common.json#/$defs/product" },
         "values": { "description": "Further product values as the data sheet gives them (efficiencies, COP or SCOP, standing loss), each by a name its reader knows; opaque to others.", "type": "object" },
         "refrigerant": {

@@ -498,6 +498,48 @@ fn the_additions_of_0_4_are_checked() {
     }
 }
 
+/// The addition of edition 0.5: a roof as drawn with its slopes (`roofSlopes`), which a system's `on` may name.
+#[test]
+fn the_roof_slopes_of_0_5_are_checked() {
+    let s = Schemas::new();
+    let gable =
+        json!({"kind": "gable", "rect": {"x": [0, 10000], "y": [0, 8000]}, "ridge": "x", "eaves": 2750, "top": 5875});
+    let part = |slopes: Value| {
+        json!({"schema": "1.3", "id": ID, "parts": [{"id": ID, "roof": gable, "roofSlopes": slopes}],
+            "systems": [{"id": ID, "kind": "photovoltaic", "peakPower": 5, "on": "019a5e00-0000-7000-8000-0000000000f2"}]})
+    };
+    let south = json!({"id": "019a5e00-0000-7000-8000-0000000000f2", "plane": {"points": [[0, 0, 2750], [10000, 0, 2750], [0, 4000, 5875]]}});
+    let valid = [
+        part(json!([south])),
+        part(json!([south, {"id": "019a5e00-0000-7000-8000-0000000000f3",
+            "plane": {"points": [[0, 8000, 2750], [0, 4000, 5875], [10000, 8000, 2750]]}}])),
+        // A field a newer writer added to a slope is kept.
+        part(
+            json!([{"id": "019a5e00-0000-7000-8000-0000000000f2", "plane": {"points": [[0, 0, 2750], [10000, 0, 2750], [0, 4000, 5875]]}, "label": "Süd"}]),
+        ),
+        part(json!([])),
+    ];
+    for doc in valid {
+        let errors = s.errors("building", &doc);
+        assert!(errors.is_empty(), "{doc}: {errors:?}");
+    }
+    let invalid = [
+        part(json!([{"id": "019a5e00-0000-7000-8000-0000000000f2"}])),
+        part(json!([{"plane": {"points": [[0, 0, 2750], [10000, 0, 2750], [0, 4000, 5875]]}}])),
+        part(json!([{"id": "S1", "plane": {"points": [[0, 0, 2750], [10000, 0, 2750], [0, 4000, 5875]]}}])),
+        part(
+            json!([{"id": "019a5e00-0000-7000-8000-0000000000f2", "plane": {"points": [[0, 0, 2750], [10000, 0, 2750]]}}]),
+        ),
+        part(
+            json!([{"id": "019a5e00-0000-7000-8000-0000000000f2", "plane": {"points": [[0, 0, 2750.5], [10000, 0, 2750], [0, 4000, 5875]]}}]),
+        ),
+        part(json!({"id": "019a5e00-0000-7000-8000-0000000000f2"})),
+    ];
+    for doc in invalid {
+        assert!(!s.errors("building", &doc).is_empty(), "{doc} passed");
+    }
+}
+
 /// A building with one storey holding `spaces`, and one construction whose single layer is `layer`.
 fn facts(spaces: Value, layer: Value) -> Value {
     json!({"schema": "1.2", "id": ID,
