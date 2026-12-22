@@ -530,6 +530,13 @@ fn an_opening_is_counted_whole_by_its_area() {
     assert_eq!(area(&office, window), Some(width * height / 1e6));
     assert_eq!(amount(&office, window, CONCRETE), Amount::Open, "an opening holds no material");
     assert_eq!(area(&office, COLUMN), None, "no opening");
+    // One with an outline has the outline's area: a triangle fills half its box.
+    let gable = with_building(|b| {
+        let openings = ground_storey(b)["openings"].as_array_mut().unwrap();
+        let opening = openings.iter_mut().find(|o| o["id"] == window).unwrap();
+        opening["outline"] = json!([[0, 0], [width as i64, 0], [0, height as i64]]);
+    });
+    assert_eq!(area(&gable, window), Some(width * height / 2e6));
     let shut = with_building(|b| ground_storey(b)["openings"][0]["width"] = json!(0));
     assert_eq!(area(&shut, window), None, "no width: what the method assumes");
 

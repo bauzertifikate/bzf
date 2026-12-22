@@ -42,8 +42,14 @@
           "additionalProperties": { "$ref": "common.json#/$defs/documentClass" }
         },
         "needs": {
-          "description": "The lowest edition of this specification a reader has to know to read everything in the project (\"0.6.0\"), once something needs a newer one than the documents' schema versions say. A reader of a lower edition opens the project read-only and says why. Until 0.5 it was the version of the app that wrote it.",
-          "type": "string"
+          "description": "The lowest app version that reads everything in the project, once something needs a newer one than the schema version says. Of use only among one vendor's apps: a writer of 0.6 or later writes `needsEdition`.",
+          "type": "string",
+          "deprecated": true
+        },
+        "needsEdition": {
+          "description": "The lowest edition of this specification a reader has to know to read everything in the project (\"0.6.0\"), once something needs a newer one than the documents' schema versions say. A reader of a lower edition opens the project read-only and says why. Since 0.6.",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
         }
       },
       "required": ["schema", "id", "frame"],

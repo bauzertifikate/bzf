@@ -79,8 +79,12 @@ fn a_hole_lies_in_its_space() {
         }))
     };
     assert!(hole(json!([[1000, 1000], [2000, 1000], [2000, 2000]])).is_empty());
-    assert!(told(&hole(json!([[9000, 1000], [12000, 1000], [12000, 2000]])), "lies outside its outline"));
+    assert!(told(&hole(json!([[9000, 1000], [12000, 1000], [12000, 2000]])), "do not lie inside its outline"));
     assert!(told(&hole(json!([[1000, 1000], [2000, 2000], [2000, 1000], [1000, 2000]])), "is no simple ring"));
+    // Coordinates no building has: an error, and no arithmetic that overflows.
+    let far = i64::MAX;
+    assert!(told(&hole(json!([[-far, -far], [far, -far], [far, far]])), "is no simple ring"));
+    assert!(told(&hole(json!([[i64::MIN, 0], [far, 0], [0, far]])), "is no simple ring"));
 }
 
 #[test]
@@ -90,6 +94,11 @@ fn a_reference_names_an_item_of_its_kind() {
         b["parts"][0]["storeys"][0]["walls"][0]["construction"] = storey;
     }));
     assert!(told(&found, "in `construction`, which is one of the storeys, not of the constructions"), "{found:?}");
+    let host = contradictions(&house(|b| {
+        let storey = b["parts"][0]["storeys"][0]["id"].clone();
+        b["parts"][0]["storeys"][0]["openings"][0]["host"] = storey;
+    }));
+    assert!(told(&host, "in `host`, which is one of the storeys"), "{host:?}");
 }
 
 #[test]
@@ -125,6 +134,10 @@ fn a_reader_is_told_what_is_not_stated_and_not_known() {
     let named = |name: &str| notes(&house(|b| b["systems"][0][name] = json!(1)));
     assert!(told(&named("soundPower"), "holds the member \"soundPower\""));
     assert!(named("muster:soundPower").is_empty());
+    // A country's prefix and the format's own are no vendor's.
+    assert!(told(&named("de:soundPower"), "holds the member") && told(&named("bzf:soundPower"), "holds the member"));
+    let upper = notes(&house(|b| b["systems"][0]["id"] = json!("019A5E00-0000-7000-8000-0000000000FF")));
+    assert!(told(&upper, "1 ids have upper-case letters"), "{upper:?}");
 
     // A change by place in a list, without what was there.
     let change = |change: Value| {

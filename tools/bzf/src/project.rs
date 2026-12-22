@@ -9,6 +9,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::Path;
+use unicode_normalization::UnicodeNormalization;
 
 /// A project's files by their paths in the folder, with `/` between the parts.
 pub type Tree = BTreeMap<String, Vec<u8>>;
@@ -571,8 +572,9 @@ pub fn snapshot(tree: &Tree) -> Tree {
 pub struct Sharing {
     /// The photos go too: they show people's homes, so they go only when chosen.
     pub photos: bool,
-    /// The documents the owner's consent covers (party.json, a consent's `documents`): paths under `Daten/` or
-    /// prefixes of them, and paths in the folder for results. Everything a share may hold where there is none.
+    /// What the owner's consent covers (party.json, a consent's `documents`): paths or their prefixes, of a document
+    /// from `Daten/` on (`buildings/`), of a received file or a result from the project folder on (`Dokumente/`,
+    /// `Ergebnisse/`). Everything a share may hold where there is none.
     pub covers: Option<Vec<String>>,
 }
 
@@ -588,7 +590,8 @@ fn prefix_of(prefix: &str, path: &str) -> bool {
 }
 
 /// What the consent `id` of one of the project's parties lets a share hold on `today` (`YYYY-MM-DD`); an error where
-/// there is none of that id, or it was withdrawn or holds no longer.
+/// there is none of that id, it was withdrawn or holds no longer, or something of it is in conflict, which a person
+/// has to settle before anyone relies on it.
 pub fn consented(tree: &Tree, id: &str, today: &str) -> Result<Option<Vec<String>>, String> {
     let documents = documents(tree);
     let parties = documents.iter().filter(|(path, _)| path.starts_with("parties/")).map(|(_, doc)| doc);
@@ -596,20 +599,81 @@ pub fn consented(tree: &Tree, id: &str, today: &str) -> Result<Option<Vec<String
     let Some(consent) = consents.into_iter().find(|c| c["id"].as_str() == Some(id)) else {
         return Err(format!("no party of the project gave a consent {id}"));
     };
-    if let Some(withdrawn) = consent["withdrawn"].as_str() {
-        return Err(format!("the consent {id} was withdrawn on {withdrawn}"));
+    if conflicting(consent) {
+        return Err(format!("the consent {id} holds a conflict nobody has settled"));
     }
-    if let Some(until) = consent["until"].as_str().filter(|until| *until < today) {
-        return Err(format!("the consent {id} held until {until}"));
+    match &consent["withdrawn"] {
+        Value::Null => {}
+        withdrawn => return Err(format!("the consent {id} was withdrawn: {withdrawn}")),
     }
-    let covered = consent["documents"].as_array();
-    Ok(covered.map(|paths| paths.iter().filter_map(Value::as_str).map(String::from).collect()))
+    match &consent["until"] {
+        Value::Null => {}
+        Value::String(until) if until.as_str() >= today => {}
+        until => return Err(format!("the consent {id} held until {until}")),
+    }
+    match &consent["documents"] {
+        Value::Null => Ok(None),
+        Value::Array(paths) => Ok(Some(paths.iter().filter_map(Value::as_str).map(String::from).collect())),
+        _ => Err(format!("the consent {id} does not say which documents it covers")),
+    }
 }
 
-/// The class of a received file (received.json `class`): stated, or `commercial` for a contract, else `building`.
+/// Whether `value` holds a conflict, at any depth.
+fn conflicting(value: &Value) -> bool {
+    match value {
+        Value::Object(map) => map.contains_key("$conflict") || map.values().any(conflicting),
+        Value::Array(list) => list.iter().any(conflicting),
+        _ => false,
+    }
+}
+
+/// The class of a received file (received.json `class`): stated, or `commercial` for a contract or a bill, else
+/// `building`.
 fn class_of_file(file: &Value) -> &str {
-    let by_type = if file["type"] == "contract" { "commercial" } else { "building" };
+    let money = file["type"] == "contract" || file["type"] == "bill";
+    let by_type = if money { "commercial" } else { "building" };
     file.get("class").map_or(by_type, |class| class.as_str().unwrap_or_default())
+}
+
+/// The folders of a project that hold received files, and no other: a file listed in another stays behind.
+const RECEIVED: [&str; 3] = ["Zeichnungen", "Fotos", "Dokumente"];
+
+/// A file's name as names are compared (received.json `name`): NFC-normalised, without regard to case.
+fn same_name(name: &str) -> String {
+    name.nfc().flat_map(char::to_lowercase).nfc().collect()
+}
+
+/// The texts `value` is or, in conflict, may turn out to be.
+fn texts(value: &Value) -> Vec<&str> {
+    let either = value["$conflict"]["values"].as_array().into_iter().flatten().filter_map(Value::as_str);
+    value.as_str().into_iter().chain(either).collect()
+}
+
+/// The received files of `tree` that may leave the organisation by what `received` (received.json) says of them. A
+/// name received again in place has a newer entry after the older, and the newest says what holds for the file. An
+/// entry in conflict keeps its file back.
+fn passed_on<'t>(tree: &'t Tree, received: &Value, sharing: &Sharing) -> Vec<&'t str> {
+    let mut newest: BTreeMap<(&str, String), &Value> = BTreeMap::new();
+    for file in received["files"].as_array().into_iter().flatten() {
+        for folder in texts(&file["folder"]) {
+            for name in texts(&file["name"]) {
+                newest.insert((folder, same_name(name)), file);
+            }
+        }
+    }
+    let goes = |path: &str| {
+        let Some((folder, name)) = path.split_once('/').filter(|(folder, _)| RECEIVED.contains(folder)) else {
+            return false;
+        };
+        let Some(file) = newest.get(&(folder, same_name(name))) else { return false };
+        let photo = folder == "Fotos" || file["role"] == "photos" || file["type"] == "photo";
+        !conflicting(file)
+            && class_of_file(file) == "building"
+            && file["mayPassOn"] != false
+            && (sharing.photos || !photo)
+            && sharing.covers(path)
+    };
+    tree.keys().map(String::as_str).filter(|path| goes(path)).collect()
 }
 
 /// What of a project may leave its organisation (README, "Privacy" and "Passing on"): the project file, the documents
@@ -628,20 +692,8 @@ pub fn share(tree: &Tree, schemas: &Schemas, sharing: &Sharing) -> Tree {
             names.insert(format!("Daten/{path}"));
         }
     }
-    let received = documents.get("received.json").filter(|_| sharing.covers("received.json"));
-    // A name received again in place has a newer entry after the older: the newest says what holds for the file.
-    let mut newest: BTreeMap<(&str, &str), &Value> = BTreeMap::new();
-    for file in received.into_iter().flat_map(|doc| doc["files"].as_array()).flatten() {
-        if let (Some(folder), Some(name)) = (file["folder"].as_str(), file["name"].as_str()) {
-            newest.insert((folder, name), file);
-        }
-    }
-    for ((folder, name), file) in newest {
-        let photo = folder == "Fotos" || file["role"] == "photos";
-        if class_of_file(file) == "building" && file["mayPassOn"] != false && (sharing.photos || !photo) {
-            names.insert(format!("{folder}/{name}"));
-        }
-    }
+    let received = documents.get("received.json");
+    names.extend(received.into_iter().flat_map(|doc| passed_on(tree, doc, sharing)).map(String::from));
     for (record, signatures) in results(tree) {
         if !sharing.covers(record) {
             continue;

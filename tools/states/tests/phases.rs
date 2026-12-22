@@ -11,11 +11,15 @@ fn vectors() -> Value {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
-/// The ids of the walls and openings of a building.
+/// The ids of the walls, dormers and openings of a building.
 fn held(building: &Value) -> BTreeSet<String> {
-    let storey = &building["parts"][0]["storeys"][0];
-    let items = ["walls", "openings"].into_iter().flat_map(|key| storey[key].as_array().into_iter().flatten());
-    items.map(|item| item["id"].as_str().unwrap().to_string()).collect()
+    let part = &building["parts"][0];
+    let list = |holder: &Value, key: &str| holder[key].as_array().cloned().unwrap_or_default();
+    let dormers = list(part, "dormers");
+    let mut items = [list(&part["storeys"][0], "walls"), list(&part["storeys"][0], "openings")].concat();
+    items.extend(dormers.iter().flat_map(|dormer| list(dormer, "openings")));
+    items.extend(dormers);
+    items.iter().map(|item| item["id"].as_str().unwrap().to_string()).collect()
 }
 
 fn ids(list: &Value) -> BTreeSet<String> {
@@ -38,7 +42,7 @@ fn the_items_of_the_vectors_count_as_they_say() {
             assert!(counted.keys().all(|id| held(building).contains(id)), "{about}");
         }
     }
-    assert_eq!(cases.len(), 9);
+    assert_eq!(cases.len(), 10);
 }
 
 #[test]
@@ -50,6 +54,47 @@ fn an_item_left_out_says_why() {
     assert_eq!(after[&id("11")], LeftOut::BeingRemoved);
     assert_eq!(after[&id("21")], LeftOut::With(id("11")));
     assert_eq!(counted(with_openings, When::Standing).left_out[&id("12")], LeftOut::BeingBuilt);
+}
+
+#[test]
+fn a_dormer_left_out_takes_its_openings_along() {
+    let id = |n: u32| format!("019a5e09-0000-7000-8000-{n:012x}");
+    let dormer = json!({"id": id(0x30), "phase": "demolished", "openings": [{"id": id(0x31)}, {"id": id(0x32), "phase": "existing"}]});
+    let building = json!({"schema": "1.4", "id": id(2), "parts": [{"id": id(3), "dormers": [dormer]}]});
+    let after = counted(&building, When::After);
+    assert_eq!(after.building["parts"][0]["dormers"], json!([]));
+    assert_eq!(after.left_out[&id(0x30)], LeftOut::BeingRemoved);
+    assert_eq!(after.left_out[&id(0x31)], LeftOut::With(id(0x30)));
+    assert_eq!(after.left_out[&id(0x32)], LeftOut::With(id(0x30)));
+    assert!(after.unstated.is_empty());
+}
+
+/// A long chain, each component of the next, the innermost first, is walked once and not once per link.
+#[test]
+fn a_long_chain_is_left_out_whole() {
+    let id = |n: usize| format!("019a5e09-0000-7000-8000-{n:012x}");
+    const LINKS: usize = 20_000;
+    let link = |n: usize| match n {
+        n if n + 1 == LINKS => json!({"id": id(n), "kind": "column", "phase": "demolished"}),
+        n => json!({"id": id(n), "kind": "column", "phase": "existing", "of": id(n + 1)}),
+    };
+    let components: Vec<Value> = (0..LINKS).map(link).collect();
+    let building =
+        json!({"schema": "1.4", "id": id(LINKS), "parts": [{"id": id(LINKS + 1), "components": components}]});
+    let started = std::time::Instant::now();
+    assert_eq!(counted(&building, When::After).left_out.len(), LINKS);
+    assert!(started.elapsed().as_secs() < 10, "{:?}", started.elapsed());
+}
+
+/// A private member a change writes makes no state unknown; a member without a vendor's name does.
+#[test]
+fn a_private_member_makes_no_state_unknown() {
+    let line = |name: &str| format!("019a at `/` holds the member \"{name}\", which this reader does not know");
+    assert!(bzf_states::private_member(&line("muster:soundPower")));
+    for name in ["soundPower", "de:soundPower", "bzf:soundPower", ":soundPower"] {
+        assert!(!bzf_states::private_member(&line(name)), "{name}");
+    }
+    assert!(!bzf_states::private_member("019a at `/kind` is \"muster:pump\", a value this reader does not know"));
 }
 
 /// A change that says what the field `was` applies to that value only, compared as canonical JSON compares it.

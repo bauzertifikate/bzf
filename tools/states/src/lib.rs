@@ -548,6 +548,19 @@ impl Knowledge {
     }
 }
 
+/// Whether a line of [`Knowledge::unknown`] tells of a private member, `<vendor>:<name>` (README, "Private names"): its
+/// vendor has three characters or more, since a prefix of two is a country's, and is not `bzf`, which is the format's.
+/// Such a member is for its vendor to read, so it makes no state unknown.
+pub fn private_member(line: &str) -> bool {
+    let name = line.split_once(" holds the member \"").and_then(|(_, rest)| rest.split_once('"'));
+    name.is_some_and(|(name, _)| private(name))
+}
+
+/// Whether `name` is a private one: `<vendor>:<name>`.
+pub fn private(name: &str) -> bool {
+    name.split_once(':').is_some_and(|(vendor, _)| vendor.chars().count() > 2 && vendor != "bzf")
+}
+
 /// The role an id has in a derivation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
@@ -1014,7 +1027,7 @@ impl Run<'_> {
         }
         if let Some(knows) = self.reader.knows {
             let new = |doc: &Value| -> Vec<String> {
-                knows.unknown(doc).into_iter().filter(|f| !self.base.unread.contains(f)).collect()
+                knows.unknown(doc).into_iter().filter(|f| !self.base.unread.contains(f) && !private_member(f)).collect()
             };
             if !new(&self.doc).is_empty() {
                 let (at, what) = self.first(&start, changes, whole, &new);

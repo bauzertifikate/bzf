@@ -722,27 +722,47 @@ fn a_share_keeps_what_may_not_be_passed_on() {
     let mut whole = house();
     let mut received = json_of(&whole, "Daten/received.json");
     let hash = "a".repeat(64);
-    let mut add = |name: &str, more: Value| {
-        let mut file = json!({"id": "019a5e00-0000-7000-8000-0000000000aa", "name": name, "folder": "Dokumente",
+    let mut add = |folder: &str, name: &str, more: Value| {
+        let mut file = json!({"id": "019a5e00-0000-7000-8000-0000000000aa", "name": name, "folder": folder,
             "sha256": hash, "received": "2026-12-01T10:00:00+01:00"});
         file.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
         received["files"].as_array_mut().unwrap().push(file);
-        whole.insert(format!("Dokumente/{name}"), b"%PDF".to_vec());
+        whole.entry(format!("{folder}/{name}")).or_insert(b"%PDF".to_vec());
     };
-    add("Grundriss.pdf", json!({}));
-    add("Vertrag.pdf", json!({"type": "contract"}));
-    add("Vollmacht.pdf", json!({"class": "party"}));
-    add("Preise.pdf", json!({"class": "de:geheim"}));
-    add("Statik.pdf", json!({"mayPassOn": true}));
-    add("Statik.pdf", json!({"mayPassOn": false}));
-    add("Gasabrechnung 2025.pdf", json!({}));
-    received["files"]
-        .as_array_mut()
-        .unwrap()
-        .retain(|f| f["name"] != "Gasabrechnung 2025.pdf" || f["mayPassOn"] == false);
+    let conflict = |values: Value| json!({"$conflict": {"values": values}});
+    add("Dokumente", "Grundriss.pdf", json!({}));
+    add("Dokumente", "Vertrag.pdf", json!({"type": "contract"}));
+    add("Dokumente", "Rechnung.pdf", json!({"type": "bill"}));
+    add("Dokumente", "Heizkosten.pdf", json!({"type": "bill", "class": "building"}));
+    add("Dokumente", "Vollmacht.pdf", json!({"class": "party"}));
+    add("Dokumente", "Preise.pdf", json!({"class": "de:geheim"}));
+    add("Dokumente", "innen.jpg", json!({"type": "photo"}));
+    // The newest entry of a name decides, the name in whatever case or Unicode form.
+    add("Dokumente", "Statik.pdf", json!({"mayPassOn": true}));
+    add("Dokumente", "Statik.pdf", json!({"mayPassOn": false}));
+    add("Dokumente", "Pr\u{fc}fung.pdf", json!({}));
+    add("Dokumente", "pru\u{308}fung.PDF", json!({"class": "commercial"}));
+    // What is not settled does not go.
+    add("Dokumente", "Offen 1.pdf", json!({"mayPassOn": conflict(json!([false, true]))}));
+    add("Dokumente", "Offen 2.pdf", json!({"type": conflict(json!(["contract", "plan"]))}));
+    add("Dokumente", "Offen 3.pdf", json!({}));
+    add("Dokumente", "Umbenannt.pdf", json!({"name": conflict(json!(["Umbenannt.pdf", "Offen 3.pdf"]))}));
+    // An entry cannot name a file of another kind into a share.
+    add("Daten/parties", "geheim.json", json!({}));
+    add("Daten/costs", "kosten.json", json!({}));
+    add("Versendet/2026-10-20 Energieausweis", "versand.json", json!({}));
+    add(".bauzertifikate", "x", json!({}));
     put(&mut whole, "Daten/received.json", &received);
     let files = |tree: &Tree| -> Vec<String> { tree.keys().filter(|k| k.starts_with("Dokumente/")).cloned().collect() };
-    assert_eq!(files(&share(&whole, &schemas, &Sharing::default())), ["Dokumente/Grundriss.pdf"]);
+    assert_eq!(
+        files(&share(&whole, &schemas, &Sharing::default())),
+        ["Dokumente/Grundriss.pdf", "Dokumente/Heizkosten.pdf"]
+    );
+    let shared = share(&whole, &schemas, &Sharing { photos: true, covers: None });
+    for left in ["Daten/parties/", "Daten/costs/", "Versendet/", ".bauzertifikate/"] {
+        assert!(!shared.keys().any(|name| name.starts_with(left)), "{left} is in the share");
+    }
+    assert!(shared.contains_key("Dokumente/innen.jpg"));
 
     // By a consent: the example's covers what it names, and nothing else goes but the project's root.
     const PARTY: &str = "Daten/parties/019a5e00-0000-7000-8000-000000000030.json";
@@ -757,6 +777,23 @@ fn a_share_keeps_what_may_not_be_passed_on() {
     let roadmap = "Daten/roadmaps/019a5e00-0000-7000-8000-00000000002c.json";
     assert_eq!(names, [BUILDING, "Daten/project.json", roadmap, "Haus am Hang.bzfproj"]);
 
+    // A received file goes by its own path, not by the list that names it.
+    for (covers, held) in [("received.json", 0), ("Dokumente/", 2), ("Dokumente/Grundriss.pdf", 1)] {
+        let shared = share(&whole, &schemas, &Sharing { photos: false, covers: Some(vec![covers.into()]) });
+        assert_eq!(files(&shared).len(), held, "{covers}");
+    }
+
+    for (field, value) in [
+        ("documents", conflict(json!([["buildings/"], ["roadmaps/"]]))),
+        ("withdrawn", conflict(json!([null, "2026-12-01T10:00:00+01:00"]))),
+        ("until", conflict(json!(["2027-12-01", "2026-01-01"]))),
+    ] {
+        let mut unsettled = party.clone();
+        unsettled["consents"][0][field] = value;
+        put(&mut whole, PARTY, &unsettled);
+        assert!(consented(&whole, CONSENT, "2026-12-22").is_err(), "{field}");
+    }
+    put(&mut whole, PARTY, &party);
     assert!(consented(&whole, "019a5e00-0000-7000-8000-000000000032", "2026-12-22").is_err());
     party["consents"][0]["until"] = json!("2026-12-22");
     put(&mut whole, PARTY, &party);

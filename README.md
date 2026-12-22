@@ -87,11 +87,16 @@ example project as a share. Its rules:
   held, those about people and money too. A share holds exactly: the project file, the documents under `Daten/` of
   the class `building`, the received files that `received.json` names, and the result records with the signatures
   beside them and the files they name. It holds nothing from `Versendet/`, whose issues name recipients.
-  - A received file goes along only where its `class` is `building` (absent, it is, but for a `contract`, which is
-    `commercial`) and its `mayPassOn` is not false. A class the writer does not know stays behind.
-  - Photos stay behind unless the person sharing chose them: they show how people live.
+  - A received file goes along only where it lies in `Zeichnungen/`, `Fotos/` or `Dokumente/`, its `class` is
+    `building` (absent, it is, but for a `contract` or a `bill`, which are `commercial`) and its `mayPassOn` is not
+    false. The newest entry of its name decides, names compared as `received.json` says (NFC, without regard to
+    case). A class the writer does not know stays behind, and so does a file whose entry holds an unsettled conflict.
+  - Photos stay behind unless the person sharing chose them, because they show how people live: whatever lies in
+    `Fotos/`, has the `role` `photos` or the `type` `photo`.
   - Where a consent names what it covers (`party.json` `consents[].documents`), the share holds the project file, the
-    root and what the consent covers, and nothing else. A consent withdrawn, or past its last day, covers nothing.
+    root (`project.json`) and what the consent covers, and nothing else: a document, a received file and a result each
+    only where the consent names it or the folder it lies in. A consent that is withdrawn, past its last day or in
+    conflict covers nothing.
   - A document goes whole or not at all. It is never redacted, so that its hash stays the one the results name.
     `received.json` therefore still lists the files left behind, by name and hash: the person sharing should know it.
     Energy prices in a roadmap's `assumptions` are general market prices; what an organisation pays or asks is
@@ -151,9 +156,11 @@ So every program that works on a project can add to it, whatever it reads of it.
   takes one out, so that a document read and written back keeps its content and its hash.
 - **Private names.** A program that needs a member or a value the format does not have names it `<vendor>:<name>`, its
   own name before the colon in lower-case letters, digits and hyphens, three characters or more (`muster:soundPower`),
-  which no country code can be. BZF never defines a member with a colon in its name, so a private name can never
-  clash with a later edition; a name without a colon can. What a private name means is its vendor's to document. Other
-  programs keep it (the compatibility rule) and do not read it. Larger content of a program's own goes into a document
+  which no country code can be. The prefix `bzf:` is the format's own ([`item-values.json`](schema/bzf/1/item-values.json)
+  uses it), and BZF defines no other name with a colon, so a private name can never clash with a later edition; a name
+  without a colon can. What a private name means is its vendor's to document. Other
+  programs keep it (the compatibility rule) and do not read it; a private member makes no state unknown to them
+  ("Deriving a state"), a private value where the format has a list of values does. Larger content of a program's own goes into a document
   of its own, in a folder of its name under `Daten/`. What others need too belongs in the format: propose it
   ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Conflicts.** The store's merge keeps a value two writers changed differently as `{"$conflict": {"base", "values"}}`
@@ -213,7 +220,7 @@ So every program that works on a project can add to it, whatever it reads of it.
     the building states: its amount is open, and noted. Two deliveries of one material covering one item are an error, and so
     are two of the role `reinforcement`, whatever their names. A component whose extrusion has no valid section has no
     geometry: a quantity its source states counts, else the method assumes. So no amount is taken from two sources; where solids overlap, [SOLIDS.md](SOLIDS.md) "Limits" applies. An opening, in a wall, a
-    roof or a dormer, holds no material: it is counted as a whole, by its product, by its area (width × height, in m²)
+    roof or a dormer, holds no material: it is counted as a whole, by its product, by its area (its `outline`'s, else width × height, in m²)
     and its count, one; a curtain wall's field runs to its members' axes, and its members count as components.
   - **Building services** for a life-cycle assessment: lifts, escalators and tanks; a lift's usage category and
     efficiency class (VDI 4707-1), rated load, speed, stops and travel; the refrigerant any system holds, with its
@@ -461,7 +468,8 @@ So every program that works on a project can add to it, whatever it reads of it.
      derivation reads (`changes`, `base`, `affects`, `steps`, `measures`) are not as its schema says, or whose `id` is
      not its file's (broken). A state whose changes leave a value of a closed set, or a member, that the reader's
      edition of the building's schema does not name, at a place they wrote, is unknown to that reader: a state is its
-     difference to the building, and a difference the reader cannot read is no state it can show. Within a variant
+     difference to the building, and a difference the reader cannot read is no state it can show. A private member
+     (`<vendor>:<name>`, "Private names") is no such difference: it says nothing to other readers. Within a variant
      and over a roadmap's steps up to the one asked for, anything the reader cannot tell makes the state unknown,
      whatever else fails in it.
   4. *What the state rests on.* The documents the derivation read, each once: the building, the variants met through
@@ -492,8 +500,8 @@ So every program that works on a project can add to it, whatever it reads of it.
 Every document under `Daten/` has a class (`x-bzf-class` in its schema; the apps' own documents by the root's
 `classes`):
 
-- **building**: the building, its plan states and imports, roadmaps, variants, consumption, received files, result
-  records and the tables beside them.
+- **building**: the building, its plan states and imports, roadmaps, variants, consumption, the list of received
+  files, result records and the tables beside them. A received file has a class of its own (`received.json` `class`).
   Shared with another
   organisation only with the owner's consent, which the issue that passes them on names (`versand.json` `consent`).
   Even these can be personal data: a home's address, plans, photos and consumption relate to the people living in it.
@@ -513,7 +521,7 @@ These rules apply from specification edition 0.x onward. A reader or writer of b
    write them back unchanged. A known value with fields it doesn't know is kept with them.
 2. MUST open a project, document or revision of a newer major version read-only, and MUST NOT refuse it.
 3. MUST NOT migrate a document on opening; a document is written in a newer version only when it is changed.
-4. SHOULD record in the root's `needs` the lowest specification edition whose reader understands everything in the
+4. SHOULD record in the root's `needsEdition` the lowest specification edition whose reader understands everything in the
    project, once something needs a newer one than the schema versions say. A reader of an older edition
    opens the project read-only and says why.
 5. MUST name what it does not understand. A calculation lists with its results every member and every value of the
@@ -561,7 +569,7 @@ bzf verify examples/haus-am-hang/Ergebnisse/Energieberatung/Energieausweis/ergeb
 
 | Command | What it does |
 |---|---|
-| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount, a component's profile that is no simple ring, two deliveries of one material for one item, a kept solid its import does not hold, a roof plate thicker than its layers, stated surfaces beside a geometry, an opening's outline that does not fill its box, a reference to an item of another kind, a result that does not say which building it is of, a shading control or light redirection on no shading, a coil or humidifier on an exhaust unit, an import's outcome naming an item no document has or orphaned keys no earlier import of its model held), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Notes, without calling them errors, items without a `phase`, members and values this edition does not name (but private names), and changes that go through a list without `was`. Ends with 1 if a rule is broken |
+| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount, a component's profile that is no simple ring, two deliveries of one material for one item, a kept solid its import does not hold, a roof plate thicker than its layers, stated surfaces beside a geometry, an opening's outline that does not fill its box, a reference to an item of another kind, holes that do not fit their space, a result that does not say which building it is of, a shading control or light redirection on no shading, a coil or humidifier on an exhaust unit, an import's outcome naming an item no document has or orphaned keys no earlier import of its model held), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Notes, without calling them errors, items without a `phase`, ids with upper-case letters, members and values this edition does not name (but private names), and changes that go through a list without `was`. Ends with 1 if a rule is broken |
 | `bzf pack [--history \| --share [--photos] [--consent <id>]] <folder> <file.bzf>` | Writes the folder as one `.bzf` file: a snapshot without the store, `--history` with it, `--share` only what may leave the organisation: with `--photos` the photos too, with `--consent` no more than that consent covers |
 | `bzf unpack <file.bzf> <folder>` | Unpacks into a folder that is new or empty, refusing what the rules for reading refuse |
 | `bzf hash <document.json>` | The hash that results and issues name the document by ([HASHES.md](HASHES.md)) |

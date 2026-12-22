@@ -178,7 +178,7 @@ pub fn items(building: &Value) -> Vec<Item<'_>> {
 }
 
 /// The amount of an opening as a whole by its geometry (an opening in a wall, a roof opening, an opening in a dormer's
-/// wall): its area, `width` × `height` in m², in its wall's elevation or in the roof's plane; its count is one. An
+/// wall): its area in m², its `outline`'s where it has one, else `width` × `height`, in its wall's elevation or in the roof's plane; its count is one. An
 /// opening holds no material of the building: it is counted as a whole, by its product, and never by its kept solid,
 /// which is what it takes out of its wall. A curtain wall's field runs to the axes of its members, which are components
 /// of their own. None for any other item, and for an opening without a width and a height above zero: what the
@@ -189,7 +189,16 @@ pub fn area(item: &Item) -> Option<f64> {
         return None;
     }
     let (width, height) = (item.value["width"].as_i64()?, item.value["height"].as_i64()?);
-    (width > 0 && height > 0).then(|| width as f64 * height as f64 / 1e6)
+    if width <= 0 || height <= 0 {
+        return None;
+    }
+    // One that is no rectangle has its outline's area, by the shoelace formula.
+    let corner = |p: &Value| Some([p.get(0)?.as_i64()? as f64, p.get(1)?.as_i64()? as f64]);
+    let ring: Option<Vec<[f64; 2]>> = item.value["outline"].as_array().and_then(|o| o.iter().map(corner).collect());
+    let Some(ring) = ring.filter(|ring| ring.len() > 2) else { return Some(width as f64 * height as f64 / 1e6) };
+    let next = ring.iter().cycle().skip(1);
+    let twice: f64 = ring.iter().zip(next).map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum();
+    Some(twice.abs() / 2e6)
 }
 
 /// Whether `item` is a component of kind `reinforcement`: reinforcement a source models on its own.
@@ -720,6 +729,8 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
             .filter(|i| matches!(i.kind, Kind::Wall | Kind::Slab | Kind::Roof | Kind::Component))
             .map(Item::id)
             .collect();
+        // The components whose `of`, followed on, comes to an end: a long chain is walked once.
+        let mut ends: HashSet<&str> = HashSet::new();
         for item in inventory.items() {
             let id = item.id();
             if item.kind == Kind::Component {
@@ -727,13 +738,18 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
                 // `of` forms no cycle: followed from the component, it never comes back to it.
                 let mut seen: HashSet<&str> = HashSet::from([id]);
                 let mut at = v["of"].as_str();
-                while let Some(next) = at {
+                let mut cycle = false;
+                while let Some(next) = at.filter(|next| !ends.contains(next)) {
                     if !seen.insert(next) {
                         found.push(format!("{path}: component {id} is of itself through {next}: `of` forms a cycle"));
+                        cycle = true;
                         break;
                     }
                     at =
                         inventory.item(next).filter(|i| i.kind == Kind::Component).and_then(|i| i.value["of"].as_str());
+                }
+                if !cycle {
+                    ends.extend(seen);
                 }
                 if let Some(of) = v["of"].as_str().filter(|of| !hosts.contains(of) || *of == id) {
                     found.push(format!(

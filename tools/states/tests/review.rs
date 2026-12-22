@@ -135,6 +135,8 @@ fn s1_a_change_leaving_what_the_reader_does_not_know_is_unknown() {
         assert_eq!(verdict, "unknown");
         assert!(matches!(&why, Why::Unread(text) if text.contains(what)), "{why:?}");
     }
+    // A private member says nothing to other readers, and the state stays known.
+    assert!(office_with(set(&o("00a"), "muster:colour", json!("blue"))).is_ok());
     // What the building as it stands already holds that the edition does not name counts against no state.
     let mut docs = example("werkstatt-am-bach");
     let g = "019a5e01-0000-7000-8000-000000000";

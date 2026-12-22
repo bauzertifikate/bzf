@@ -1,5 +1,5 @@
-//! The names the last released edition typed stay in the schemas. For every schema of edition 0.5.0, as released
-//! (`tests/edition-0.5.0/`, copied unchanged from the tag `v0.5.0`), every name under `properties` and `$defs` at every
+//! The names the last released edition typed stay in the schemas. For every schema of edition 0.6.0, as released
+//! (`tests/edition-0.6.0/`, the schemas as the tag `v0.6.0` has them), every name under `properties` and `$defs` at every
 //! path and every `enum` value is still at the same path of the current schema, and no `required` list of the release
 //! has gained a name. A schema keeps the fields it does not know, so a name taken out by mistake still lets every
 //! document validate; only this comparison notices.
@@ -12,19 +12,11 @@ use std::path::{Path, PathBuf};
 
 /// The last released edition, whose schemas are kept in `tests/edition-<RELEASED>/`. A patch edition changes no schema
 /// (VERSIONING.md), so this stays on its x.y.0: 0.4.1 has the schemas of 0.4.0.
-const RELEASED: &str = "0.5.0";
+const RELEASED: &str = "0.6.0";
 
 /// Deliberate removals: (file, path, name, reason). A name here may be missing from the current schema; a `required`
 /// list may gain the name too.
-const REMOVED: [(&str, &str, &str, &str); 2] = [
-    (
-        "building.json",
-        "/$defs/condition/anyOf/1/required",
-        "kind",
-        "a condition of a newer kind names it: without this, `{}` and a known kind in a wrong shape were valid",
-    ),
-    ("building.json", "/$defs/roof/anyOf/1/required", "kind", "a roof of a newer kind names it, as a condition does"),
-];
+const REMOVED: [(&str, &str, &str, &str); 0] = [];
 
 fn released() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/edition-{RELEASED}"))

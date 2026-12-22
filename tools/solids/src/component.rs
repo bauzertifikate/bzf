@@ -6,11 +6,17 @@ use crate::document::{Body, Component, Point};
 use crate::{Building, Face, Kind, P2, P3, Solid, face, oriented};
 use std::collections::BTreeSet;
 
+/// The farthest a coordinate may lie from the origin, mm: a million kilometres, within which the sums here stay exact.
+const FARTHEST: u64 = 1_000_000_000_000;
+
 /// Whether the ring `ring` is simple: at least three corners, none twice, an area, and no edge meeting another but at
-/// the corner the two share. Worked out in integers, exactly.
+/// the corner the two share. Worked out in integers, exactly; a corner beyond [`FARTHEST`] is on no building.
 pub fn simple(ring: &[Point]) -> bool {
     let n = ring.len();
-    if n < 3 || ring.iter().collect::<BTreeSet<_>>().len() != n {
+    if n < 3
+        || ring.iter().flatten().any(|c| c.unsigned_abs() > FARTHEST)
+        || ring.iter().collect::<BTreeSet<_>>().len() != n
+    {
         return false;
     }
     let cross = |o: Point, a: Point, b: Point| -> i128 {

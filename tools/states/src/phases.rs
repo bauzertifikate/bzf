@@ -15,7 +15,7 @@
 //! absent phase is `new`, as those versions defined it.
 
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 /// The moment a calculation is for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,7 +36,7 @@ pub enum LeftOut {
     BeingRemoved,
     /// Its phase is a value this edition does not know.
     Unknown,
-    /// The item it is in or part of (`host`, `of`, `within`), by its id, is left out.
+    /// The item it is in or part of (`host`, `of`, `within`, or the dormer that holds it), by its id, is left out.
     With(String),
 }
 
@@ -109,6 +109,11 @@ fn lists(building: &mut Value, f: &mut impl FnMut(&mut Vec<Value>)) {
     }
 }
 
+/// The ids of the items `item` is in or part of.
+fn with(item: &Value) -> impl Iterator<Item = &str> {
+    WITH.iter().filter_map(|field| item[*field].as_str())
+}
+
 /// `building` (the building as it stands, or a state [`crate::derive()`] gives) with the items that count at `when`. A
 /// document holding conflicts is settled first.
 pub fn counted(building: &Value, when: When) -> Counted {
@@ -116,46 +121,55 @@ pub fn counted(building: &Value, when: When) -> Counted {
     let legacy = absent_is_new(&building);
     let mut stands = false;
     let mut unstated = Vec::new();
+    // What goes with an item, by the item's id.
+    let mut dependents: HashMap<String, Vec<String>> = HashMap::new();
     lists(&mut building, &mut |list| {
         for item in list.iter() {
             let phase = phase(item, legacy);
             stands |= matches!(phase, Phase::Existing | Phase::Demolished | Phase::Unstated);
+            let Some(id) = item["id"].as_str() else { continue };
             if phase == Phase::Unstated {
-                unstated.extend(item["id"].as_str().map(String::from));
+                unstated.push(id.to_string());
+            }
+            for of in with(item) {
+                dependents.entry(of.to_string()).or_default().push(id.to_string());
+            }
+            // A dormer holds its openings.
+            for held in DORMER.iter().filter_map(|key| item[*key].as_array()).flatten() {
+                dependents.entry(id.to_string()).or_default().extend(held["id"].as_str().map(String::from));
             }
         }
     });
+    let own = |item: &Value| match (phase(item, legacy), when) {
+        (Phase::Unknown, _) => Some(LeftOut::Unknown),
+        (Phase::New, When::Standing) if stands => Some(LeftOut::BeingBuilt),
+        (Phase::Demolished, When::After) => Some(LeftOut::BeingRemoved),
+        _ => None,
+    };
     let mut left_out: BTreeMap<String, LeftOut> = BTreeMap::new();
     lists(&mut building, &mut |list| {
-        list.retain(|item| {
-            let why = match (phase(item, legacy), when) {
-                (Phase::Unknown, _) => LeftOut::Unknown,
-                (Phase::New, When::Standing) if stands => LeftOut::BeingBuilt,
-                (Phase::Demolished, When::After) => LeftOut::BeingRemoved,
-                _ => return true,
-            };
-            left_out.extend(item["id"].as_str().map(|id| (id.to_string(), why)));
-            false
-        });
+        for item in list.iter() {
+            if let (Some(id), Some(why)) = (item["id"].as_str(), own(item)) {
+                left_out.insert(id.to_string(), why);
+            }
+        }
     });
     // What is in or part of an item left out goes with it, as deep as it goes.
-    loop {
-        let before = left_out.len();
-        lists(&mut building, &mut |list| {
-            list.retain(|item| {
-                let named = WITH.iter().filter_map(|field| item[*field].as_str());
-                let Some(gone) = named.into_iter().find(|id| left_out.contains_key(*id)).map(String::from) else {
-                    return true;
-                };
-                let id = item["id"].as_str().unwrap_or_default().to_string();
-                left_out.insert(id, LeftOut::With(gone));
-                false
-            });
-        });
-        if left_out.len() == before {
-            break;
+    let mut queue: VecDeque<String> = left_out.keys().cloned().collect();
+    while let Some(gone) = queue.pop_front() {
+        for id in dependents.remove(&gone).into_iter().flatten() {
+            if !left_out.contains_key(&id) {
+                left_out.insert(id.clone(), LeftOut::With(gone.clone()));
+                queue.push_back(id);
+            }
         }
     }
+    lists(&mut building, &mut |list| {
+        list.retain(|item| {
+            let named = item["id"].as_str().is_some_and(|id| left_out.contains_key(id));
+            !named && own(item).is_none() && !with(item).any(|id| left_out.contains_key(id))
+        })
+    });
     unstated.retain(|id| !left_out.contains_key(id));
     Counted { building, left_out, unstated }
 }

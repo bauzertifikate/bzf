@@ -19,15 +19,15 @@ down. The programs' version is 0.6.0.
   shape.
 - **Written down**: which items count in which state, the order of a conflict's values, private names, what a share
   holds, what a calculation has to list.
-- Document versions: building `1.4`, roadmap and result record `1.2`, variant, `received.json` and `versand.json`
-  `1.1`. [VERSIONING.md](VERSIONING.md) has a table of all of them.
+- Document versions: building `1.4`, roadmap and result record `1.2`, variant, `project.json`,
+  `received.json` and `versand.json` `1.1`. [VERSIONING.md](VERSIONING.md) has a table of all of them.
 
 ### An absent phase
 
 An item without a `phase` was `new`, so an existing house written by a program that left the field out was read as a
 building in planning. Now it is not stated: a reader takes the
 item as standing and lists that as its reading. README, "One state", has a table of which items count when, `bzf-states`
-the rule as a function (`counted`) and [`vectors/phases.json`](vectors/phases.json) nine cases.
+the rule as a function (`counted`) and [`vectors/phases.json`](vectors/phases.json) ten cases.
 
 Migration:
 
@@ -52,6 +52,7 @@ Migration:
 - Systems: `calorificBasis` of an `efficiency`; `scop` is the product's by EN 14825, and the plant's own
   Jahresarbeitszahl has a field, `seasonalPerformanceFactor`; `count` multiplies every rating; names in `values` are
   `<vendor>:<name>`.
+- `datasetRef.note`: what else to know of a dataset, in words.
 - Said where it was open: `ground` absent is 0; a storey without spaces; an absent `condition`; a wall's `exterior`
   beside a neighbour, its placement when layers are added, curved walls; the normal of a plate and that its thickness is
   its layers'; the order of `element.layer`.
@@ -70,18 +71,22 @@ newer kind of `roof` without `kind`, and a known `kind` in another shape are err
 ### Projects and sharing
 
 - `received.json` and `versand.json` have a `schema`; without it they are `1.0`. A received file has a `class`.
-- `bzf pack --share` leaves out what may not be passed on, files that are not of the class `building`, and photos
-  unless `--photos` says otherwise. `--consent <id>` limits the share to what a consent covers. In the library,
+- `bzf pack --share` leaves out what may not be passed on, files that are not of the class `building` (a contract and a
+  bill are `commercial` unless their entry says otherwise), files listed outside the three folders for them, and
+  photos unless `--photos` says otherwise. An entry or a consent in conflict lets nothing through. `--consent <id>` limits the share to what a consent covers. In the library,
   `share` takes these as `Sharing`.
-- `needs` in the root names a specification edition; it named an app's version.
+- `needsEdition` in the root names the lowest specification edition a reader has to know. `needs`, an app's version, is
+  deprecated and keeps its meaning.
 - A conflict's values have one order (HASHES.md), so that two programs merging the same changes write the same
   document. The merge of a writer that ordered them otherwise gives another hash.
-- Private names, `<vendor>:<name>`, never clash with the format.
-- Ids are written in lower case and compared without case; a project's north is grid north with a `crs`, else true
+- Private names, `<vendor>:<name>`, never clash with the format, and a private member makes no variant or step unknown
+  to other programs.
+- Ids are written in lower case and compared as written; a project's north is grid north with a `crs`, else true
   north; periods and consents include their last day.
 
 ### Programs
 
+- An opening's area (`bzf-inventory`) is its outline's where it has one.
 - `bzf check` also reports a plate that disagrees with its layers, surfaces beside a geometry, an opening's outline or
   a space's hole that does not fit, a reference to an item of another kind and a result that does not say which
   building it is of; it notes items without a phase, members and values the edition does not name, and changes through a

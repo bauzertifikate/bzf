@@ -63,7 +63,7 @@
           "label": "Haustrennwände",
           "kind": "wall",
           "boundary": "heated",
-          "area": 112,
+          "area": 156,
           "uValue": 0.8,
           "phase": "existing"
         },

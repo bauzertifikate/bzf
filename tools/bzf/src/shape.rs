@@ -3,7 +3,7 @@
 //! should know of it: the rules edition 0.6 added (README, "Checking").
 
 use crate::schemas::settled;
-use bzf_solids::component::simple;
+use bzf_solids::component::{section, simple};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashMap};
 
@@ -21,24 +21,11 @@ fn ring(value: &Value) -> Option<Vec<[i64; 2]>> {
     value.as_array()?.iter().map(|p| Some([p.get(0)?.as_i64()?, p.get(1)?.as_i64()?])).collect()
 }
 
-/// Whether `p` lies in the ring, its edges excluded or not told apart.
-fn inside(p: [i64; 2], ring: &[[i64; 2]]) -> bool {
-    let mut within = false;
-    for (i, a) in ring.iter().enumerate() {
-        let b = ring[(i + 1) % ring.len()];
-        if (a[1] > p[1]) != (b[1] > p[1]) {
-            let x = a[0] as f64 + (p[1] - a[1]) as f64 * (b[0] - a[0]) as f64 / (b[1] - a[1]) as f64;
-            within ^= (p[0] as f64) < x;
-        }
-    }
-    within
-}
-
 /// A plate's thickness against its construction's layers may differ by rounding to whole millimetres.
 const ROUNDING: f64 = 0.5 + 1e-6;
 
 /// What each reference field may name: the lists of the building its items are in.
-const TYPES: [(&str, &[&str]); 7] = [
+const TYPES: [(&str, &[&str]); 14] = [
     ("construction", &["constructions"]),
     ("frontConstruction", &["constructions"]),
     ("cheekConstruction", &["constructions"]),
@@ -46,6 +33,13 @@ const TYPES: [(&str, &[&str]); 7] = [
     ("floor", &["constructions"]),
     ("elements", &["elements"]),
     ("between", &["walls"]),
+    ("host", &["walls", "roofs"]),
+    ("of", &["walls", "slabs", "roofs", "components"]),
+    ("within", &["spaces"]),
+    ("on", &["roofs", "roofSlopes", "walls"]),
+    ("location", &["spaces", "storeys"]),
+    ("feeds", &["systems"]),
+    ("serves", &["parts", "storeys", "spaces"]),
 ];
 
 /// Every item of `value` that has an id, by it: the name of the list it is in.
@@ -113,7 +107,7 @@ fn outline(opening: &Value) -> Option<&'static str> {
 
 /// What the building documents among `documents` say against themselves about shapes and references: a roof plate
 /// whose thickness is not its layers', stated surfaces beside a geometry of the same part, an opening's outline that
-/// is no simple ring or does not fill its box, a hole that is no simple ring or lies outside its space, and a
+/// is no simple ring or does not fill its box, holes that do not lie apart within their space, and a
 /// reference to an item of another kind.
 pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
     let mut found = Vec::new();
@@ -169,13 +163,19 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
             }
             for space in storeys().flat_map(|s| list(s, "spaces")) {
                 let Some(outer) = ring(&space["outline"]) else { continue };
-                for hole in list(space, "holes").filter_map(ring) {
-                    if !simple(&hole) {
-                        found.push(format!("{path}: a hole of space {} is no simple ring", space["id"]));
-                    } else if !hole.iter().all(|p| inside(*p, &outer)) {
-                        found.push(format!("{path}: a hole of space {} lies outside its outline", space["id"]));
-                    }
-                }
+                let holes: Vec<_> = list(space, "holes").filter_map(ring).collect();
+                let wrong = if holes.is_empty() {
+                    continue;
+                } else if !simple(&outer) {
+                    "has holes, and its outline is no simple ring"
+                } else if !holes.iter().all(|hole| simple(hole)) {
+                    "has a hole that is no simple ring"
+                } else if !section(&outer, &holes) {
+                    "has holes that do not lie inside its outline, apart from it and from each other"
+                } else {
+                    continue;
+                };
+                found.push(format!("{path}: space {} {wrong}", space["id"]));
             }
         }
     }
@@ -207,10 +207,22 @@ pub fn not_one_building(result: &Value) -> Vec<String> {
     found
 }
 
-/// Whether a line of [`bzf_states::Knowledge::unknown`] names a private member or value: `<vendor>:<name>`, its vendor
-/// of three characters or more. A prefix of two is a country's (`de:isfp`).
+/// Whether a line of [`bzf_states::Knowledge::unknown`] names a private member or value.
 fn private(line: &str) -> bool {
-    line.split('"').nth(1).and_then(|name| name.split_once(':')).is_some_and(|(vendor, _)| vendor.chars().count() > 2)
+    line.split('"').nth(1).is_some_and(bzf_states::private)
+}
+
+/// How many ids of `value` have an upper-case letter.
+fn upper_case_ids(value: &Value) -> usize {
+    match value {
+        Value::Object(map) => {
+            let own =
+                map.get("id").and_then(Value::as_str).is_some_and(|id| id.bytes().any(|b| b.is_ascii_uppercase()));
+            usize::from(own) + map.values().map(upper_case_ids).sum::<usize>()
+        }
+        Value::Array(list) => list.iter().map(upper_case_ids).sum(),
+        _ => 0,
+    }
 }
 
 /// How many items of `building` state no phase, and whether that reads as `new` (schema version 1.3 or lower).
@@ -238,6 +250,10 @@ pub fn notes(documents: &BTreeMap<String, Value>) -> Vec<String> {
                 "{path}: {n} items state no `phase`, which in a document of schema {} means `new`",
                 doc["schema"].as_str().unwrap_or_default()
             )),
+        }
+        match upper_case_ids(&doc) {
+            0 => {}
+            n => found.push(format!("{path}: {n} ids have upper-case letters: a writer writes ids in lower case")),
         }
         for line in knows.unknown(&doc).into_iter().filter(|line| !private(line)) {
             found.push(format!("{path}: {line} (a private name is written `<vendor>:<name>`)"));

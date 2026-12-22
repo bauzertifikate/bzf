@@ -20,7 +20,7 @@ The one exception is a building's `1.4`, which changes what an absent `phase` me
 |---|---|---|---|
 | Building | `1.2` | 0.4 | Components, roof openings and dormers, walls between parts, facts for a balance by zones, evidence, classifications |
 | | `1.3` | 0.5 | `roofSlopes` |
-| | `1.4` | 0.6 | An absent `phase` is not stated (before: `new`); `surfaces`, `areas`, `heatedVolume`, `roofConstruction` and a slope's `construction`, `holes`, `openBelow`, `outline`, an airtightness category, `calorificBasis`, `seasonalPerformanceFactor` |
+| | `1.4` | 0.6 | An absent `phase` is not stated (before: `new`); `surfaces`, `areas`, `heatedVolume`, `roofConstruction` and a slope's `construction`, `holes`, `openBelow`, `outline`, an airtightness category, a dataset's `note`, `calorificBasis`, `seasonalPerformanceFactor` |
 | Roadmap | `1.1` | 0.4 | `app` changes and the other additions of 0.4 |
 | | `1.2` | 0.6 | A change's `was`; `calorificBasis` of prices and targets |
 | Variant | `1.0` | 0.4 | |
@@ -30,6 +30,7 @@ The one exception is a building's `1.4`, which changes what an absent `phase` me
 | Plan state, plan import, costs, consumption | `1.1` | 0.4 | The additions of 0.4 |
 | `received.json` | `1.1` | 0.6 | `schema` itself (absent: `1.0`) and a file's `class` |
 | `versand.json` | `1.1` | 0.6 | `schema` itself (absent: `1.0`) and `building` |
+| `project.json` | `1.1` | 0.6 | `needsEdition` |
 
 Every other document is `1.0`. A table of values per item and a party are `1.0` too.
 

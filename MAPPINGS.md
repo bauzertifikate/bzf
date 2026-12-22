@@ -99,7 +99,7 @@ data file is named only by `"format": "bafa-isfp"`.
 | Colour classes of the whole building (7, on primary energy) and of 8 components: walls, roof or top ceiling, windows and doors, floor (7 each on area-weighted U with BAFA's correction factors), heating and hot water (9, on e_g,p), distribution (7), ventilation (8) | the rated items and their constructions and systems; `measures[].components` groups them | derived (BAFA's rules), issued |
 | 2 to 5 packages of up to 5 components, or all at once | `steps` with `measures` | stored |
 | Timing: a year, a range, or a trigger | `year`, `until`, `trigger` | stored |
-| Target values per measure: U-value, thickness, WLS; efficiency, JAZ (as `scop`), solar fraction, collector area, storage, heat recovery, PV kWp, battery kWh | `measures[].targets`; the new constructions and systems in `changes` | stored |
+| Target values per measure: U-value, thickness, WLS; efficiency, JAZ (as `seasonalPerformanceFactor`, before 0.6 as `scop`), solar fraction, collector area, storage, heat recovery, PV kWp, battery kWh | `measures[].targets`; the new constructions and systems in `changes` | stored |
 | Execution variants (up to 3 per component), short description, "Zu beachten" | `options`, `description`, `requirements` | stored |
 | Per package: investment, Sowieso-Kosten, BEG funding in € | `costs/<id>.json` per measure (`investment`, `anywayCosts`, `funding`), each with where it comes from (`source`: an offer, the funding guideline); the package's sums derived | stored (commercial) |
 | Primary energy, final energy, CO₂ and energy costs after each step, savings in % | `figures` per step | derived, issued |

@@ -131,7 +131,7 @@
         },
         "roofs": { "description": "The roof's plates.", "type": "array", "items": { "$ref": "#/$defs/roofPlate" } },
         "roof": {
-          "description": "The roof as drawn: a shape, free planes or faces each over its region. It is the outer surface, the weather side of the roof's build-up (a plate's plane is the same surface), and it reaches as far as it is drawn: an overhang is part of it. Where the part has roof plates (`roofs`), the plates are the roof wherever they are, and the drawn roof counts only where no plate is; a writer that has both keeps them in step.",
+          "description": "The roof as drawn: a shape, free planes or faces each over its region. It is the outer surface, the weather side of the roof's build-up (a plate's plane is the same surface), and it reaches as far as it is drawn: an overhang is part of it. Where the part has roof plates (`roofs`) too, the envelope takes the plates wherever they are and the drawn roof only where no plate is; a wall is cut by the lowest of both (SOLIDS.md, \"The roof over a wall\"). A writer that has both keeps them in step.",
           "$ref": "#/$defs/roof"
         },
         "roofConstruction": {
@@ -531,7 +531,7 @@
         "sill": { "description": "Its bottom above the storey's level, mm.", "type": "integer", "default": 0 },
         "width": { "description": "mm.", "type": "integer" },
         "height": { "description": "mm.", "type": "integer" },
-        "outline": { "description": "Its shape where it is no rectangle (a round window, an arch, a gable window), mm: a simple ring, counter-clockwise, in the opening's own plane from its lower left corner as seen from the outside, x along `width` and y along `height`. `width` and `height` stay its box: the ring touches all four sides of it, so that a reader that does not know `outline` keeps the opening's place and largest extent. Its area is the ring's; its solid stays the box (SOLIDS.md, \"Limits\"). A round shape is a ring of straight pieces. Draft until spec 1.0. Since 0.6.", "$ref": "common.json#/$defs/ring" },
+        "outline": { "description": "Its shape where it is no rectangle (a round window, an arch, a gable window), mm: a simple ring, counter-clockwise, in the opening's own plane: x along the wall's line in its direction, from the opening's near side (`offset`), y upwards from its sill, from whichever side of the wall one looks. `width` and `height` stay its box: the ring touches all four sides of it, so that a reader that does not know `outline` keeps the opening's place and largest extent. Its area is the ring's; its solid stays the box (SOLIDS.md, \"Limits\"). A round shape is a ring of straight pieces. Draft until spec 1.0. Since 0.6.", "$ref": "common.json#/$defs/ring" },
         "kind": {
           "description": "A window, a door, or neither (a pass-through, a hatch).",
           "anyOf": [{ "enum": ["window", "door", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
@@ -727,7 +727,7 @@
         "bottom": { "description": "Its sill height, mm relative to ±0,00.", "type": "integer" },
         "width": { "description": "mm.", "type": "integer" },
         "height": { "description": "mm.", "type": "integer" },
-        "outline": { "description": "Its shape where it is no rectangle (a round window, an arch, a gable window), mm: a simple ring, counter-clockwise, in the opening's own plane from its lower left corner as seen from the outside, x along `width` and y along `height`. `width` and `height` stay its box: the ring touches all four sides of it, so that a reader that does not know `outline` keeps the opening's place and largest extent. Its area is the ring's; its solid stays the box (SOLIDS.md, \"Limits\"). A round shape is a ring of straight pieces. Draft until spec 1.0. Since 0.6.", "$ref": "common.json#/$defs/ring" },
+        "outline": { "description": "Its shape where it is no rectangle (a round window, an arch, a gable window), mm: a simple ring, counter-clockwise, in the opening's own plane: x along the dormer's wall in its direction, from the opening's near side (`offset`), y upwards from its sill. `width` and `height` stay its box: the ring touches all four sides of it, so that a reader that does not know `outline` keeps the opening's place and largest extent. Its area is the ring's; its solid stays the box (SOLIDS.md, \"Limits\"). A round shape is a ring of straight pieces. Draft until spec 1.0. Since 0.6.", "$ref": "common.json#/$defs/ring" },
         "kind": {
           "description": "A window, a door, or neither.",
           "anyOf": [{ "enum": ["window", "door", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
@@ -1041,7 +1041,7 @@
           "anyOf": [{ "enum": ["wall", "roof", "topCeiling", "cellarCeiling", "floor", "window", "roofWindow", "door", "shutterBox"] }, { "$ref": "common.json#/$defs/newerValue" }]
         },
         "boundary": {
-          "description": "What lies behind it, seen from the heated room: outdoor air, the ground, an unheated space of the building, another zone, a heated building or part next door.",
+          "description": "What lies behind it, seen from the heated room: outdoor air, the ground, an unheated space of the building, another zone, a heated building or part next door. Absent, it is not stated: a method takes outdoor air, the less favourable reading, and lists it with its results.",
           "anyOf": [{ "enum": ["outside", "ground", "unheated", "otherZone", "heated"] }, { "$ref": "common.json#/$defs/newerValue" }]
         },
         "space": {
@@ -1071,7 +1071,7 @@
           "exclusiveMaximum": 360
         },
         "tilt": {
-          "description": "Its inclination against the horizontal, degrees: 0 lying, 90 upright. Absent, a `wall`, `door` or `window` is upright and a ceiling or floor lies; on a `roof` or `roofWindow` it is not stated.",
+          "description": "Its inclination against the horizontal, degrees: 0 lying, 90 upright. Absent, a `wall`, `door`, `window` or `shutterBox` is upright and a ceiling or floor lies; on a `roof` or `roofWindow` it is not stated.",
           "type": "number",
           "minimum": 0,
           "maximum": 90

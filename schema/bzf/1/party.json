@@ -52,7 +52,7 @@
         "to": { "description": "To whom: another party's id, or a name where it has no party document.", "type": "string" },
         "purpose": { "description": "What for: \"Angebot Dachsanierung\", \"Energieausweis für den Verkauf\".", "type": "string" },
         "documents": {
-          "description": "The documents it covers, by path or path prefix (\"buildings/\", \"roadmaps/0193….json\"); all building documents where absent.",
+          "description": "What it covers, by path or by the folder it lies in: a document by its path under `Daten/` (\"buildings/\", \"roadmaps/0193….json\"), a received file or a result by its path in the project folder (\"Dokumente/Grundriss.pdf\", \"Ergebnisse/\"). Where absent, everything of the class `building` a share may hold (README, \"Passing on\").",
           "type": "array",
           "items": { "type": "string" }
         },

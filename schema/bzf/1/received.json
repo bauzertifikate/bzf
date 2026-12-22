@@ -29,7 +29,7 @@
         "id": { "$ref": "common.json#/$defs/id" },
         "name": { "description": "Its name in its folder, NFC-normalised, unique in the folder regardless of case.", "type": "string", "minLength": 1 },
         "folder": {
-          "description": "The folder it was received into: `Zeichnungen` (plans: DWG, DXF, PDF, IFC), `Fotos`, `Dokumente` (everything else).",
+          "description": "The folder it was received into: `Zeichnungen` (plans: DWG, DXF, PDF, IFC), `Fotos`, `Dokumente` (everything else). A file listed in any other folder never goes into a share.",
           "anyOf": [{ "enum": ["Zeichnungen", "Fotos", "Dokumente"] }, { "type": "string" }]
         },
         "role": {
@@ -78,7 +78,7 @@
         "attribution": { "description": "The attribution its licence asks for: \"© GeoBasis-DE / LGLN 2026\".", "type": "string" },
         "mayPassOn": { "description": "False where it may not be passed to others (an architect's plans under copyright, a photo of people): a share leaves it out whatever else is chosen (README, \"Passing on\"), and an issue asks before including it.", "type": "boolean", "default": true },
         "class": {
-          "description": "Where it may go (README, \"Privacy\"): a contractor's offer or an invoice is `commercial`, a signed consent `party`; only a file of the class `building` goes into a share. Absent, it is `building`, except that a file of the `type` `contract` is `commercial`. Since 0.6.",
+          "description": "Where it may go (README, \"Privacy\"): a contractor's offer or an invoice is `commercial`, a signed consent `party`; only a file of the class `building` goes into a share. Absent, it is `building`, except that a file of the `type` `contract` or `bill` is `commercial`. Since 0.6.",
           "$ref": "common.json#/$defs/documentClass"
         },
         "about": { "description": "The items it shows or documents: the photo of a boiler, the data sheet of a window.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } }
