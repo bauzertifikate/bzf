@@ -28,8 +28,8 @@
           "items": {
             "type": "object",
             "properties": {
-              "from": { "$ref": "common.json#/$defs/date" },
-              "to": { "$ref": "common.json#/$defs/date" },
+              "from": { "description": "Its first day.", "$ref": "common.json#/$defs/date" },
+              "to": { "description": "Its last day, which belongs to it.", "$ref": "common.json#/$defs/date" },
               "share": { "description": "The share of the area that stood empty, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 }
             },
             "required": ["from", "to", "share"],
@@ -64,8 +64,8 @@
       "properties": {
         "meter": { "$ref": "common.json#/$defs/id" },
         "carrier": { "description": "Where it has no meter, its carrier.", "$ref": "common.json#/$defs/carrier" },
-        "from": { "$ref": "common.json#/$defs/date" },
-        "to": { "$ref": "common.json#/$defs/date" },
+        "from": { "description": "Its first day.", "$ref": "common.json#/$defs/date" },
+        "to": { "description": "Its last day, which belongs to it: a year is 2024-01-01 to 2024-12-31, and the next period starts the day after.", "$ref": "common.json#/$defs/date" },
         "amount": { "type": "number", "minimum": 0 },
         "unit": {
           "description": "The unit the amount is in, as read or billed: kWh, MWh, m³, l, kg, t, rm (stacked cubic metres), srm (loose cubic metres).",

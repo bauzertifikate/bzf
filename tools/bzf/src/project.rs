@@ -208,6 +208,7 @@ type Host<'a> = ([[f64; 2]; 2], f64, Vec<&'a Value>);
 pub fn inconsistent(documents: &BTreeMap<String, Value>) -> Vec<String> {
     let mut found = crate::facts::contradictions(documents);
     found.extend(crate::inventory::contradictions(documents));
+    found.extend(crate::shape::contradictions(documents));
     for (path, doc) in documents.iter().filter(|(path, _)| schema_of(path).is_some()) {
         each(doc, &mut |value| {
             let layers = value.get("layers").and_then(Value::as_array).into_iter().flatten();
@@ -452,6 +453,7 @@ pub fn check(tree: &Tree, schemas: &Schemas) -> Report {
     report.errors.extend(inconsistent(&documents));
     report.notes.extend(crate::facts::notes(&documents));
     report.notes.extend(crate::inventory::notes(&documents));
+    report.notes.extend(crate::shape::notes(&documents));
     let (errors, notes) = crate::outcome::check(&documents);
     report.errors.extend(errors);
     report.notes.extend(notes);
@@ -470,6 +472,7 @@ pub fn check(tree: &Tree, schemas: &Schemas) -> Report {
         validate(&mut report, "result", path, &doc);
         report.errors.extend(twice(path));
         report.errors.extend(not_the_roadmaps(&doc, &documents).into_iter().map(|e| format!("{path}: {e}")));
+        report.errors.extend(crate::shape::not_one_building(&doc).into_iter().map(|e| format!("{path}: {e}")));
         report.errors.extend(variant::not_among_inputs(&doc, &documents).into_iter().map(|e| format!("{path}: {e}")));
         report.errors.extend(way_back::not_as_named(tree, path, &doc));
         report.errors.extend(way_back::not_its_stage(&doc, &documents).into_iter().map(|e| format!("{path}: {e}")));
@@ -563,25 +566,86 @@ pub fn snapshot(tree: &Tree) -> Tree {
         .collect()
 }
 
-/// What of a project may leave its organisation (README, "Privacy"): the project file, the documents of the class
-/// `building`, the received files `received.json` lists, and the result records with their signatures and the files
-/// they name (`files`). No store, no issues, no document about people or money, and no app's document whose class the
-/// root does not give.
-pub fn share(tree: &Tree, schemas: &Schemas) -> Tree {
+/// What the person who shares a project chose (README, "Passing on").
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Sharing {
+    /// The photos go too: they show people's homes, so they go only when chosen.
+    pub photos: bool,
+    /// The documents the owner's consent covers (party.json, a consent's `documents`): paths under `Daten/` or
+    /// prefixes of them, and paths in the folder for results. Everything a share may hold where there is none.
+    pub covers: Option<Vec<String>>,
+}
+
+impl Sharing {
+    fn covers(&self, path: &str) -> bool {
+        self.covers.as_ref().is_none_or(|covered| covered.iter().any(|c| path == c || prefix_of(c, path)))
+    }
+}
+
+/// Whether the path prefix `prefix` leads to `path`: `buildings/` and `buildings` to what lies in that folder.
+fn prefix_of(prefix: &str, path: &str) -> bool {
+    path.strip_prefix(prefix).is_some_and(|rest| prefix.ends_with('/') || rest.starts_with('/'))
+}
+
+/// What the consent `id` of one of the project's parties lets a share hold on `today` (`YYYY-MM-DD`); an error where
+/// there is none of that id, or it was withdrawn or holds no longer.
+pub fn consented(tree: &Tree, id: &str, today: &str) -> Result<Option<Vec<String>>, String> {
+    let documents = documents(tree);
+    let parties = documents.iter().filter(|(path, _)| path.starts_with("parties/")).map(|(_, doc)| doc);
+    let consents = parties.flat_map(|doc| doc["consents"].as_array().into_iter().flatten());
+    let Some(consent) = consents.into_iter().find(|c| c["id"].as_str() == Some(id)) else {
+        return Err(format!("no party of the project gave a consent {id}"));
+    };
+    if let Some(withdrawn) = consent["withdrawn"].as_str() {
+        return Err(format!("the consent {id} was withdrawn on {withdrawn}"));
+    }
+    if let Some(until) = consent["until"].as_str().filter(|until| *until < today) {
+        return Err(format!("the consent {id} held until {until}"));
+    }
+    let covered = consent["documents"].as_array();
+    Ok(covered.map(|paths| paths.iter().filter_map(Value::as_str).map(String::from).collect()))
+}
+
+/// The class of a received file (received.json `class`): stated, or `commercial` for a contract, else `building`.
+fn class_of_file(file: &Value) -> &str {
+    let by_type = if file["type"] == "contract" { "commercial" } else { "building" };
+    file.get("class").map_or(by_type, |class| class.as_str().unwrap_or_default())
+}
+
+/// What of a project may leave its organisation (README, "Privacy" and "Passing on"): the project file, the documents
+/// of the class `building`, the received files `received.json` lists that are of the class `building` and may be
+/// passed on (`mayPassOn`), the photos among them only where chosen, and the result records with their signatures and
+/// the files they name (`files`), each record whole or not at all. No store, no issues, no document about people or
+/// money, no app's document whose class the root does not give, and nothing the consent given does not cover. A
+/// document goes as it is: a share never takes something out of one, which would change its hash.
+pub fn share(tree: &Tree, schemas: &Schemas, sharing: &Sharing) -> Tree {
     let documents = documents(tree);
     let root = documents.get("project.json");
     let mut names: HashSet<String> = project_files(tree).into_iter().map(String::from).collect();
     for path in tree.keys().filter_map(|path| path.strip_prefix("Daten/")) {
-        if schemas.class(path, root).as_deref() == Some("building") {
+        if schemas.class(path, root).as_deref() == Some("building") && (path == "project.json" || sharing.covers(path))
+        {
             names.insert(format!("Daten/{path}"));
         }
     }
-    for file in documents.get("received.json").into_iter().flat_map(|doc| doc["files"].as_array()).flatten() {
+    let received = documents.get("received.json").filter(|_| sharing.covers("received.json"));
+    // A name received again in place has a newer entry after the older: the newest says what holds for the file.
+    let mut newest: BTreeMap<(&str, &str), &Value> = BTreeMap::new();
+    for file in received.into_iter().flat_map(|doc| doc["files"].as_array()).flatten() {
         if let (Some(folder), Some(name)) = (file["folder"].as_str(), file["name"].as_str()) {
+            newest.insert((folder, name), file);
+        }
+    }
+    for ((folder, name), file) in newest {
+        let photo = folder == "Fotos" || file["role"] == "photos";
+        if class_of_file(file) == "building" && file["mayPassOn"] != false && (sharing.photos || !photo) {
             names.insert(format!("{folder}/{name}"));
         }
     }
     for (record, signatures) in results(tree) {
+        if !sharing.covers(record) {
+            continue;
+        }
         names.insert(record.to_string());
         names.extend(signatures.into_iter().map(|(_, file)| file.to_string()));
         if let Ok(doc) = serde_json::from_slice::<Value>(&tree[record]) {

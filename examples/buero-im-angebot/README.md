@@ -14,7 +14,7 @@ What it states:
   water heaters (`instantaneousElectronic`); a supply/exhaust unit serving the meeting room, stated without coils
   (`heatingCoil` and `coolingCoil` false); LED lighting with its `power`; automation class B; no cooling.
 
-Every item is new (no `phase`), so the document is a building in planning and everything in it counts.
+Every item is new (`phase` `new`), so the document is a building in planning and everything in it counts.
 
 The format stores no zone and no share of the envelope. What follows is what a balance by DIN/TS 18599-1 is expected to
 make of it. The zone ids, the allocation and the readings are a method's, not the format's.

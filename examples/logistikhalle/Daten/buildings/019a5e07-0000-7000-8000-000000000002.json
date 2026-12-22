@@ -1,5 +1,5 @@
 {
-  "schema": "1.2",
+  "schema": "1.4",
   "id": "019a5e07-0000-7000-8000-000000000002",
   "label": "Logistikhalle am Hafen",
   "address": {
@@ -36,7 +36,8 @@
                 ]
               ],
               "construction": "019a5e07-0000-7000-8000-000000000005",
-              "exterior": true
+              "exterior": true,
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-000000000011",
@@ -52,7 +53,8 @@
                 ]
               ],
               "construction": "019a5e07-0000-7000-8000-000000000005",
-              "exterior": true
+              "exterior": true,
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-000000000012",
@@ -68,7 +70,8 @@
                 ]
               ],
               "construction": "019a5e07-0000-7000-8000-000000000005",
-              "exterior": true
+              "exterior": true,
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-000000000013",
@@ -84,7 +87,8 @@
                 ]
               ],
               "construction": "019a5e07-0000-7000-8000-000000000005",
-              "exterior": true
+              "exterior": true,
+              "phase": "existing"
             }
           ],
           "spaces": [
@@ -109,8 +113,12 @@
                   30000
                 ]
               ],
-              "use": "NUF 4",
+              "phase": "existing",
               "classifications": [
+                {
+                  "scheme": "de:din277:2021-08",
+                  "value": "NUF 4"
+                },
                 {
                   "scheme": "de:din18599-10:2025-10",
                   "value": "43"
@@ -145,7 +153,8 @@
                 ]
               ],
               "top": 0,
-              "construction": "019a5e07-0000-7000-8000-000000000006"
+              "construction": "019a5e07-0000-7000-8000-000000000006",
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-000000000016",
@@ -169,7 +178,8 @@
                 ]
               ],
               "top": 9000,
-              "construction": "019a5e07-0000-7000-8000-000000000007"
+              "construction": "019a5e07-0000-7000-8000-000000000007",
+              "phase": "existing"
             }
           ],
           "openings": [
@@ -186,7 +196,8 @@
               "frame": "aluminium",
               "glazing": "double",
               "gValue": 0.55,
-              "lightTransmittance": 0.7
+              "lightTransmittance": 0.7,
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-000000000018",
@@ -201,7 +212,8 @@
               "frame": "aluminium",
               "glazing": "double",
               "gValue": 0.55,
-              "lightTransmittance": 0.7
+              "lightTransmittance": 0.7,
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-000000000019",
@@ -212,7 +224,8 @@
               "width": 1000,
               "height": 2100,
               "kind": "door",
-              "uValue": 1.8
+              "uValue": 1.8,
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-00000000001a",
@@ -223,7 +236,8 @@
               "width": 3000,
               "height": 3000,
               "kind": "door",
-              "uValue": 1.5
+              "uValue": 1.5,
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-00000000001b",
@@ -234,7 +248,8 @@
               "width": 3000,
               "height": 3000,
               "kind": "door",
-              "uValue": 1.5
+              "uValue": 1.5,
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-00000000001c",
@@ -245,7 +260,8 @@
               "width": 3000,
               "height": 3000,
               "kind": "door",
-              "uValue": 1.5
+              "uValue": 1.5,
+              "phase": "existing"
             },
             {
               "id": "019a5e07-0000-7000-8000-00000000001d",
@@ -256,7 +272,8 @@
               "width": 3000,
               "height": 3000,
               "kind": "door",
-              "uValue": 1.5
+              "uValue": 1.5,
+              "phase": "existing"
             }
           ]
         }
@@ -373,7 +390,8 @@
       "year": 2015,
       "serves": [
         "019a5e07-0000-7000-8000-000000000014"
-      ]
+      ],
+      "phase": "existing"
     },
     {
       "id": "019a5e07-0000-7000-8000-00000000001f",
@@ -385,7 +403,8 @@
       ],
       "carrier": "electricity",
       "year": 2015,
-      "count": 1
+      "count": 1,
+      "phase": "existing"
     },
     {
       "id": "019a5e07-0000-7000-8000-000000000020",
@@ -401,7 +420,8 @@
       "lightingControl": {
         "daylight": "manual",
         "presence": true
-      }
+      },
+      "phase": "existing"
     }
   ]
 }

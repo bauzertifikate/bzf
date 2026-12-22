@@ -175,6 +175,19 @@ fn a_kept_solid_follows_what_cuts_it_from_outside() {
         "outline": [[1000, 1000], [3000, 1000], [3000, 3000], [1000, 3000]]}]});
     assert_eq!(kept(&with_roof(dormer), plate), Some(Kept::Changed(vec!["dormers"])));
 
+    // A wall under a roof that reaches below its top: the roof cuts it. One whose roof lies on top is not cut.
+    let under = |eaves: i64, theirs: i64| {
+        let gable = |eaves: i64| {
+            json!({"kind": "gable", "rect": {"x": [0, 20000], "y": [0, 12000]}, "ridge": "x", "eaves": eaves,
+                "top": 8000})
+        };
+        let tree = south_kept(|b| b["parts"][0]["roof"] = gable(eaves));
+        with_import(tree, |i| i["buildings"][0]["parts"][0]["roof"] = gable(theirs))
+    };
+    assert_eq!(kept(&under(2500, 2500), SOUTH), Some(Kept::Valid));
+    assert_eq!(kept(&under(2500, 3000), SOUTH), Some(Kept::Changed(vec!["roof"])));
+    assert_eq!(kept(&under(9000, 9500), SOUTH), Some(Kept::Valid));
+
     // A wall between parts: its partner's openings cut it too.
     let partner = "019a5e03-0000-7000-8000-0000000000e2";
     let pair = |door: bool| {

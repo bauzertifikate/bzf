@@ -42,8 +42,8 @@
 //! change wrote that the reader's edition of the building's schema does not name ([`Knowledge`]). Else the first change
 //! that does not apply makes the state broken ([`Why`]): a `set` or `remove` whose target is not in the state, an
 //! `add` into an item that is not, an id two items hold, an id the change brings that the state already holds or that
-//! it brings twice, a `set` of an `id` (by name or by pointer), a pointer to a place the item does not have, a
-//! `remove` of the building. A state is broken, too, where a variant's `affects` names an item in neither its base
+//! it brings twice, a `set` of an `id` (by name or by pointer), a pointer to a place the item does not have, a `set`
+//! whose `was` is not the value the field has, a `remove` of the building. A state is broken, too, where a variant's `affects` names an item in neither its base
 //! state nor its own, where it leaves a reference ([`REFERENCES`]) without its item that the building as it stands
 //! does not leave, where an id is held by two items that the building as it stands does not hold twice, and where its
 //! building breaks the building document's own rules as the reader checks them ([`Reader`]). Nothing is removed along
@@ -56,6 +56,10 @@
 //!
 //! The documents are JSON values as parsed; the caller hands in I-JSON (HASHES.md, "What a document must be"): a
 //! member named twice cannot be seen here.
+
+mod phases;
+
+pub use phases::{Counted, LeftOut, When, counted};
 
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -284,6 +288,13 @@ pub enum Why {
         /// The field.
         field: String,
     },
+    /// A `set` says what the field `was`, and the state holds another value there.
+    Changed {
+        /// The item.
+        target: String,
+        /// The field.
+        field: String,
+    },
     /// A `set` of an item's `id`, by name or by pointer.
     SetsId(String),
     /// A `remove` of the building itself.
@@ -328,6 +339,9 @@ impl fmt::Display for Why {
             Why::AlreadyHeld(id) => write!(f, "it adds {id}, which its base state already holds"),
             Why::NotAList { into, list } => write!(f, "`{list}` of {into} is no list"),
             Why::NoPlace { target, field } => write!(f, "{target} has no place {field}"),
+            Why::Changed { target, field } => {
+                write!(f, "`{field}` of {target} is no longer what the change says it was")
+            }
             Why::SetsId(id) => write!(f, "it sets an id within {id}"),
             Why::RemovesBuilding => write!(f, "it removes the building"),
             Why::AffectsMissing(id) => write!(f, "it affects {id}, which is not in its base state"),
@@ -1113,6 +1127,9 @@ impl Run<'_> {
                     Value::Array(list) => list.get(index(&last).ok_or_else(no_place)?).cloned().ok_or_else(no_place)?,
                     _ => return Err(no_place()),
                 };
+                if change.get("was").is_some_and(|was| !same(was, &old)) {
+                    return Err(Why::Changed { target: target.to_string(), field: field.to_string() });
+                }
                 let was = ids(&old);
                 let brought = walk_ids(value);
                 check_brought(&brought, &held, &was)?;
@@ -1263,6 +1280,18 @@ fn index(token: &str) -> Option<usize> {
 /// A JSON pointer's token unescaped (RFC 6901: `~1` is `/`, `~0` is `~`).
 fn unescape(token: &str) -> String {
     token.replace("~1", "/").replace("~0", "~")
+}
+
+/// Whether two values are one in canonical JSON: numbers by their value (`30` is `30.0`), members in any order.
+fn same(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(a), Value::Number(b)) => a.as_f64() == b.as_f64(),
+        (Value::Array(a), Value::Array(b)) => a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b)),
+        (Value::Object(a), Value::Object(b)) => {
+            a.len() == b.len() && a.iter().all(|(key, a)| b.get(key).is_some_and(|b| same(a, b)))
+        }
+        _ => a == b,
+    }
 }
 
 /// The ids of the items in `value`, at any depth.

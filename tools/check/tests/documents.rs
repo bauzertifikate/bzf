@@ -1456,10 +1456,16 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
             validator(name).iter_errors(&doc).map(|e| format!("{}: {e}", e.instance_path())).collect();
         assert!(errors.is_empty(), "{path} under 0.3.0: {errors:?}");
     }
+    // A change of an app's own documents is a newer kind of change to it, kept.
+    let mut roadmap = read(&examples.join(documents[0].1));
+    roadmap["steps"][1]["measures"][0]["changes"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"op": "app", "app": "energieberatung", "change": {"change": "setPlant"}}));
+    assert!(validator("roadmap").is_valid(&roadmap));
     // The examples do use each addition, so this proves something.
     let text: String = documents.iter().map(|(_, path)| fs::read_to_string(examples.join(path)).unwrap()).collect();
     for field in [
-        "\"op\": \"app\"",
         "\"source\"",
         "\"calorificBasis\"",
         "\"calorificValue\"",
@@ -1513,6 +1519,144 @@ fn a_reader_of_0_3_reads_what_0_4_writes() {
     ] {
         assert!(text.contains(field), "no {field} in the examples");
     }
+}
+
+/// The additions of edition 0.6 and what it made stricter. Every valid document here, and every example, is valid under
+/// the schemas of 0.5.0 too, so that a reader of that edition keeps what it does not know and reads on.
+#[test]
+fn the_additions_of_0_6_are_checked() {
+    let s = Schemas::new();
+    let building = |part: Value| json!({"schema": "1.4", "id": ID, "parts": [part]});
+    let space = |space: Value| building(json!({"id": ID, "storeys": [{"id": ID, "level": 0, "spaces": [space]}]}));
+    let opening = |outline: Value| {
+        building(json!({"id": ID, "storeys": [{"id": ID, "level": 0, "openings": [
+            {"id": ID, "host": ID, "offset": 0, "width": 1000, "height": 1000, "outline": outline}]}]}))
+    };
+    let surface = |surface: Value| building(json!({"id": ID, "surfaces": [surface]}));
+    let system = |system: Value| json!({"schema": "1.4", "id": ID, "systems": [system]});
+    let set = |extra: Value| {
+        let mut change = json!({"op": "set", "target": ID, "field": "/layers/0/thickness", "value": 0.2});
+        change.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        roadmap(change)
+    };
+    let ring = json!([[0, 0], [4000, 0], [4000, 3000], [0, 3000]]);
+    let file = json!({"id": ID, "name": "Angebot.pdf", "folder": "Dokumente", "sha256": HASH, "received": "2026-12-22T10:00:00+01:00"});
+    let mut classed = file.clone();
+    classed["class"] = json!("commercial");
+    let issue = json!({"revision": null, "to": "Zimmerei", "time": "2026-12-22T10:00:00+01:00", "files": []});
+    let mut versioned = issue.clone();
+    versioned["schema"] = json!("1.1");
+    versioned["building"] = json!(ID);
+    let valid = [
+        (
+            "building",
+            surface(
+                json!({"id": ID, "kind": "wall", "boundary": "outside", "area": 27.4, "azimuth": 20, "uValue": 1.1}),
+            ),
+        ),
+        (
+            "building",
+            surface(json!({"id": ID, "kind": "cellarCeiling", "boundary": "unheated", "space": "cellar", "area": 56})),
+        ),
+        ("building", surface(json!({"id": ID, "kind": "at:Kniestock", "area": 3}))),
+        (
+            "building",
+            json!({"schema": "1.4", "id": ID, "areas": {"netFloorArea": 126, "livingArea": 118}, "heatedVolume": 452}),
+        ),
+        ("building", space(json!({"id": ID, "outline": ring, "holes": [[[1000, 1000], [2000, 1000], [2000, 2000]]]}))),
+        ("building", space(json!({"id": ID, "outline": ring, "openBelow": true}))),
+        (
+            "building",
+            space(
+                json!({"id": ID, "area": 12, "classifications": [{"scheme": "de:din277:2021-08", "value": "NUF 1"}]}),
+            ),
+        ),
+        ("building", space(json!({"id": ID, "outline": ring, "condition": "partlyHeated"}))),
+        ("building", space(json!({"id": ID, "outline": ring, "condition": {"kind": "partlyHeated", "share": 0.5}}))),
+        ("building", opening(json!([[0, 0], [1000, 0], [500, 1000]]))),
+        ("building", building(json!({"id": ID, "roof": {"kind": "barrel", "radius": 4000}, "roofConstruction": ID}))),
+        (
+            "building",
+            building(
+                json!({"id": ID, "airtightness": {"classifications": [{"scheme": "de:din18599-2", "value": "II"}]}}),
+            ),
+        ),
+        ("building", system(json!({"id": ID, "kind": "boiler", "efficiency": 1.09, "calorificBasis": "net"}))),
+        ("building", system(json!({"id": ID, "kind": "heatPump", "scop": 4.6, "seasonalPerformanceFactor": 3.7}))),
+        ("building", system(json!({"id": ID, "kind": "heatPump", "muster:soundPower": 52}))),
+        ("roadmap", set(json!({"was": 0.1}))),
+        ("roadmap", set(json!({"was": null}))),
+        ("received", json!({"files": [file]})),
+        ("received", json!({"schema": "1.1", "files": [classed]})),
+        ("versand", issue.clone()),
+        ("versand", versioned),
+    ];
+    let old = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/edition-0.5.0");
+    let mut registry = Registry::new();
+    for entry in fs::read_dir(&old).unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        registry = registry.add(format!("{BASE}{name}"), read(&old.join(&name))).unwrap();
+    }
+    let registry = registry.prepare().unwrap();
+    let released = |name: &str, doc: &Value| -> Vec<String> {
+        let validator = jsonschema::options()
+            .with_draft(Draft::Draft202012)
+            .with_registry(&registry)
+            .should_validate_formats(true)
+            .build(&json!({ "$ref": format!("{BASE}{name}.json") }))
+            .unwrap();
+        validator.iter_errors(doc).map(|e| format!("{}: {e}", e.instance_path())).collect()
+    };
+    for (name, doc) in &valid {
+        let errors = s.errors(name, doc);
+        assert!(errors.is_empty(), "{doc}: {errors:?}");
+        let errors = released(name, doc);
+        assert!(errors.is_empty(), "{doc} under 0.5.0: {errors:?}");
+    }
+    let mut without_files = issue.clone();
+    without_files.as_object_mut().unwrap().remove("files");
+    let invalid = [
+        ("building", surface(json!({"id": ID, "kind": "wall"}))),
+        ("building", surface(json!({"id": ID, "kind": "wall", "area": 0}))),
+        ("building", surface(json!({"id": ID, "kind": "wall", "area": 3, "azimuth": 360}))),
+        ("building", space(json!({"id": ID, "seed": [1, 1], "holes": [ring]}))),
+        // A known kind in another shape, and an object that names no kind.
+        ("building", space(json!({"id": ID, "outline": ring, "condition": "heated"}))),
+        ("building", space(json!({"id": ID, "outline": ring, "condition": {}}))),
+        ("building", space(json!({"id": ID, "outline": ring, "condition": {"kind": "unheated"}}))),
+        ("building", building(json!({"id": ID, "roof": "gable"}))),
+        ("building", building(json!({"id": ID, "roof": {"shape": "gable"}}))),
+        ("building", opening(json!([[0, 0], [1000, 0]]))),
+        ("received", json!({"schema": "1.1"})),
+        ("received", json!({})),
+        ("versand", without_files),
+    ];
+    for (name, doc) in invalid {
+        assert!(!s.errors(name, &doc).is_empty(), "{name}: {doc} passed");
+    }
+    // A record of another major version is only required to say which.
+    for name in ["received", "versand", "result"] {
+        assert!(s.errors(name, &json!({"schema": "2.0"})).is_empty(), "{name} 2.0");
+    }
+
+    let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let mut read_by_older = 0;
+    for project in subfolders(&examples).into_iter().filter(|p| !project_files(p).is_empty()) {
+        for file in all_files(&project).into_iter().filter(|f| f.extension().is_some_and(|e| e == "json")) {
+            let path = file.strip_prefix(&project).unwrap().to_string_lossy().replace('\\', "/");
+            let name = match path.strip_prefix("Daten/") {
+                Some(document) => schema_of(document),
+                None if path.ends_with("/ergebnis.json") => Some("result"),
+                None if path.ends_with("/versand.json") => Some("versand"),
+                None => None,
+            };
+            let Some(name) = name else { continue };
+            let errors = released(name, &settled(read(&file)));
+            assert!(errors.is_empty(), "{} under 0.5.0: {errors:?}", file.display());
+            read_by_older += 1;
+        }
+    }
+    assert!(read_by_older > 30, "{read_by_older} example documents");
 }
 
 /// The office's building as the merge of Index b left it (examples/conflicts/), before a person settled the window's

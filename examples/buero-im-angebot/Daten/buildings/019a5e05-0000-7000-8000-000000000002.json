@@ -1,5 +1,5 @@
 {
-  "schema": "1.2",
+  "schema": "1.4",
   "id": "019a5e05-0000-7000-8000-000000000002",
   "label": "Bürohaus Angebot",
   "year": 2027,
@@ -148,7 +148,8 @@
                 ]
               ],
               "exterior": true,
-              "construction": "019a5e05-0000-7000-8000-000000000006"
+              "construction": "019a5e05-0000-7000-8000-000000000006",
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-000000000015",
@@ -163,7 +164,8 @@
                 ]
               ],
               "exterior": true,
-              "construction": "019a5e05-0000-7000-8000-000000000006"
+              "construction": "019a5e05-0000-7000-8000-000000000006",
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-000000000016",
@@ -178,7 +180,8 @@
                 ]
               ],
               "exterior": true,
-              "construction": "019a5e05-0000-7000-8000-000000000006"
+              "construction": "019a5e05-0000-7000-8000-000000000006",
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-000000000017",
@@ -193,7 +196,8 @@
                 ]
               ],
               "exterior": true,
-              "construction": "019a5e05-0000-7000-8000-000000000006"
+              "construction": "019a5e05-0000-7000-8000-000000000006",
+              "phase": "new"
             }
           ],
           "slabs": [
@@ -218,7 +222,8 @@
                 ]
               ],
               "top": -200,
-              "construction": "019a5e05-0000-7000-8000-000000000007"
+              "construction": "019a5e05-0000-7000-8000-000000000007",
+              "phase": "new"
             }
           ],
           "openings": [
@@ -233,7 +238,8 @@
               "frame": "plastic",
               "glazing": "triple",
               "gValue": 0.5,
-              "lightTransmittance": 0.7
+              "lightTransmittance": 0.7,
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-000000000019",
@@ -246,7 +252,8 @@
               "frame": "plastic",
               "glazing": "triple",
               "gValue": 0.5,
-              "lightTransmittance": 0.7
+              "lightTransmittance": 0.7,
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-00000000001a",
@@ -256,7 +263,8 @@
               "width": 1100,
               "height": 2200,
               "kind": "door",
-              "frame": "aluminium"
+              "frame": "aluminium",
+              "phase": "new"
             }
           ],
           "spaces": [
@@ -265,6 +273,7 @@
               "label": "Einzelbüros EG",
               "area": 120.0,
               "occupancy": "medium",
+              "phase": "new",
               "classifications": [
                 {
                   "scheme": "de:din18599-10:2025-10",
@@ -286,6 +295,7 @@
               "id": "019a5e05-0000-7000-8000-00000000001c",
               "label": "Besprechung",
               "area": 40.0,
+              "phase": "new",
               "classifications": [
                 {
                   "scheme": "de:din18599-10:2025-10",
@@ -307,6 +317,7 @@
               "id": "019a5e05-0000-7000-8000-00000000001d",
               "label": "WC EG",
               "area": 18.0,
+              "phase": "new",
               "classifications": [
                 {
                   "scheme": "de:din18599-10:2025-10",
@@ -328,6 +339,7 @@
               "id": "019a5e05-0000-7000-8000-00000000001e",
               "label": "Flur EG",
               "area": 40.0,
+              "phase": "new",
               "classifications": [
                 {
                   "scheme": "de:din18599-10:2025-10",
@@ -367,7 +379,8 @@
                 ]
               ],
               "exterior": true,
-              "construction": "019a5e05-0000-7000-8000-000000000006"
+              "construction": "019a5e05-0000-7000-8000-000000000006",
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-000000000021",
@@ -382,7 +395,8 @@
                 ]
               ],
               "exterior": true,
-              "construction": "019a5e05-0000-7000-8000-000000000006"
+              "construction": "019a5e05-0000-7000-8000-000000000006",
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-000000000022",
@@ -397,7 +411,8 @@
                 ]
               ],
               "exterior": true,
-              "construction": "019a5e05-0000-7000-8000-000000000006"
+              "construction": "019a5e05-0000-7000-8000-000000000006",
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-000000000023",
@@ -412,7 +427,8 @@
                 ]
               ],
               "exterior": true,
-              "construction": "019a5e05-0000-7000-8000-000000000006"
+              "construction": "019a5e05-0000-7000-8000-000000000006",
+              "phase": "new"
             }
           ],
           "slabs": [
@@ -437,7 +453,8 @@
                 ]
               ],
               "top": 3440,
-              "construction": "019a5e05-0000-7000-8000-000000000008"
+              "construction": "019a5e05-0000-7000-8000-000000000008",
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-00000000002a",
@@ -460,7 +477,8 @@
                 ]
               ],
               "top": 7000,
-              "construction": "019a5e05-0000-7000-8000-000000000009"
+              "construction": "019a5e05-0000-7000-8000-000000000009",
+              "phase": "new"
             }
           ],
           "openings": [
@@ -475,7 +493,8 @@
               "frame": "plastic",
               "glazing": "triple",
               "gValue": 0.5,
-              "lightTransmittance": 0.7
+              "lightTransmittance": 0.7,
+              "phase": "new"
             },
             {
               "id": "019a5e05-0000-7000-8000-000000000025",
@@ -488,7 +507,8 @@
               "frame": "plastic",
               "glazing": "triple",
               "gValue": 0.5,
-              "lightTransmittance": 0.7
+              "lightTransmittance": 0.7,
+              "phase": "new"
             }
           ],
           "spaces": [
@@ -497,6 +517,7 @@
               "label": "Einzelbüros OG",
               "area": 100.0,
               "occupancy": "medium",
+              "phase": "new",
               "classifications": [
                 {
                   "scheme": "de:din18599-10:2025-10",
@@ -518,6 +539,7 @@
               "id": "019a5e05-0000-7000-8000-000000000027",
               "label": "WC OG",
               "area": 18.0,
+              "phase": "new",
               "classifications": [
                 {
                   "scheme": "de:din18599-10:2025-10",
@@ -539,6 +561,7 @@
               "id": "019a5e05-0000-7000-8000-000000000028",
               "label": "Flur OG",
               "area": 40.0,
+              "phase": "new",
               "classifications": [
                 {
                   "scheme": "de:din18599-10:2025-10",
@@ -575,7 +598,8 @@
       "year": 2027,
       "feeds": [
         "019a5e05-0000-7000-8000-00000000002c"
-      ]
+      ],
+      "phase": "new"
     },
     {
       "id": "019a5e05-0000-7000-8000-00000000002c",
@@ -588,7 +612,8 @@
       "insulation": "toStandard",
       "feeds": [
         "019a5e05-0000-7000-8000-00000000002d"
-      ]
+      ],
+      "phase": "new"
     },
     {
       "id": "019a5e05-0000-7000-8000-00000000002d",
@@ -597,7 +622,8 @@
       "type": "underfloor",
       "services": [
         "heating"
-      ]
+      ],
+      "phase": "new"
     },
     {
       "id": "019a5e05-0000-7000-8000-00000000002e",
@@ -608,7 +634,8 @@
         "hotWater"
       ],
       "carrier": "electricity",
-      "count": 6
+      "count": 6,
+      "phase": "new"
     },
     {
       "id": "019a5e05-0000-7000-8000-00000000002f",
@@ -625,7 +652,8 @@
       "coolingCoil": false,
       "serves": [
         "019a5e05-0000-7000-8000-00000000001c"
-      ]
+      ],
+      "phase": "new"
     },
     {
       "id": "019a5e05-0000-7000-8000-000000000030",
@@ -636,14 +664,16 @@
       "services": [
         "lighting"
       ],
-      "power": 3.6
+      "power": 3.6,
+      "phase": "new"
     },
     {
       "id": "019a5e05-0000-7000-8000-000000000031",
       "label": "Gebäudeautomation",
       "kind": "automation",
       "type": "bacs",
-      "automationClass": "B"
+      "automationClass": "B",
+      "phase": "new"
     }
   ]
 }

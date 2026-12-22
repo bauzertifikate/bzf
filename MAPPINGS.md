@@ -120,8 +120,8 @@ Both calculations read the same building document; each keeps its own choices in
 | What the method needs | In bzf | Kind |
 |---|---|---|
 | A space's use profile of DIN/TS 18599-10, from which the balance forms its zones | `spaces[].classifications`, scheme `de:din18599-10:<edition>` (`2025-10`): the editions number the profiles differently | stored (the zones derived) |
-| A space's DIN 277 use (NUF, TF, VF) | `spaces[].use` | stored |
-| A shaft, whose clear cross-section DIN 277:2021-08 §§6.1 to 6.3 counts on each storey it passes (over 1 m² in the net room area, else in the construction area), and an opening through a slab that is the shaft rather than an air space | `spaces[].shaft` (`installation`, `lift`), a space on each storey; its group (installation shaft TF, lift shaft VF as a rule) in `use`. From IFC, an `IfcSpace` the source marks as a shaft (IFC's `IfcSpaceTypeEnum` has no shaft: by its `ObjectType` or a property set the source documents) | stored (the areas derived) |
+| A space's DIN 277 group (NUF, TF, VF) | `spaces[].classifications`, scheme `de:din277:<edition>` (`2021-08`). Before 0.6 it lay in `spaces[].use`, which a reader still takes where no such classification is there | stored |
+| A shaft, whose clear cross-section DIN 277:2021-08 §§6.1 to 6.3 counts on each storey it passes (over 1 m² in the net room area, else in the construction area), and an opening through a slab that is the shaft rather than an air space | `spaces[].shaft` (`installation`, `lift`), a space on each storey; its group (installation shaft TF, lift shaft VF as a rule) as its DIN 277 classification. From IFC, an `IfcSpace` the source marks as a shaft (IFC's `IfcSpaceTypeEnum` has no shaft: by its `ObjectType` or a property set the source documents) | stored (the areas derived) |
 | The Bauwerkszuordnung that sets a building's or a space's class for a life-cycle assessment | `classifications`, scheme `de:bwz` | stored |
 | A room programme before the rooms are drawn: net floor area per use | stated spaces: `area` and `classifications`, optionally `within` a drawn or bounded space | stored |
 | A zone of DIN/TS 18599-1:2025-10 (6) and its standard conditions (DIN/TS 18599-10:2025-10: set points, hours of use, outside air, illuminance, internal gains, hot water per m²) | not in the model: the zones are derived from the spaces' profiles and the systems that serve them; the conditions are the method's by profile and edition | derived |
@@ -220,7 +220,8 @@ material; a value per layer of a build-up has no instance of its own and goes to
   less favourable end of a rule, a reading) and, with `item` and `field`, where in the building document the value
   would go. What the program's calculation rests on and where it departs from the methods' editions are its own ids
   (`result.json` `tags`, `deviations`), whether its result may be issued as it stands the record's `status`.
-- **The issued formats.** DIBt's certificate data (unpublished for 2027), BAFA's iSFP data (not public) and GAEB
+- **The issued formats.** The certificate data for 2027 (its XML schema is public since December 2026, with the federal
+  [reference generator](https://gitlab.opencode.de/bafa/bfee/energieausweis-referenzimplementierung)), BAFA's iSFP data (not public) and GAEB
   belong to their owners. bzf keeps their files and names them.
 - **Advice and law.** National requirements, one-stop-shop contacts, benefit texts and the one-stop shop's own
   record are the issued documents' content.

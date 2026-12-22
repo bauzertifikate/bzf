@@ -64,7 +64,9 @@ and a string that is not Unicode as errors, and `bzf hash` gives no hash for suc
   default value are different documents. Every member counts, the ones a reader does not know too: a reader keeps
   them (README, "Compatibility rule"), so a document read and written back has the hash it had.
 - **Conflicts are not settled.** A document holding `{"$conflict": …}` is hashed as it lies. Only validation
-  settles conflicts by their first value.
+  settles conflicts by their first value. The values of a conflict stand in one order: the model's first where
+  `model` is there, the others ascending by their canonical JSON as this page defines it, compared by UTF-8 bytes,
+  each once. So two programs that merge the same changes write the same document, with the same hash.
 
 ## Stale or current
 

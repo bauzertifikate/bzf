@@ -13,6 +13,7 @@ pub use bzf_inventory as inventory;
 pub mod outcome;
 pub mod project;
 pub mod schemas;
+pub mod shape;
 pub mod signature;
 pub mod variant;
 pub mod way_back;

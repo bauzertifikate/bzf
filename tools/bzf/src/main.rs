@@ -19,11 +19,14 @@ bzf: checks, packs, unpacks and signs BZF projects (format bzf/1)
       them, the variants (open, broken, adopted, dropped), the results (current, stale, signed by whom, the files they
       name and their tables of values per item) and the issues. Ends with 1 if a rule is broken.
 
-  bzf pack [--history | --share] <folder> <file.bzf>
+  bzf pack [--history | --share [--photos] [--consent <id>]] <folder> <file.bzf>
       Writes the project folder as one .bzf file. Without an option a snapshot: everything but the store.
       --history  with the store, so a full copy of the project and its history
-      --share    only what may leave the organisation: the class `building`, the received files, the results
-                 with the files they name
+      --share    only what may leave the organisation: the class `building`, the received files of that class that
+                 may be passed on, the results with the files they name. Photos stay behind unless chosen
+      --photos   with --share: the photos too
+      --consent  with --share: only what the consent of this id (in a party document) covers; refused where it was
+                 withdrawn or holds no longer
 
   bzf unpack <file.bzf> <folder>
       Unpacks a .bzf file into a folder that is not there yet or is empty, and names the project file after it.
@@ -138,11 +141,16 @@ fn check(args: &[&str]) -> Result<bool, String> {
 }
 
 fn pack(args: &[&str]) -> Result<bool, String> {
-    let (plain, given) = options(args, &["--history", "--share"], &[])?;
+    let (plain, given) = options(args, &["--history", "--share", "--photos"], &["--consent"])?;
     let [folder, file] = plain[..] else { return Err("pack takes a folder and the .bzf file to write".into()) };
     let (history, share) = (given.contains(&("--history", "")), given.contains(&("--share", "")));
     if history && share {
         return Err("a share has no history: the store holds every document the project ever held".into());
+    }
+    let consent = given.iter().find(|(name, _)| *name == "--consent").map(|(_, id)| *id);
+    let photos = given.contains(&("--photos", ""));
+    if !share && (photos || consent.is_some()) {
+        return Err("--photos and --consent say what a share holds: they go with --share".into());
     }
     if !file.ends_with(".bzf") {
         return Err(format!("{file}: a project in one file is named <Name>.bzf"));
@@ -156,12 +164,43 @@ fn pack(args: &[&str]) -> Result<bool, String> {
     };
     let packed = match (history, share) {
         (true, _) => whole.clone(),
-        (_, true) => project::share(&whole, &Schemas::new()),
+        (_, true) => {
+            let covers = match consent {
+                Some(id) => project::consented(&whole, id, &today())?,
+                None => None,
+            };
+            project::share(&whole, &Schemas::new(), &project::Sharing { photos, covers })
+        }
         _ => project::snapshot(&whole),
     };
     fs::write(file, archive::write(&packed)?).map_err(|e| format!("{file}: {e}"))?;
     println!("{file}: {} of {} files", packed.len(), whole.len());
     Ok(true)
+}
+
+/// Today's date in UTC, `YYYY-MM-DD`.
+fn today() -> String {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+    date(now.as_secs() / 86_400)
+}
+
+/// The date `days` after 1970-01-01, `YYYY-MM-DD`.
+fn date(mut days: u64) -> String {
+    let leap = |y: u64| y.is_multiple_of(4) && (!y.is_multiple_of(100) || y.is_multiple_of(400));
+    let mut year = 1970;
+    while days >= 365 + u64::from(leap(year)) {
+        days -= 365 + u64::from(leap(year));
+        year += 1;
+    }
+    let mut month = 1;
+    for length in [31, 28 + u64::from(leap(year)), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] {
+        if days < length {
+            break;
+        }
+        days -= length;
+        month += 1;
+    }
+    format!("{year:04}-{month:02}-{:02}", days + 1)
 }
 
 fn unpack(args: &[&str]) -> Result<bool, String> {

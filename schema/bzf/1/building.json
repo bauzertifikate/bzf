@@ -55,6 +55,20 @@
           ]
         },
         "dwellings": { "description": "How many dwellings (Wohneinheiten) it has.", "type": "integer", "minimum": 0 },
+        "areas": {
+          "description": "Floor areas of the building as a document states them. Where the building's geometry gives the same figure, the geometry counts and `bzf check` does not compare them; a method that takes a stated one says so with its results. What proves them is in the building's `evidence` (`/areas/netFloorArea`). Draft until spec 1.0. Since 0.6.",
+          "type": "object",
+          "properties": {
+            "netFloorArea": { "description": "The net floor area of the heated or cooled spaces, inside their walls, m² (DIN V 18599-1).", "type": "number", "exclusiveMinimum": 0 },
+            "livingArea": { "description": "The living area of the dwellings, m² (WoFlV, unless the document says another rule).", "type": "number", "exclusiveMinimum": 0 }
+          },
+          "additionalProperties": true
+        },
+        "heatedVolume": {
+          "description": "The building's heated gross volume as a document states it, m³: what the outer dimensions of the envelope enclose. For a building without a geometry (`part.surfaces`); beside one the geometry counts. Draft until spec 1.0. Since 0.6.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "airtightness": { "$ref": "#/$defs/airtightness" },
         "thermalBridges": {
           "description": "How the envelope's thermal bridges are accounted for (EPBD Annex I 4(a)(v)): `default` (a flat allowance), `reduced` (details to a catalogue, DIN 4108 Beiblatt 2), `detailed` (each bridge calculated), with the allowance on the envelope's U-values, W/(m²·K), where one applies.",
@@ -106,14 +120,23 @@
       "properties": {
         "id": { "$ref": "common.json#/$defs/id" },
         "label": { "$ref": "common.json#/$defs/label" },
-        "ground": { "description": "The ground level, mm.", "type": "integer", "default": 0 },
+        "ground": { "description": "The ground level, mm. Absent, it is 0, which is the level of ±0,00: a writer that does not know the ground writes nothing, and a method lists the 0 as its reading.", "type": "integer", "default": 0 },
         "year": { "description": "The year it was built, where it isn't the building's: an extension.", "$ref": "common.json#/$defs/year" },
         "airtightness": { "$ref": "#/$defs/airtightness" },
-        "storeys": { "description": "Bottom to top.", "type": "array", "items": { "$ref": "#/$defs/storey" } },
+        "storeys": { "description": "Bottom to top. A storey without spaces says nothing of how it is used or heated: a method takes its own reading (recommended: the rooms its walls enclose, heated) and lists it with its results.", "type": "array", "items": { "$ref": "#/$defs/storey" } },
+        "surfaces": {
+          "description": "The surfaces of the part's thermal envelope as stated, where no geometry of the part is there (`surface`). Never beside storeys with walls, slabs or drawn or bounded spaces, roof plates, a drawn roof, roof openings or dormers of the same part, which `bzf check` reports as an error; storeys of stated spaces may stand beside them. A writer that draws the part removes them. A reader that does not know the list sees a part without an envelope and says so. Since 0.6.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/surface" }
+        },
         "roofs": { "description": "The roof's plates.", "type": "array", "items": { "$ref": "#/$defs/roofPlate" } },
         "roof": {
-          "description": "The roof as drawn: a shape, free planes or faces each over its region; its plates follow from it.",
+          "description": "The roof as drawn: a shape, free planes or faces each over its region. It is the outer surface, the weather side of the roof's build-up (a plate's plane is the same surface), and it reaches as far as it is drawn: an overhang is part of it. Where the part has roof plates (`roofs`), the plates are the roof wherever they are, and the drawn roof counts only where no plate is; a writer that has both keeps them in step.",
           "$ref": "#/$defs/roof"
+        },
+        "roofConstruction": {
+          "description": "The build-up of the roof as drawn (`roof`), wherever a slope (`roofSlopes`) names none of its own; the layers lie below the drawn surface. A roof plate has its own `construction`. Draft until spec 1.0. Since 0.6.",
+          "$ref": "common.json#/$defs/id"
         },
         "roofSlopes": {
           "description": "The slopes of the roof as drawn (`roof`), each with an id for life, so that a system mounted on the roof (`system.on`) can name one where the part has no plates. Since 0.5.",
@@ -173,7 +196,7 @@
       ]
     },
     "neighbour": {
-      "description": "A building next door, as a solid: its outline from a level up to a height, cut by its roof; how warm it is kept decides what the walls against it count as (§ 29 GEG).",
+      "description": "A building next door, as a solid: its outline from a level up to a height, cut by its roof; how warm it is kept decides what the walls against it count as (§ 29 GEG). A wall that stands against it is still `exterior: true`: the neighbour's outline, not the wall, says how far the neighbour covers it, and what it leaves free faces outdoors.",
       "type": "object",
       "properties": {
         "id": { "$ref": "common.json#/$defs/id" },
@@ -253,7 +276,7 @@
         "id": { "$ref": "common.json#/$defs/id" },
         "label": { "$ref": "common.json#/$defs/label" },
         "line": {
-          "description": "The reference line from its start to its end, mm. For a wall of elements it lies on the load-bearing layer's outer face, for an inner wall on the load-bearing layer's axis.",
+          "description": "The reference line from its start to its end, mm. It is straight: a curved wall is a row of straight walls, each at most 20 mm off the curve, which a source's `ids` may name as one. For a wall of elements it lies on the load-bearing layer's outer face, for an inner wall on the load-bearing layer's axis.",
           "type": "array",
           "prefixItems": [{ "$ref": "common.json#/$defs/point" }, { "$ref": "common.json#/$defs/point" }],
           "items": false,
@@ -267,13 +290,13 @@
           "items": { "$ref": "common.json#/$defs/id" }
         },
         "bottom": { "description": "Its own bottom, mm, where it isn't its storey's level.", "type": "integer" },
-        "top": { "description": "Its own top, mm, where it isn't the slab or roof above.", "type": "integer" },
+        "top": { "description": "Its own top, mm, where it isn't its storey's top; the roof above cuts it (SOLIDS.md, \"The roof over a wall\").", "type": "integer" },
         "kind": {
           "description": "A wall of layers, or a separation line: no layers and no building element, only a boundary between rooms, as where an open plan is divided into kitchen and living room or a hall into zones.",
           "anyOf": [{ "enum": ["wall", "separation"] }, { "$ref": "common.json#/$defs/newerValue" }],
           "default": "wall"
         },
-        "exterior": { "description": "One side faces outdoors. A half of a wall between two parts (`between`) says false: it faces the abutting part.", "type": "boolean", "default": false },
+        "exterior": { "description": "One side faces outdoors or a building next door (`neighbours`), as the party wall of a terraced house does. A half of a wall between two parts (`between`) says false: it faces the abutting part.", "type": "boolean", "default": false },
         "between": {
           "description": "The wall of an abutting building part this half-wall stands against: both walls name each other, and each holds its part of the wall between the parts on its own part's side of the shared line (half of one inner wall each, or each its own). Each half says `exterior: false`, so that a reader that does not know `between` takes it for an inner wall; a stretch of a half its partner does not cover faces outdoors. An opening between the parts is recorded once, in one half, and goes through both (SOLIDS.md). Since 0.4.",
           "$ref": "common.json#/$defs/id"
@@ -283,7 +306,7 @@
           "anyOf": [{ "enum": ["curtainWall"] }, { "$ref": "common.json#/$defs/newerValue" }]
         },
         "solid": {
-          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`line`, `placement`, `bottom`, `top`, `kind`, and `construction` with its layers' thicknesses). A wall a model gave exactly (curved, gabled, stepped) keeps its true volume this way while the stored wall stays the simple one. A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
+          "description": "The solid it came as, in its plan state's import (plan-import.json `solids`, by this key; its plan state is its `source.planState`): valid while its geometric fields are as that import gave them (`line`, `placement`, `bottom`, `top`, `kind`, and `construction` with its layers' thicknesses) and what shapes it from outside is unchanged too: its openings, its storey's level and height where it has no `bottom` or `top` of its own, and a roof of its part that reaches below its top. A wall a model gave exactly (curved, gabled, stepped) keeps its true volume this way while the stored wall stays the simple one. A program that measures a quantity of it takes the quantity from this solid while the solid is valid, else from the stored geometry by SOLIDS.md, and says which; for every other purpose, the envelope of an energy balance among them, its solids are SOLIDS.md's from the stored geometry. Since 0.4.",
           "type": "string"
         },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
@@ -304,7 +327,7 @@
       "additionalProperties": true
     },
     "placement": {
-      "description": "Where a wall's layers lie: its first layer's face `offset` mm from the reference line, to the line's left seen from its start where positive, and the layers following one another to the `sense` side.",
+      "description": "Where a wall's layers lie: its first layer's face `offset` mm from the reference line, to the line's left seen from its start where positive, and the layers following one another to the `sense` side. A writer that adds or takes away layers on one side keeps every other layer where it is: insulation of 160 mm added outside moves the first layer's face, and so `offset`, by 160 mm outwards, and the structure and the rooms stay.",
       "type": "object",
       "properties": {
         "offset": { "description": "From the line to the first layer's face, mm, to the left where positive.", "type": "integer", "default": 0 },
@@ -323,6 +346,11 @@
         "id": { "$ref": "common.json#/$defs/id" },
         "label": { "$ref": "common.json#/$defs/label" },
         "outline": { "description": "A drawn space's outline, mm, counter-clockwise. A space that holds both an outline and a seed is a drawn space: its outline counts.", "$ref": "common.json#/$defs/ring" },
+        "holes": {
+          "description": "What a drawn space leaves out inside its outline, mm, each a ring: an atrium, a core, a room standing in the hall. They touch neither the outline nor each other. A reader that does not know them takes the space too large. Draft until spec 1.0. Since 0.6.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/ring" }
+        },
         "seed": { "description": "A bounded space's seed, mm. Beside an outline, a reader ignores it (the outline counts).", "$ref": "common.json#/$defs/point" },
         "clear": {
           "description": "A bounded space's clear outline as last derived: the outer ring counter-clockwise, then what stands free in it.",
@@ -330,15 +358,21 @@
           "properties": { "value": { "type": "array", "items": { "$ref": "common.json#/$defs/ring" } } }
         },
         "use": {
-          "description": "Its use as DIN 277 groups it (\"NUF 1\", \"TF\", \"VF\"); methods derive from it what no classification of the space states. The one place for DIN 277: a writer never writes it again as a classification, and a reader that finds a DIN 277 classification on a space takes `use`.",
-          "type": "string"
+          "description": "Its group of DIN 277 (\"NUF 1\", \"TF\", \"VF\") as documents written before 0.6 hold it. Since 0.6 a writer gives it as a classification (`de:din277`, with its edition where the source names one: `de:din277:2021-08`) and may write `use` beside it for readers of an older edition, with the same value; a reader takes the classification, and `use` where there is none. It goes with spec 1.0.",
+          "type": "string",
+          "deprecated": true
+        },
+        "openBelow": {
+          "description": "The space has no floor: it is open to the space beneath it (a gallery's void, an atrium, a hall through two storeys). It has no floor area and no slab under it, and its volume counts. Absent, it is not. Draft until spec 1.0. Since 0.6.",
+          "type": "boolean",
+          "default": false
         },
         "shaft": {
-          "description": "That the space is a shaft, a vertical void through the storeys, and which: `installation`, a shaft for the building's services (pipes, ducts, cables, flues); `lift`, a lift shaft. A shaft that passes several storeys is a space on each, its clear cross-section as the space's outline (or its `area`, stated). Its DIN 277 group stays `use` (an installation shaft's is usually \"TF\", a lift shaft's \"VF\"). How a method counts a shaft (DIN 277:2021-08 §§6.1 to 6.3 counts its clear cross-section over 1 m² on each storey it passes in the net room area, one of at most 1 m² in the construction area; an opening through a slab over or under a shaft is the shaft, not an air space) is the method's. Absent, it is not stated: a method that still takes a space for a shaft (by its label) lists that as its reading with its results. A reader that does not know the field keeps it and reads the space as before. Since 0.4.",
+          "description": "That the space is a shaft, a vertical void through the storeys, and which: `installation`, a shaft for the building's services (pipes, ducts, cables, flues); `lift`, a lift shaft. A shaft that passes several storeys is a space on each, its clear cross-section as the space's outline (or its `area`, stated). Its DIN 277 group stays a classification of its own (an installation shaft's is usually \"TF\", a lift shaft's \"VF\"). How a method counts a shaft (DIN 277:2021-08 §§6.1 to 6.3 counts its clear cross-section over 1 m² on each storey it passes in the net room area, one of at most 1 m² in the construction area; an opening through a slab over or under a shaft is the shaft, not an air space) is the method's. Absent, it is not stated: a method that still takes a space for a shaft (by its label) lists that as its reading with its results. A reader that does not know the field keeps it and reads the space as before. Since 0.4.",
           "anyOf": [{ "enum": ["installation", "lift"] }, { "$ref": "common.json#/$defs/newerValue" }]
         },
         "classifications": {
-          "description": "What the space is used for in the vocabularies the methods share, as the room programme or the planner states it (common.json `classification`): its use profile of DIN/TS 18599-10 (`de:din18599-10:<edition>`, the profile's number in that edition), its class of the Bauwerkszuordnungskatalog (`de:bwz`), any other scheme. They state the planned use of the room; the standard conditions a profile stands for are the method's. A profile a program works out from `use` or from the room's name is not stated and is not stored. Since 0.4.",
+          "description": "What the space is used for in the vocabularies the methods share, as the room programme or the planner states it (common.json `classification`): its use profile of DIN/TS 18599-10 (`de:din18599-10:<edition>`, the profile's number in that edition), its class of the Bauwerkszuordnungskatalog (`de:bwz`), its group of DIN 277 (`de:din277:<edition>`), any other scheme. They state the planned use of the room; the standard conditions a profile stands for are the method's. A profile a program works out from the DIN 277 group or from the room's name is not stated and is not stored. Since 0.4.",
           "type": "array",
           "items": { "$ref": "common.json#/$defs/classification" }
         },
@@ -379,7 +413,8 @@
       "required": ["id"],
       "dependentSchemas": {
         "area": { "not": { "anyOf": [{ "required": ["outline"] }, { "required": ["seed"] }] } },
-        "within": { "required": ["area"] }
+        "within": { "required": ["area"] },
+        "holes": { "required": ["outline"] }
       },
       "additionalProperties": true
     },
@@ -394,7 +429,7 @@
       "additionalProperties": true
     },
     "condition": {
-      "description": "What a space is for the energy balance: heated in a zone, unheated with its kind, or open to the outside air; or a newer condition, kept as it came.",
+      "description": "What a space is for the energy balance: heated in a zone, unheated with its kind, or open to the outside air; or a newer condition, kept as it came. A known kind has the shape given for it. Absent, it is not stated: a method takes its own reading (recommended: heated, in the building's one zone) and lists it with its results.",
       "anyOf": [
         {
           "oneOf": [
@@ -403,7 +438,7 @@
               "type": "object",
               "properties": {
                 "kind": { "const": "heated" },
-                "zone": { "description": "The zone; spaces of one zone share it. Empty for a building with a single zone.", "type": "string", "default": "" }
+                "zone": { "description": "The zone's name; spaces of one zone share it, letter for letter. Empty for a building with a single zone.", "type": "string", "default": "" }
               },
               "required": ["kind"],
               "additionalProperties": true
@@ -447,9 +482,10 @@
         {
           "type": "object",
           "properties": { "kind": { "not": { "enum": ["heated", "unheated", "outdoor"] } } },
+          "required": ["kind"],
           "additionalProperties": true
         },
-        { "type": "string" }
+        { "type": "string", "not": { "enum": ["heated", "unheated", "outdoor"] } }
       ]
     },
     "slab": {
@@ -495,6 +531,7 @@
         "sill": { "description": "Its bottom above the storey's level, mm.", "type": "integer", "default": 0 },
         "width": { "description": "mm.", "type": "integer" },
         "height": { "description": "mm.", "type": "integer" },
+        "outline": { "description": "Its shape where it is no rectangle (a round window, an arch, a gable window), mm: a simple ring, counter-clockwise, in the opening's own plane from its lower left corner as seen from the outside, x along `width` and y along `height`. `width` and `height` stay its box: the ring touches all four sides of it, so that a reader that does not know `outline` keeps the opening's place and largest extent. Its area is the ring's; its solid stays the box (SOLIDS.md, \"Limits\"). A round shape is a ring of straight pieces. Draft until spec 1.0. Since 0.6.", "$ref": "common.json#/$defs/ring" },
         "kind": {
           "description": "A window, a door, or neither (a pass-through, a hatch).",
           "anyOf": [{ "enum": ["window", "door", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
@@ -561,6 +598,7 @@
         "at": { "description": "Its centre in plan, mm.", "$ref": "common.json#/$defs/point" },
         "width": { "description": "Width, mm: along the roof plane's horizontal direction (the eaves), or along `angle` on an exactly horizontal plane.", "type": "integer" },
         "height": { "description": "Height in the roof's plane, mm: up the slope on a sloping roof (as roof-window sizes are given), or at right angles to `width` on a flat one.", "type": "integer" },
+        "outline": { "description": "Its shape where it is no rectangle (a round window, an arch, a gable window), mm: a simple ring, counter-clockwise, in the opening's own plane from its lower left corner as seen from above, `height` up the slope, x along `width` and y along `height`. `width` and `height` stay its box: the ring touches all four sides of it, so that a reader that does not know `outline` keeps the opening's place and largest extent. Its area is the ring's; its solid stays the box (SOLIDS.md, \"Limits\"). A round shape is a ring of straight pieces. Draft until spec 1.0. Since 0.6.", "$ref": "common.json#/$defs/ring" },
         "angle": { "description": "Orientation on an exactly horizontal roof plane, degrees counter-clockwise from the x-axis; ignored on any other plane (also a flat roof laid to a fall), where `width` runs along the eaves.", "type": "number", "default": 0 },
         "kind": {
           "description": "A roof window in a sloping roof (Dachflächenfenster), a flat-roof skylight (Oberlicht), a light dome (Lichtkuppel), or anything else.",
@@ -689,6 +727,7 @@
         "bottom": { "description": "Its sill height, mm relative to ±0,00.", "type": "integer" },
         "width": { "description": "mm.", "type": "integer" },
         "height": { "description": "mm.", "type": "integer" },
+        "outline": { "description": "Its shape where it is no rectangle (a round window, an arch, a gable window), mm: a simple ring, counter-clockwise, in the opening's own plane from its lower left corner as seen from the outside, x along `width` and y along `height`. `width` and `height` stay its box: the ring touches all four sides of it, so that a reader that does not know `outline` keeps the opening's place and largest extent. Its area is the ring's; its solid stays the box (SOLIDS.md, \"Limits\"). A round shape is a ring of straight pieces. Draft until spec 1.0. Since 0.6.", "$ref": "common.json#/$defs/ring" },
         "kind": {
           "description": "A window, a door, or neither.",
           "anyOf": [{ "enum": ["window", "door", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],
@@ -772,13 +811,13 @@
       "additionalProperties": true
     },
     "plate": {
-      "description": "A plate, exact and plane: a plane through three integer points and its outline in the plane's own integer coordinates (from the first point, u towards the second, v at right angles to it in the plane, mm), the plate reaching `thickness` mm from it against the plane's normal (the right-handed normal of its three points).",
+      "description": "A plate, exact and plane: a plane through three integer points and its outline in the plane's own integer coordinates (from the first point, u towards the second, v at right angles to it in the plane towards the third point's side, mm), the plate reaching `thickness` mm from it against the plane's normal. The normal is the right-handed one of the three points, (second − first) × (third − first), and u, v and it are right-handed; on a roof plate it points outward, so the plane is the weather side.",
       "type": "object",
       "properties": {
         "plane": { "$ref": "#/$defs/plane" },
         "outline": { "description": "The outline in the plane's coordinates, mm.", "$ref": "common.json#/$defs/ring" },
         "holes": { "description": "Holes through it, in the same coordinates.", "type": "array", "items": { "$ref": "common.json#/$defs/ring" } },
-        "thickness": { "description": "mm.", "type": "integer", "default": 0 }
+        "thickness": { "description": "mm. Where the item has a construction with layers, it is the layers' sum to within 0,5 mm (`bzf check` reports another as an error); absent or 0, the plate is a surface, and a reader takes the construction's.", "type": "integer", "default": 0 }
       },
       "required": ["plane", "outline"],
       "additionalProperties": true
@@ -810,7 +849,7 @@
           "default": "wall"
         },
         "of": { "description": "The wall, slab or roof plate it is part of.", "$ref": "common.json#/$defs/id" },
-        "layer": { "description": "Which of their layers, outside first, by its index; where the layers have ids (common.json `layer`), the index still counts.", "type": "integer", "minimum": 0 },
+        "layer": { "description": "Which of their layers, by its index in the order the construction's `layers` have (a wall's and a roof's outside first, a slab's from its underside up); where the layers have ids (common.json `layer`), the index still counts.", "type": "integer", "minimum": 0 },
         "plate": { "$ref": "#/$defs/plate" },
         "solid": { "description": "The solid it came as, in its plan state's import: valid while the plate is unchanged. Since 0.4 walls, slabs, roof plates, openings and components may name theirs the same way.", "type": "string" },
         "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
@@ -835,13 +874,14 @@
       "type": "object",
       "properties": {
         "id": { "$ref": "common.json#/$defs/id" },
-        "plane": { "$ref": "#/$defs/plane" }
+        "plane": { "$ref": "#/$defs/plane" },
+        "construction": { "description": "The slope's own build-up, where it isn't the part's `roofConstruction`. Draft until spec 1.0. Since 0.6.", "$ref": "common.json#/$defs/id" }
       },
       "required": ["id", "plane"],
       "additionalProperties": true
     },
     "roof": {
-      "description": "A roof over a building part as drawn: a shape over a rectangle of the frame, free planes, or faces each over its own region; or a newer kind of roof, kept as it came. Heights are mm like the storey levels. The shapes and free planes are convex, over each point their lowest plane; faces carry valleys and steps.",
+      "description": "A roof over a building part as drawn: a shape over a rectangle of the frame, free planes, or faces each over its own region; or a newer kind of roof, kept as it came. A known kind has the shape given for it. The rectangle is the roof's outer edge in plan, its overhangs included, and `eaves` is the height of the drawn surface at that edge, not over the wall. Heights are mm like the storey levels. The shapes and free planes are convex, over each point their lowest plane; faces carry valleys and steps.",
       "anyOf": [
         {
           "oneOf": [
@@ -966,9 +1006,10 @@
           "properties": {
             "kind": { "not": { "enum": ["planes", "mono", "gable", "hip", "halfHip", "mansard", "pyramid", "faces"] } }
           },
+          "required": ["kind"],
           "additionalProperties": true
         },
-        { "type": "string" }
+        { "type": "string", "not": { "enum": ["planes", "mono", "gable", "hip", "halfHip", "mansard", "pyramid", "faces"] } }
       ]
     },
     "rect": {
@@ -989,13 +1030,86 @@
       "description": "A side of a rectangle: at the smaller or larger x or y.",
       "anyOf": [{ "enum": ["xMin", "xMax", "yMin", "yMax"] }, { "$ref": "common.json#/$defs/newerValue" }]
     },
+    "surface": {
+      "description": "A surface of the thermal envelope as a document states it, in a part of which no geometry is there: an earlier certificate, a proof or a survey gives the areas and the U-values and no drawing. Its area is the outer dimensions' (DIN V 18599-1, as an energy balance takes it), without the openings in it, which are surfaces of their own. A part has either surfaces or a geometry, never both. Draft until spec 1.0. Since 0.6.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/id" },
+        "label": { "$ref": "common.json#/$defs/label" },
+        "kind": {
+          "description": "What it is: an exterior wall or one to an unheated room, a roof, a top-floor ceiling, a ceiling over a cellar, a floor on the ground or over outdoor air, a window, a roof window or skylight, a door, a roller shutter's box.",
+          "anyOf": [{ "enum": ["wall", "roof", "topCeiling", "cellarCeiling", "floor", "window", "roofWindow", "door", "shutterBox"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "boundary": {
+          "description": "What lies behind it, seen from the heated room: outdoor air, the ground, an unheated space of the building, another zone, a heated building or part next door.",
+          "anyOf": [{ "enum": ["outside", "ground", "unheated", "otherZone", "heated"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "space": {
+          "description": "What the unheated space behind it is, where `boundary` is `unheated`: the values of a space's `condition.space`. Absent, it is not stated.",
+          "anyOf": [
+            {
+              "enum": [
+                "atticUninsulatedRoof",
+                "atticInsulatedRoof",
+                "unheatedRoom",
+                "cellar",
+                "lowHeated",
+                "sunspaceSingleGlazed",
+                "sunspaceDoubleGlazed",
+                "sunspaceLowE"
+              ]
+            },
+            { "$ref": "common.json#/$defs/newerValue" }
+          ]
+        },
+        "zone": { "description": "The zone it encloses, named as a space's `condition.zone`; left out in a building of one zone.", "type": "string" },
+        "area": { "description": "m², all alike surfaces of one entry together.", "type": "number", "exclusiveMinimum": 0 },
+        "azimuth": {
+          "description": "The compass bearing of its outward normal, degrees clockwise from north: 0 north, 90 east. A bearing of the compass itself, not of the project's frame. Absent on a horizontal surface; absent on any other, it is not stated.",
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "tilt": {
+          "description": "Its inclination against the horizontal, degrees: 0 lying, 90 upright. Absent, a `wall`, `door` or `window` is upright and a ceiling or floor lies; on a `roof` or `roofWindow` it is not stated.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90
+        },
+        "construction": { "description": "Its build-up.", "$ref": "common.json#/$defs/id" },
+        "uValue": { "description": "Its thermal transmittance as a whole as the document states it, W/(m²·K); a window's with its frame. Beside a `construction` whose layers are complete, a reader takes the layers.", "type": "number", "exclusiveMinimum": 0 },
+        "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
+        "glazing": { "anyOf": [{ "enum": ["single", "double", "triple", "insulatingDouble", "boxWindow"] }, { "$ref": "common.json#/$defs/newerValue" }] },
+        "frame": { "anyOf": [{ "enum": ["wood", "plastic", "aluminium", "woodAluminium", "steel"] }, { "$ref": "common.json#/$defs/newerValue" }] },
+        "shading": {
+          "description": "Its fixed or movable sun shading.",
+          "anyOf": [{ "enum": ["none", "rollerShutter", "externalBlinds", "internalBlinds", "awning", "overhang"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "year": { "description": "The year it was built or last renewed.", "$ref": "common.json#/$defs/year" },
+        "phase": { "$ref": "common.json#/$defs/phase" },
+        "classifications": {
+          "description": "Which class it belongs to in a named vocabulary, as its source states it (common.json `classification`).",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
+        "evidence": { "description": "What proves its values (common.json `evidence`).", "type": "array", "items": { "$ref": "common.json#/$defs/evidence" } },
+        "source": { "$ref": "common.json#/$defs/source" }
+      },
+      "required": ["id", "kind", "area"],
+      "additionalProperties": true
+    },
     "airtightness": {
-      "description": "The airtightness measured with a blower-door test (EN ISO 9972): the air change rate at 50 Pa, and when it was measured.",
+      "description": "The airtightness: as measured with a blower-door test (EN ISO 9972), the air change rate at 50 Pa and when it was measured; or the category it is planned or assessed as.",
       "type": "object",
       "properties": {
         "n50": { "description": "Air changes per hour at 50 Pa, 1/h.", "type": "number", "minimum": 0 },
         "q50": { "description": "Air permeability at 50 Pa, m³/(h·m²), where given instead.", "type": "number", "minimum": 0 },
         "measured": { "$ref": "common.json#/$defs/date" },
+        "classifications": {
+          "description": "Its category where nothing was measured, as the planner or a document states it: `de:din18599-2`, `I` to `IV` (common.json `classification`). A measured value counts before it. Since 0.6.",
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/classification" }
+        },
         "source": { "$ref": "common.json#/$defs/source" }
       },
       "additionalProperties": true
@@ -1046,15 +1160,20 @@
         "carrier": { "description": "The energy carrier it takes in: gas for a gas boiler, electricity for a heat pump.", "$ref": "common.json#/$defs/carrier" },
         "year": { "description": "The year it was installed (Baujahr, from the type plate).", "$ref": "common.json#/$defs/year" },
         "endOfLife": { "description": "The year it is expected to be replaced, where someone assessed it (EPBD Annex V: remaining lifespan).", "$ref": "common.json#/$defs/year" },
-        "output": { "description": "Nominal output, kW: heat for a generator, cooling for a cooling unit, charging power for a charging point; since 0.4, for a hall heater one unit's rating, its `count` saying how many alike there are.", "type": "number", "minimum": 0 },
+        "output": { "description": "Nominal output, kW: heat for a generator, cooling for a cooling unit, charging power for a charging point. One unit's, where `count` says there are several alike.", "type": "number", "minimum": 0 },
         "peakPower": { "description": "A PV array's peak power, kWp.", "type": "number", "minimum": 0 },
         "volume": { "description": "A thermal storage's or a tank's volume, litres (not m³).", "type": "number", "minimum": 0 },
         "energy": { "description": "A battery's usable capacity, kWh: an amount of energy, not a volume.", "type": "number", "minimum": 0 },
         "area": { "description": "Collector or module area, m².", "type": "number", "minimum": 0 },
         "flowTemperature": { "description": "The design supply temperature of a distribution or of emitters, °C: whether the heating can run at low temperature follows from it (EPBD Annex V).", "type": "number" },
         "heatRecovery": { "description": "A ventilation unit's heat recovery efficiency, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
-        "efficiency": { "description": "A generator's seasonal efficiency as its data sheet or an assessment gives it, as a fraction (EPBD Art. 16(1): energy performance of building services).", "type": "number", "exclusiveMinimum": 0 },
-        "scop": { "description": "A heat pump's seasonal coefficient of performance (SCOP) or seasonal performance factor (Jahresarbeitszahl), as stated.", "type": "number", "exclusiveMinimum": 0 },
+        "efficiency": { "description": "A generator's seasonal efficiency as its data sheet or an assessment gives it, as a fraction (EPBD Art. 16(1): energy performance of building services); for a fuel, on `calorificBasis`.", "type": "number", "exclusiveMinimum": 0 },
+        "calorificBasis": {
+          "description": "The calorific basis of `efficiency` for a fuel, as its source states it: `gross` (Brennwert, Hs) or `net` (Heizwert, Hi). A condensing boiler's 0.98 on the one is 1.09 on the other. Absent, it is not stated, and a method takes its own reading, which it lists with its results. Since 0.6.",
+          "anyOf": [{ "enum": ["gross", "net"] }, { "$ref": "common.json#/$defs/newerValue" }]
+        },
+        "scop": { "description": "A heat pump's seasonal coefficient of performance (SCOP, EN 14825) as its data sheet states it: the product in the standard's climate, not the plant in this building (`seasonalPerformanceFactor`). A document of schema version 1.3 or lower may hold either here.", "type": "number", "exclusiveMinimum": 0 },
+        "seasonalPerformanceFactor": { "description": "A heat pump's seasonal performance factor (Jahresarbeitszahl) in this building, as worked out for it (VDI 4650) or measured; which of them, and when, its `evidence` says. Since 0.6.", "type": "number", "exclusiveMinimum": 0 },
         "seer": { "description": "A cooling unit's seasonal energy efficiency ratio (SEER), as stated (EPBD Annex I 4(d), Art. 16(1)); since 0.4 also a heat pump's whose `services` include `cooling`, for its cooling.", "type": "number", "exclusiveMinimum": 0 },
         "power": { "description": "Rated electrical input power, kW: built-in lighting (EPBD Annex I 4(f)), fans, pumps. For lighting, that of the luminaires with their gear, not of the lamps alone.", "type": "number", "minimum": 0 },
         "airflow": { "description": "A ventilation unit's design air volume flow, m³/h (EPBD Annex I 4(e)).", "type": "number", "minimum": 0 },
@@ -1081,13 +1200,13 @@
         "signals": { "description": "Whether it can react to external signals and adjust its consumption (EPBD Annex V).", "type": "boolean" },
         "coverage": { "description": "The share of its services' demand it covers where several generators share it (a heat pump with a gas boiler for the peaks), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "perDwelling": { "description": "One like it in each dwelling (an Etagenheizung) rather than one for the building.", "type": "boolean", "default": false },
-        "count": { "description": "How many alike it stands for: charging points, room devices; since 0.4 the units of a hall heater (one system for the alike units of one hall, its `output` one unit's).", "type": "integer", "minimum": 1, "default": 1 },
+        "count": { "description": "How many alike it stands for: charging points, room devices, the units of a hall heater. Every rating and size of the system (`output`, `coolingOutput`, `power`, `volume`, `peakPower`, `area` and the like) is one unit's, and the count multiplies it. Until 0.5 only the hall heater's text said so.", "type": "integer", "minimum": 1, "default": 1 },
         "feeds": { "description": "The systems it supplies.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "serves": { "description": "What it serves: parts, storeys, spaces; all of the building where absent.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "location": { "description": "The space or storey it stands in.", "$ref": "common.json#/$defs/id" },
         "on": { "description": "The roof plate, slope of a roof as drawn (`roofSlopes`, since 0.5) or wall it is mounted on: a PV array's or collectors' orientation and tilt follow from it.", "$ref": "common.json#/$defs/id" },
         "product": { "$ref": "common.json#/$defs/product" },
-        "values": { "description": "Further product values as the data sheet gives them (efficiencies, COP or SCOP, standing loss), each by a name its reader knows; opaque to others.", "type": "object" },
+        "values": { "description": "Further product values as the data sheet gives them (efficiencies, COP or SCOP, standing loss), each under the name of the vendor or program that defines it, `<vendor>:<name>` (README, \"Private names\"); opaque to others.", "type": "object" },
         "refrigerant": {
           "description": "The refrigerant it holds, where it holds one (a heat pump, a cooling unit, an air conditioner): the substance by its designation (EN 378, ISO 817: `R290`, `R32`, `R410A`) and its charge, kg, as its type plate or data sheet states them. Since 0.4.",
           "type": "object",

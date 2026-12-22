@@ -42,7 +42,7 @@
           "additionalProperties": { "$ref": "common.json#/$defs/documentClass" }
         },
         "needs": {
-          "description": "The lowest app version that reads everything in the project, once something needs a newer one than the schema version says.",
+          "description": "The lowest edition of this specification a reader has to know to read everything in the project (\"0.6.0\"), once something needs a newer one than the documents' schema versions say. A reader of a lower edition opens the project read-only and says why. Until 0.5 it was the version of the app that wrote it.",
           "type": "string"
         }
       },
@@ -54,7 +54,7 @@
       "type": "object",
       "properties": {
         "north": {
-          "description": "The compass bearing of the frame's +y axis, degrees clockwise from north: 0 when +y points north, 90 when east.",
+          "description": "The compass bearing of the frame's +y axis, degrees clockwise from north: 0 when +y points north, 90 when east. With `crs`, north is grid north of that reference system; without, it is true north. The two differ by the meridian convergence, at most about 2° in Germany.",
           "type": "number",
           "default": 0
         },

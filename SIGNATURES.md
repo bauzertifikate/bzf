@@ -128,8 +128,8 @@ What was checked: a signature made by `bzf sign` verifies with an independent im
 `Ergebnisse/Energieberatung/Energieausweis/ergebnis.energieberater.jws`, over the result behind the issued
 certificate. Its certificate names a made-up office ("Ingenieurbüro Beispiel (made up)") and was created by the
 signer themselves for this example; the key was deleted after signing and is in no repository. When the example's
-house was corrected in December 2026, the record was signed again, with a new key and certificate of the same
-subject and validity, its key deleted alike.
+house was corrected in December 2026, and again when edition 0.6 changed the record, it was signed again, each time
+with a new key and certificate of the same subject and validity, the key deleted alike.
 
 ```sh
 bzf verify "examples/haus-am-hang/Ergebnisse/Energieberatung/Energieausweis/ergebnis.json"

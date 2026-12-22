@@ -7,7 +7,7 @@ use crate::schemas::settled;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-/// The schemes of DIN 277, which a space holds in `use` and never as a classification.
+/// The scheme of DIN 277, whose group a space holds as a classification (until 0.5 in `use`).
 const DIN_277: &str = "de:din277";
 
 /// Calls `f` with every object in `value`, at any depth, and its JSON Pointer.
@@ -253,7 +253,7 @@ fn exhaust_contradictions(path: &str, system: &Value, found: &mut Vec<String>) {
 
 /// What the building documents among `documents` say against themselves about their facts: an evidence entry pointing
 /// at a value its item does not have, a layer id given twice or the id of something else, a `within` that names no
-/// drawn or bounded space of the same storey, a space's DIN 277 use written as a classification, a use profile of
+/// drawn or bounded space of the same storey, a space's DIN 277 group and an older `use` that differ, a use profile of
 /// DIN/TS 18599-10 without the edition its number is from, a shading control on a shading nothing moves or light
 /// redirected by no shading, and a supply air's coil, humidifier, humidity or variable flow on an exhaust unit. A
 /// document holding conflicts is judged as the apps read it, each conflict settled by its first value.
@@ -335,10 +335,14 @@ pub fn contradictions(documents: &BTreeMap<String, Value>) -> Vec<String> {
                         Some(_) => {}
                     }
                 }
-                let mut schemes = list(space, "classifications").filter_map(|c| c["scheme"].as_str());
-                if schemes.any(|s| s == DIN_277 || s.starts_with("de:din277:")) {
+                let din_277 =
+                    |c: &&Value| c["scheme"].as_str().is_some_and(|s| s == DIN_277 || s.starts_with("de:din277:"));
+                let group = list(space, "classifications").find(din_277).map(|c| &c["value"]);
+                if let (Some(group), Some(older)) = (group, space.get("use"))
+                    && group != older
+                {
                     found.push(format!(
-                        "{path}: space {id} has a DIN 277 classification: a space's DIN 277 use is its `use`"
+                        "{path}: space {id} is {group} by its DIN 277 classification and {older} by its older `use`"
                     ));
                 }
             }

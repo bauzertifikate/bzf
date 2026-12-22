@@ -1,5 +1,5 @@
 {
-  "schema": "1.1",
+  "schema": "1.2",
   "time": "2026-12-02T09:15:00+01:00",
   "app": "Beispieldienst",
   "kernelVersion": "9.9.0",
@@ -18,6 +18,7 @@
     "status:pilot"
   ],
   "deviations": ["hs-hi-wood-coal-2018"],
+  "building": "019a5e00-0000-7000-8000-000000000002",
   "figures": [
     {
       "state": "current",
@@ -89,7 +90,7 @@
     }
   ],
   "inputs": {
-    "buildings/019a5e00-0000-7000-8000-000000000002.json": "6c21eded9a64b77304b1ce864a48235e727e535620e7b3f07d5c042b1e230da0",
+    "buildings/019a5e00-0000-7000-8000-000000000002.json": "781c0a14dd1cebcf9dcd1de4d97bbaf97a740ec6f822acec099626079a8d3d73",
     "project.json": "9a2feaa6e5207c1f1b11d99d9882751635a96ff565884e8e122e598e435c0873"
   },
   "assumptions": [

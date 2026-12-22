@@ -6,7 +6,7 @@
 use bzf::schemas::Schemas;
 use bzf::variant::{knowledge, rules};
 use bzf_states::{Error, Reader, State, derive};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -97,8 +97,9 @@ fn a_roadmap_s_states_are_known_as_the_vectors_say() {
     }
 }
 
-/// The example's first planned step balances the heating hydraulically, a change only the Energieberatung's own
-/// document model knows. A reader that does not know that app can tell the building as it stands and nothing after
+/// The example as edition 0.5 had it: its first planned step balances the heating by a change only the
+/// Energieberatung's own document model knows. (Since 0.6 it sets the distribution's `balancing`, which every reader
+/// can tell: the states are then known without the app.) A reader that does not know that app can tell the building as it stands and nothing after
 /// it; a reader that knows the app, every state.
 #[test]
 fn a_reader_that_does_not_know_the_app_cannot_tell_the_example_s_later_states() {
@@ -106,7 +107,7 @@ fn a_reader_that_does_not_know_the_app_cannot_tell_the_example_s_later_states() 
     let read = |path: &str| -> Value { serde_json::from_slice(&std::fs::read(data.join(path)).unwrap()).unwrap() };
     let building = "buildings/019a5e00-0000-7000-8000-000000000002.json";
     let roadmap = "roadmaps/019a5e00-0000-7000-8000-00000000002c.json";
-    let documents = BTreeMap::from([(building.to_string(), read(building)), (roadmap.to_string(), read(roadmap))]);
+    let mut documents = BTreeMap::from([(building.to_string(), read(building)), (roadmap.to_string(), read(roadmap))]);
     let steps = [
         "019a5e00-0000-7000-8000-000000000021",
         "019a5e00-0000-7000-8000-000000000022",
@@ -115,14 +116,17 @@ fn a_reader_that_does_not_know_the_app_cannot_tell_the_example_s_later_states() 
     let mut states = vec![State::Current];
     states.extend(steps.iter().map(|s| State::Step(s.to_string())));
     states.push(State::Target("019a5e00-0000-7000-8000-00000000002c".into()));
-    let known = |apps: &[&str]| -> Vec<bool> {
+    let known = |documents: &BTreeMap<String, Value>, apps: &[&str]| -> Vec<bool> {
         let told =
-            |state: &State| match derive("019a5e00-0000-7000-8000-000000000002", &documents, state, &Reader::plain()) {
+            |state: &State| match derive("019a5e00-0000-7000-8000-000000000002", documents, state, &Reader::plain()) {
                 Ok(derived) => derived.apps().iter().all(|app| apps.contains(app)),
                 Err(_) => false,
             };
         states.iter().map(told).collect()
     };
-    assert_eq!(known(&[]), [true, false, false, false, false]);
-    assert_eq!(known(&["energieberatung"]), [true; 5]);
+    assert_eq!(known(&documents, &[]), [true; 5]);
+    documents.get_mut(roadmap).unwrap()["steps"][1]["measures"][1]["changes"] =
+        json!([{"op": "app", "app": "energieberatung", "change": {"change": "setPlant"}}]);
+    assert_eq!(known(&documents, &[]), [true, false, false, false, false]);
+    assert_eq!(known(&documents, &["energieberatung"]), [true; 5]);
 }

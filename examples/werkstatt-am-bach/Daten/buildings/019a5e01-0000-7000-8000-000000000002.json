@@ -1,5 +1,5 @@
 {
-  "schema": "1.2",
+  "schema": "1.4",
   "id": "019a5e01-0000-7000-8000-000000000002",
   "label": "Werkstatt am Bach",
   "address": {
@@ -189,8 +189,11 @@
                 2000,
                 1250
               ],
-              "use": "NUF 3",
               "classifications": [
+                {
+                  "scheme": "de:din277:2021-08",
+                  "value": "NUF 3"
+                },
                 {
                   "scheme": "de:din18599-10:2025-10",
                   "value": "23"
@@ -208,8 +211,11 @@
                 2000,
                 3750
               ],
-              "use": "NUF 3",
               "classifications": [
+                {
+                  "scheme": "de:din277:2021-08",
+                  "value": "NUF 3"
+                },
                 {
                   "scheme": "de:din18599-10:2025-10",
                   "value": "23"
@@ -227,8 +233,11 @@
                 6000,
                 1250
               ],
-              "use": "NUF 3",
               "classifications": [
+                {
+                  "scheme": "de:din277:2021-08",
+                  "value": "NUF 3"
+                },
                 {
                   "scheme": "de:din18599-10:2025-10",
                   "value": "23"
@@ -246,8 +255,11 @@
                 6000,
                 3750
               ],
-              "use": "NUF 4",
               "classifications": [
+                {
+                  "scheme": "de:din277:2021-08",
+                  "value": "NUF 4"
+                },
                 {
                   "scheme": "de:din18599-10:2025-10",
                   "value": "20"
@@ -263,8 +275,11 @@
               "label": "Meisterbüro",
               "area": 4.5,
               "within": "019a5e01-0000-7000-8000-000000000019",
-              "use": "NUF 2",
               "classifications": [
+                {
+                  "scheme": "de:din277:2021-08",
+                  "value": "NUF 2"
+                },
                 {
                   "scheme": "de:din18599-10:2025-10",
                   "value": "1"

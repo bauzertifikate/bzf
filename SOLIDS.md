@@ -17,7 +17,12 @@ The rules cover what the model holds today, and no more:
 
 - **Straight walls.** A wall is a straight line in plan with vertical faces. There are no curved or leaning walls.
 - **Planar roof plates.** A roof plate is plane, with one thickness. So is every element's plate.
-- **Rectangular openings.** An opening is a rectangle in its wall's elevation, through the whole thickness.
+- **Rectangular openings.** An opening is a rectangle in its wall's elevation, through the whole thickness. One with
+  an `outline` (a round or slanted window, since 0.6) is cut as its box, width × height, all the same. Its own area is
+  its outline's.
+- **Rooms are no solids.** A space's `holes` (since 0.6) change its area and volume and no item's solid.
+- **A roof as drawn has no solid.** `part.roof` is the roof's outer surface, also where `roofConstruction` or a
+  slope's `construction` says what it is made of. Only a roof plate is built.
 - **Ends are decided in plan.** How a wall ends at another depends on their lines and build-ups, not on their
   heights: a low wall is mitred with a high one as two walls of one height are.
 - **A wall stays in its storey.** It never reaches above its storey's top. A gable's triangle above the top storey

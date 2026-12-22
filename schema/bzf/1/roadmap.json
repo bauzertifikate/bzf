@@ -72,7 +72,11 @@
             "type": "object",
             "properties": {
               "carrier": { "$ref": "common.json#/$defs/carrier" },
-              "perKWh": { "description": "Price per kWh of final energy.", "$ref": "common.json#/$defs/money" },
+              "perKWh": { "description": "Price per kWh of final energy; for a fuel, on `calorificBasis`.", "$ref": "common.json#/$defs/money" },
+              "calorificBasis": {
+                "description": "Which kWh of a fuel the price is for: `gross` (Brennwert, Hs), as gas is billed, or `net` (Heizwert, Hi). Absent, it is not stated, and a method takes its own reading, which it lists with its results. Since 0.6.",
+                "anyOf": [{ "enum": ["gross", "net"] }, { "$ref": "common.json#/$defs/newerValue" }]
+              },
               "perYear": { "description": "Fixed price per year (Grundpreis).", "$ref": "common.json#/$defs/money" }
             },
             "required": ["carrier", "perKWh"],
@@ -153,12 +157,16 @@
             "type": "object",
             "properties": {
               "quantity": {
-                "description": "What is promised: `uValue` (W/(m²·K)), `thickness` (m), `lambda` (W/(m·K)), `efficiency`, `scop` (a heat pump's Jahresarbeitszahl too), `solarFraction`, `heatRecovery` (fractions), `collectorArea` (m²), `peakPower` (kWp), `storage` (l or kWh), `output` (kW). Any other is kept.",
+                "description": "What is promised: `uValue` (W/(m²·K)), `thickness` (m), `lambda` (W/(m·K)), `efficiency` (for a fuel, on the target's `calorificBasis`), `scop` (a heat pump's SCOP, EN 14825), `seasonalPerformanceFactor` (its Jahresarbeitszahl; until 0.5 written as `scop`), `solarFraction`, `heatRecovery` (fractions), `collectorArea` (m²), `peakPower` (kWp), `storage` (l or kWh), `output` (kW). Any other is kept.",
                 "type": "string",
                 "minLength": 1
               },
               "value": { "type": "number" },
               "unit": { "type": "string" },
+              "calorificBasis": {
+                "description": "The calorific basis of a fuel's `efficiency`: `gross` (Brennwert, Hs) or `net` (Heizwert, Hi). Absent, it is not stated. Since 0.6.",
+                "anyOf": [{ "enum": ["gross", "net"] }, { "$ref": "common.json#/$defs/newerValue" }]
+              },
               "of": { "description": "The item it is promised for, where it isn't all the measure affects.", "$ref": "common.json#/$defs/id" },
               "limit": {
                 "description": "Whether the value is a maximum (a U-value), a minimum (a performance) or exact.",
@@ -199,8 +207,11 @@
           "properties": {
             "op": { "const": "set" },
             "target": { "$ref": "common.json#/$defs/id" },
-            "field": { "description": "The field, as the item's schema names it: \"construction\", \"phase\". Or (a draft since 0.4) a JSON pointer (RFC 6901) within the item, beginning with `/`: \"/layers/1/thickness\"; its parent and its array index must be there (no `-`), and no member without a name. Never `id`, at any depth.", "type": "string", "minLength": 1 },
-            "value": { "description": "Its new value; null takes the field out." }
+            "field": { "description": "The field, as the item's schema names it: \"construction\", \"phase\". Or (a draft since 0.4) a JSON pointer (RFC 6901) within the item, beginning with `/`: \"/airtightness/n50\"; its parent and its array index must be there (no `-`), and no member without a name. A layer that has an id is a target itself (`target` its id, `field` `thickness`), so that a layer added or moved meanwhile leaves the change on the right one; a pointer through an array index only where the entry has no id, and then with `was`. Never `id`, at any depth.", "type": "string", "minLength": 1 },
+            "value": { "description": "Its new value; null takes the field out." },
+            "was": {
+              "description": "The value the field has before the change, as the writer saw it; null where it had none. Where the state the change is applied to holds another (compared as canonical JSON), the change does not apply and the state is broken, as one whose target is gone. A writer gives it with every pointer through an array index (`bzf check` notes one without) and may give it with any. A reader of an edition before 0.6 does not compare it. Since 0.6."
+            }
           },
           "required": ["op", "target", "field", "value"],
           "additionalProperties": true

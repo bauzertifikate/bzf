@@ -717,6 +717,29 @@
             "name": "Dachziegel und Lattung"
           },
           "thickness": 0.04
+        },
+        {
+          "material": {
+            "name": "Sparren mit Luft dazwischen"
+          },
+          "thickness": 0.12,
+          "parts": [
+            {
+              "fraction": 0.12,
+              "material": {
+                "name": "Nadelholz (Sparren)",
+                "lambda": 0.13,
+                "density": 500
+              }
+            },
+            {
+              "fraction": 0.88,
+              "material": {
+                "name": "Luft"
+              },
+              "air": "wellVentilated"
+            }
+          ]
         }
       ]
     }

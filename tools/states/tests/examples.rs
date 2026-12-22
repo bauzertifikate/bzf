@@ -43,10 +43,13 @@ fn office() -> BTreeMap<String, Value> {
     example("buero-am-kanal")
 }
 
-/// Haus am Hang with its roadmap: 020 done, 021 (top ceiling, and an energieberatung app change), 022 (walls), 023 (heat
-/// pump and PV), planned.
+/// Haus am Hang with its roadmap: 020 done, 021 (top ceiling and balancing, and here a change of the energieberatung's
+/// own documents, which the example does without since 0.6), 022 (walls), 023 (heat pump and PV), planned.
 fn haus() -> BTreeMap<String, Value> {
-    example("haus-am-hang")
+    let app = json!({"op": "app", "app": "energieberatung", "change": {"change": "setPlant"}});
+    changed(example("haus-am-hang"), ROADMAP, |r| {
+        r["steps"][1]["measures"][1]["changes"].as_array_mut().unwrap().push(app.clone())
+    })
 }
 
 fn variant_path(id: &Id) -> String {

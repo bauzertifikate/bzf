@@ -4,11 +4,34 @@ BZF has three independent version identifiers:
 
 | Identifier | Meaning | Current value |
 |---|---|---|
-| Specification edition / Git release tag | A complete, reproducible snapshot of schemas, documentation and tests | `0.5.0` / `v0.5.0` |
-| Document `schema` | The version of that document's data contract | `1.0` |
+| Specification edition / Git release tag | A complete, reproducible snapshot of schemas, documentation and tests | `0.6.0` / `v0.6.0` |
+| Document `schema` | The version of that document's data contract | `1.0` to `1.4`, per document (below) |
 | Store `format` | The project folder and revision format | `bzf/1` |
 
 The separate EPBD proposal uses `bzf-epbd/0.1`. Its version is independent of the main BZF specification.
+
+## Document versions
+
+A document says in `schema` which version of its contract it uses. A writer writes the lowest version that has what
+the document uses, and a document is raised only when it is changed. A minor version adds and takes nothing away.
+The one exception is a building's `1.4`, which changes what an absent `phase` means.
+
+| Document | Version | Edition | What it brought |
+|---|---|---|---|
+| Building | `1.2` | 0.4 | Components, roof openings and dormers, walls between parts, facts for a balance by zones, evidence, classifications |
+| | `1.3` | 0.5 | `roofSlopes` |
+| | `1.4` | 0.6 | An absent `phase` is not stated (before: `new`); `surfaces`, `areas`, `heatedVolume`, `roofConstruction` and a slope's `construction`, `holes`, `openBelow`, `outline`, an airtightness category, `calorificBasis`, `seasonalPerformanceFactor` |
+| Roadmap | `1.1` | 0.4 | `app` changes and the other additions of 0.4 |
+| | `1.2` | 0.6 | A change's `was`; `calorificBasis` of prices and targets |
+| Variant | `1.0` | 0.4 | |
+| | `1.1` | 0.6 | A change's `was` |
+| Result record | `1.1` | 0.4 | `status`, `tags`, `delivered`, `generation`, `files` and the other additions of 0.4 |
+| | `1.2` | 0.6 | `building` |
+| Plan state, plan import, costs, consumption | `1.1` | 0.4 | The additions of 0.4 |
+| `received.json` | `1.1` | 0.6 | `schema` itself (absent: `1.0`) and a file's `class` |
+| `versand.json` | `1.1` | 0.6 | `schema` itself (absent: `1.0`) and `building` |
+
+Every other document is `1.0`. A table of values per item and a party are `1.0` too.
 
 ## Stable contracts
 
@@ -20,6 +43,10 @@ Within a stable document major version:
   unit is a breaking change and requires a new major version.
 - New values must follow the existing open-value convention. Readers preserve values they do not understand.
 - Changes to defaults that alter existing documents' interpretation are breaking changes too.
+
+Edition 0.6 broke the last rule once, before 1.0 and on purpose: the meaning of an absent `phase` in the stable
+`common.json`. Documents written before keep their meaning, because it goes by the building's `schema` version
+([CHANGELOG.md](CHANGELOG.md), 0.6.0).
 
 Schema validity alone does not prove compatibility. Changes must also be reviewed for meaning, defaults, round-trip
 preservation and their effect on existing readers. Add regression fixtures for changed behavior.
@@ -42,6 +69,11 @@ The initial public release includes schemas marked `x-bzf-status: draft`. These 
 change incompatibly before specification 1.0. Every such change must be described in the changelog with migration
 guidance, and requires a new specification minor edition. Stable schemas keep their compatibility promise even
 while the overall specification is 0.x.
+
+Specification 1.0 is planned to make the building document and the project as one `.bzf` file stable. Other schemas
+(results, tables of values per item, plan imports, the store's merge, signatures, the EPBD proposal) may stay drafts
+beyond it, and so may single members of a stable schema whose description begins "Draft until spec 1.0." or says that
+it is a draft: a member marked so may still change in a minor edition, and the changelog says how.
 
 Once specification 1.0 is released, compatible additions use minor specification releases and editorial corrections
 use patch releases. Breaking format changes require a major specification release and the relevant document/store

@@ -57,7 +57,7 @@
           "items": { "type": "string" }
         },
         "given": { "$ref": "common.json#/$defs/time" },
-        "until": { "description": "Until when it holds, where limited.", "$ref": "common.json#/$defs/date" },
+        "until": { "description": "The last day it holds, where limited.", "$ref": "common.json#/$defs/date" },
         "withdrawn": { "$ref": "common.json#/$defs/time" },
         "source": { "description": "Where it is recorded: a signed form among the received files.", "$ref": "common.json#/$defs/source" }
       },

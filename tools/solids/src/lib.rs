@@ -23,7 +23,7 @@
 #![warn(missing_docs)]
 
 mod column;
-mod component;
+pub mod component;
 pub mod document;
 mod dormer;
 mod file;

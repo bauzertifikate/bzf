@@ -8,9 +8,10 @@ This is the canonical repository for the specification, JSON Schemas, fictional 
 the `bzf` program that checks, packs and signs projects ("Checking").
 The schemas are the source of truth; implementations derive their own calculation models from them.
 
-**Specification edition: 0.5.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed since 0.1.0. The document schemas
+**Specification edition: 0.6.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed since 0.1.0. The document schemas
 describe BZF 1.x. Some schemas are stable and others are drafts, as listed below. Drafts can still change
-incompatibly before specification 1.0; stable schemas retain their compatibility promise. Pin a release tag or
+incompatibly before specification 1.0; stable schemas retain their compatibility promise (0.6.0 made one stated
+exception, the meaning of an absent `phase`, [CHANGELOG.md](CHANGELOG.md)). Pin a release tag or
 commit for reproducible integrations. See [VERSIONING.md](VERSIONING.md) for versioning and compatibility, and [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
 Start with the [example project](examples/haus-am-hang/) and the schema table below. [MAPPINGS.md](MAPPINGS.md)
@@ -26,7 +27,7 @@ maps the building data to EPBD and iSFP information requirements. The EPBD datas
 | [`result.json`](schema/bzf/1/result.json) | A result record `Ergebnisse/<app>/<title>/ergebnis.json`: the figures a method worked out, the documents they were made from, the program and kernel version, its settings and what the method assumed | draft |
 | [`project.json`](schema/bzf/1/project.json) | The root document: the frame (north, origin, CRS, NHN datum), buildings, plan states | stable |
 | [`common.json`](schema/bzf/1/common.json) | Ids, hashes, times, dates, versions, points, open values, sources, constructions, products, identifiers, addresses, carriers, services, money, document classes, conflicts | stable |
-| [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls (also the wall between two parts), spaces, slabs, openings (with Uw, the glazing's own Ug, g, glazing), roofs (plates, or a roof as drawn with its slopes), roof openings, dormers, elements, neighbours; its technical building systems (a PV array or collectors on the plate, slope or wall they lie on) | draft |
+| [`building.json`](schema/bzf/1/building.json) | A building `buildings/<id>.json`: identifiers, address, year, use; parts, storeys, walls (also the wall between two parts), spaces, slabs, openings (with Uw, the glazing's own Ug, g, glazing), roofs (plates, or a roof as drawn with its slopes), roof openings, dormers, elements, neighbours; or, where nobody has a drawing, its surfaces with areas and U-values as stated; its technical building systems (a PV array or collectors on the plate, slope or wall they lie on) | draft |
 | [`plan-state.json`](schema/bzf/1/plan-state.json) | A plan state `plans/<id>.json`: its files by hash with their transforms, the stage of the work it is for and the source model it is a version of | draft |
 | [`plan-import.json`](schema/bzf/1/plan-import.json) | An import's result `imports/<id>.json`, with its lineage, the solids its elements came as and what it did to the items of its model (`outcome`) | draft |
 | [`roadmap.json`](schema/bzf/1/roadmap.json) | A renovation roadmap `roadmaps/<id>.json` (renovation passport, iSFP): steps, measures and their changes to the building, targets, assumptions | draft |
@@ -86,6 +87,15 @@ example project as a share. Its rules:
   held, those about people and money too. A share holds exactly: the project file, the documents under `Daten/` of
   the class `building`, the received files that `received.json` names, and the result records with the signatures
   beside them and the files they name. It holds nothing from `Versendet/`, whose issues name recipients.
+  - A received file goes along only where its `class` is `building` (absent, it is, but for a `contract`, which is
+    `commercial`) and its `mayPassOn` is not false. A class the writer does not know stays behind.
+  - Photos stay behind unless the person sharing chose them: they show how people live.
+  - Where a consent names what it covers (`party.json` `consents[].documents`), the share holds the project file, the
+    root and what the consent covers, and nothing else. A consent withdrawn, or past its last day, covers nothing.
+  - A document goes whole or not at all. It is never redacted, so that its hash stays the one the results name.
+    `received.json` therefore still lists the files left behind, by name and hash: the person sharing should know it.
+    Energy prices in a roadmap's `assumptions` are general market prices; what an organisation pays or asks is
+    `commercial` and belongs in the costs.
 
 Project folders written under edition 0.1 have their project file as `<Name>.bzf`. A reader accepts both names and
 tells such a file from an archive by its first bytes: the project file is JSON and starts with `{`, an archive
@@ -137,10 +147,19 @@ So every program that works on a project can add to it, whatever it reads of it.
   `Versendet/`, `Ergebnisse/`, `Zeichnungen/`, `Fotos/`, `Dokumente/`) are fixed identifiers of the format and are not
   translated; a received file's `role` (`plans`, `photos`, `documents`) says what its folder is for in any language.
   The store's directory is `.bauzertifikate/`, and that name stays.
-- **Defaults are left out**, so a document read and written back keeps its bytes.
+- **Defaults are left out** by a writer of new content. In what it did not change, a writer neither adds a default nor
+  takes one out, so that a document read and written back keeps its content and its hash.
+- **Private names.** A program that needs a member or a value the format does not have names it `<vendor>:<name>`, its
+  own name before the colon in lower-case letters, digits and hyphens, three characters or more (`muster:soundPower`),
+  which no country code can be. BZF never defines a member with a colon in its name, so a private name can never
+  clash with a later edition; a name without a colon can. What a private name means is its vendor's to document. Other
+  programs keep it (the compatibility rule) and do not read it. Larger content of a program's own goes into a document
+  of its own, in a folder of its name under `Daten/`. What others need too belongs in the format: propose it
+  ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Conflicts.** The store's merge keeps a value two writers changed differently as `{"$conflict": {"base", "values"}}`
-  in place of the value. A document holding conflicts is validated as the apps read it: each conflict settled by its
-  first value. A re-import of a source model writes conflicts too, naming the model's value in `model` and putting
+  in place of the value, the values in one fixed order (the model's first, the others by their canonical JSON,
+  [HASHES.md](HASHES.md)), so that every reader settles a conflict the same way. A document holding conflicts is
+  validated as the apps read it: each conflict settled by its first value. A re-import of a source model writes conflicts too, naming the model's value in `model` and putting
   it first (below, "Imports of a source model"); a reader that knows `model` settles by it. `null` among the values
   stands for a removed value: a member or an array entry settled by it is left out.
 - **Stated facts and their proof** (drafts since 0.4: their definitions in the stable `common.json` say "Draft until
@@ -153,7 +172,7 @@ So every program that works on a project can add to it, whatever it reads of it.
   proves its values (`evidence`, per field: the model, a received document, a delivery note, a measurement, the
   product's declaration, a statement); a space can be stated by its net floor area and uses alone, as a room
   programme gives it before the rooms are drawn; and a space that is a shaft says so and which (`shaft`:
-  `installation` or `lift`, a space on each storey it passes, its DIN 277 group still its `use`), so that a method
+  `installation` or `lift`, a space on each storey it passes, its DIN 277 group a classification like any space's), so that a method
   that counts areas by DIN 277 finds it without reading its name. A construction read from a source model's type keeps the type's ids
   and name in its `source`. Only what is stated is stored: a value a program proposes stays in
   that program's own document until a person confirms it, and a class or a dataset a method chooses is the method's.
@@ -203,7 +222,8 @@ So every program that works on a project can add to it, whatever it reads of it.
     `offSiteGeneration`, with its ownership and connection, which no energy balance credits and no older reader reads.
   - **Kept solids.** Walls, slabs, roof plates, openings and components, like elements before them, may name the
     exact solid their plan state's import kept (`solid`). It is valid while the item's geometric fields, and what
-    shapes its stored solid from outside it (a wall's openings and storey, a roof plate's roof openings and dormers),
+    shapes its stored solid from outside it (a wall's openings, its storey and a roof that reaches below its top, a
+    roof plate's roof openings and dormers),
     are as that import gave them; a quantity is then measured from it, else from the stored geometry, and every other
     derivation works on the stored geometry. Profiles are whole millimetres: a section that cannot be given within 1 %
     of its area, a curved profile and an oblique extrusion are kept as a solid or go with stated quantities.
@@ -227,6 +247,13 @@ So every program that works on a project can add to it, whatever it reads of it.
   the method's by profile and edition and are never stored; a fact a building does not state is left out, and a method
   takes its own reading for it and lists it with its results. A slab's layers run from its underside up, a wall's and a
   roof's from the outside in (`common.json` `construction`).
+- **A building nobody has drawn** (a draft since 0.6). An older certificate or a survey often gives areas and U-values
+  and no plan. A part then states its envelope as `surfaces`: each with its `kind` (wall, roof, window …), what lies
+  behind it (`boundary`), its `area` in m² without the openings in it, the bearing it faces, its tilt, and its
+  construction or `uValue`. The building may state its floor areas (`areas`) and its `heatedVolume`. A part has stated
+  surfaces or a geometry, never both, and drawing the part removes them. These are facts a document gave, with that
+  document as their evidence; areas a program works out from a geometry are still never stored.
+  [`examples/reihenhaus-ohne-zeichnung/`](examples/reihenhaus-ohne-zeichnung/) is such a house.
 - **Facts, not results.** The model stores facts about the building, as entered or received. What a method works out
   from them is never stored in it, by any app: areas, quantities, the U-value of a layered construction, an energy
   balance, a life-cycle assessment, a roadmap's figures, a rating. A value that a product's data sheet states (a
@@ -292,6 +319,23 @@ So every program that works on a project can add to it, whatever it reads of it.
   to that state: an item's `phase` says whether it stands and stays (`existing`), stands and is being removed
   (`demolished`) or is being built (`new`: a building in planning, an extension under construction). What is planned
   for later is not in the building document. It lies in a roadmap.
+
+  What a calculation counts follows from the phase and from the moment it calculates for:
+
+  | `phase` | The building as it stands | The state after a step, a target or a variant |
+  |---|---|---|
+  | `existing` | counts | counts |
+  | `demolished` | counts | left out |
+  | `new` | left out; where nothing stands yet, it counts | counts |
+  | not stated | counts, and is listed | counts, and is listed |
+  | a value the reader does not know | left out, and is said | left out, and is said |
+
+  An item goes with the item it is in or part of (`host`, `of`, `within`): a window in a wall that is left out is left
+  out with it. A writer states the phase of every item. **Not stated is not `new`:** a reader takes the item as
+  standing and a method lists that as its reading. Until 0.6 an absent phase meant `new`, and in a building document
+  of schema version `1.3` or lower it still does. A writer that raises such a document to `1.4` therefore writes
+  `new` on every item without a phase, or what it knows to be right.
+  [`vectors/phases.json`](vectors/phases.json) has cases, and `bzf-states` the rule as a function (`counted`).
 - **Changes over time.** A renovation roadmap doesn't copy the building per step: each measure lists its changes to
   the building document (a field set, an item added or removed, by id). Three rules keep a building and its roadmaps
   in step:
@@ -387,13 +431,18 @@ So every program that works on a project can add to it, whatever it reads of it.
      a step it marks done, and its `app` changes to the apps' documents; the revision names it (`appliedVariants`,
      `revision.json`), so its parent holds the building before. A writer that does not know the app of an `app`
      change does not mark the variant adopted. The variant is then kept as the record of what was chosen and never applied again; an id in
-     its changes may be gone. The base of a variant over an adopted variant, or over a done step, is the building as it
+     its changes may be gone. A variant over another one is adopted only once its base is part of the building as it
+     stands: the base is adopted, or a step that is done, or there is none. The base of a variant over an adopted variant, or over a done step, is the building as it
      stands. A dropped variant is kept and never applied.
 - **Deriving a state** (a draft since 0.4). The state after a roadmap's step and a variant's state are derived the
   same way, and [`bzf-states`](tools/states/) is this rule as a library:
   1. *The changes.* `set` writes a member of the item named by `target`: `field` is the member's name, or, beginning
      with `/`, a JSON pointer (RFC 6901) within the item, whose parent must be there and whose array index must be
-     there (no `-`, no leading zero, no member without a name); a value `null` takes the member out. An `id` is never
+     there (no `-`, no leading zero, no member without a name); a value `null` takes the member out. A layer is
+     named by its own id as the `target`, which stays right when layers are put in or taken out before it; a pointer
+     by index does not. `was` says which value the change expects to find (`null`: none), compared as canonical JSON:
+     where another is there, the change does not apply and the state is broken, so that a change made for 10 cm of
+     insulation is never applied to 20. A writer states `was` wherever a pointer goes through a list. An `id` is never
      set, by name or by pointer at any depth. `add` puts `item` at the end of the list `list` of the item `into`
      (the list is made where the item has none). `remove` takes the item out of the building with everything it
      holds (a storey's walls, a construction's layers); an item that names it is not removed. One change never
@@ -464,12 +513,17 @@ These rules apply from specification edition 0.x onward. A reader or writer of b
    write them back unchanged. A known value with fields it doesn't know is kept with them.
 2. MUST open a project, document or revision of a newer major version read-only, and MUST NOT refuse it.
 3. MUST NOT migrate a document on opening; a document is written in a newer version only when it is changed.
-4. SHOULD record in the root's `needs` the lowest app version that reads everything in the project, once something
-   needs a newer one than the schema versions say.
+4. SHOULD record in the root's `needs` the lowest specification edition whose reader understands everything in the
+   project, once something needs a newer one than the schema versions say. A reader of an older edition
+   opens the project read-only and says why.
+5. MUST name what it does not understand. A calculation lists with its results every member and every value of the
+   building, or of the part of it the calculation is about, that it does not know, and every item it left out for
+   its phase. Keeping a fact is not the same as having counted it.
 
 Versions: the store format (`bzf/1` in the project file and every revision) changes with the folder or the store; each
-document's `schema` (`"1.0"`) changes with the document, a minor version only adding; the spec edition (`0.5.0`
-now) changes with the text, a patch edition never changing a schema. A stable schema changes only by additions within its major version.
+document's `schema` (`"1.0"`) changes with the document, a minor version only adding; the spec edition (`0.6.0`
+now) changes with the text, a patch edition never changing a schema. A stable schema changes only by additions within its major version. Which edition brought which
+document version: [VERSIONING.md](VERSIONING.md), "Document versions".
 
 ## Checking
 
@@ -481,8 +535,8 @@ Install the Rust toolchain specified in `tools/rust-toolchain.toml`, then run fr
 
 This checks schema validity, reference resolution, extensibility, positive and negative document fixtures, and the
 fictional examples, including references between renovation measures and costs, that the documents the
-additions of 0.4.0 touch are still valid against the schemas of 0.3.0 and those 0.5.0 adds against the schemas of
-0.4.0, so that a reader of the edition before reads them,
+additions of 0.4.0 touch are still valid against the schemas of 0.3.0, those 0.5.0 adds against the schemas of
+0.4.0 and every example against the schemas of 0.5.0, so that a reader of the edition before reads them,
 and that no name the last released edition typed is gone (VERSIONING.md). Schema references are registered
 locally; validation does not fetch schemas from the internet. Rust dependencies may need downloading on the first run.
 The check does not require any Bauzertifikate application or private repository.
@@ -507,8 +561,8 @@ bzf verify examples/haus-am-hang/Ergebnisse/Energieberatung/Energieausweis/ergeb
 
 | Command | What it does |
 |---|---|
-| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount, a component's profile that is no simple ring, two deliveries of one material for one item, a kept solid its import does not hold, a shading control or light redirection on no shading, a coil or humidifier on an exhaust unit, an import's outcome naming an item no document has or orphaned keys no earlier import of its model held), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Ends with 1 if a rule is broken |
-| `bzf pack [--history \| --share] <folder> <file.bzf>` | Writes the folder as one `.bzf` file: a snapshot without the store, `--history` with it, `--share` only what may leave the organisation |
+| `bzf check <folder \| file.bzf>` | Checks the project file, every document under `Daten/` against its schema, the references between documents, what a document says against itself that its schema cannot catch (a layer's parts that do not add up to it, a hot-water share above its amount, a component's profile that is no simple ring, two deliveries of one material for one item, a kept solid its import does not hold, a roof plate thicker than its layers, stated surfaces beside a geometry, an opening's outline that does not fill its box, a reference to an item of another kind, a result that does not say which building it is of, a shading control or light redirection on no shading, a coil or humidifier on an exhaust unit, an import's outcome naming an item no document has or orphaned keys no earlier import of its model held), each variant (open, broken and why, adopted, dropped; a base that is not there or leads back to it), each result (current, stale or not to be told; its signatures; the files it names and their hashes; its tables of values per item against their plan state and the project) and each issue (its result and inputs). Notes, without calling them errors, items without a `phase`, members and values this edition does not name (but private names), and changes that go through a list without `was`. Ends with 1 if a rule is broken |
+| `bzf pack [--history \| --share [--photos] [--consent <id>]] <folder> <file.bzf>` | Writes the folder as one `.bzf` file: a snapshot without the store, `--history` with it, `--share` only what may leave the organisation: with `--photos` the photos too, with `--consent` no more than that consent covers |
 | `bzf unpack <file.bzf> <folder>` | Unpacks into a folder that is new or empty, refusing what the rules for reading refuse |
 | `bzf hash <document.json>` | The hash that results and issues name the document by ([HASHES.md](HASHES.md)) |
 | `bzf sign <ergebnis.json> --name … --key … --cert …` | Signs a result record ([SIGNATURES.md](SIGNATURES.md)) |
@@ -531,7 +585,8 @@ inventory comes from, and whether a kept solid counts, is the library `bzf-inven
 [`tools/inventory`](tools/inventory/), which `bzf check` uses; its [README](tools/inventory/README.md) says what each
 of its functions answers. How a state of a building is derived (README, "Deriving a state") is the library `bzf-states` in
 [`tools/states`](tools/states/), by which `bzf check` tells a project's variants; its cases are in
-[`vectors/states.json`](vectors/states.json).
+[`vectors/states.json`](vectors/states.json); which items count in a state is its function `counted`, with
+[`vectors/phases.json`](vectors/phases.json).
 
 [`examples/haus-am-hang/`](examples/haus-am-hang/) is a fictional house of 1968, partly improved (windows and 10 cm
 on the top ceiling in 2005), with its ground slab, an unheated attic stated as a storey of its own, a gas boiler of
@@ -566,7 +621,9 @@ and a room programme of stated spaces, the least a building states for a first b
 [`examples/werkstatthalle-am-bach/`](examples/werkstatthalle-am-bach/) is a fictional workshop hall of 2008 under a
 monopitch roof, heated by water-fed air heaters on a gas boiler, with the master's office drawn within the hall under
 a ceiling of its own; [`examples/logistikhalle/`](examples/logistikhalle/) a fictional warehouse of 2015 under a flat
-roof, heated by gas dark radiators. Their READMEs name the zones a DIN/TS 18599 balance is expected to form. People,
+roof, heated by gas dark radiators. Their READMEs name the zones a DIN/TS 18599 balance is expected to form.
+[`examples/reihenhaus-ohne-zeichnung/`](examples/reihenhaus-ohne-zeichnung/) is a fictional terraced house of 1978 known
+only by the areas and U-values of an earlier certificate. People,
 projects and records in the examples are fictional. Referenced photographs, plans, invoices and issued PDFs are not
 included.
 
@@ -603,7 +660,7 @@ folder's project file. Independent implementations may describe their BZF suppor
 BZF (Bauzertifikate Format) ist ein offenes, versioniertes Gebäudedatenformat. Es beschreibt Gebäude, Bauteile,
 Anlagentechnik, Sanierungsschritte und ausgestellte Dokumente als JSON. Andere Programme können es unabhängig von
 Bauzertifikate lesen und schreiben. Ein Projekt liegt als Ordner vor oder als einzelne Datei `<Name>.bzf`. Das
-Gebäudedokument beschreibt das Gebäude immer so, wie es steht; geplante Sanierungsschritte stehen im Fahrplan.
+Gebäudedokument beschreibt das Gebäude immer so, wie es steht, gezeichnet oder nur mit Flächen und U-Werten; geplante Sanierungsschritte stehen im Fahrplan.
 Die Schemas und Beispiele sind frei verfügbar; Beiträge und Forks sind willkommen.
 Mit dem Programm `bzf` in diesem Repository lässt sich ein Projekt prüfen, packen, entpacken und ein Ergebnis signieren.
-Die Spezifikation ist in Version 0.5.0, mit ausdrücklich gekennzeichneten stabilen und vorläufigen Teilen.
+Die Spezifikation ist in Version 0.6.0, mit ausdrücklich gekennzeichneten stabilen und vorläufigen Teilen.

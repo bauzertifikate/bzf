@@ -3,7 +3,7 @@
 //! result is current, and the command-line program from packing to verifying.
 
 use bzf::archive::{self, LIMIT};
-use bzf::project::{Tree, check, read_folder, share, snapshot};
+use bzf::project::{Sharing, Tree, check, consented, read_folder, share, snapshot};
 use bzf::schemas::Schemas;
 use serde_json::{Value, json};
 use std::fs;
@@ -46,6 +46,7 @@ fn the_example_projects_are_valid() {
         "buero-im-angebot",
         "werkstatthalle-am-bach",
         "logistikhalle",
+        "reihenhaus-ohne-zeichnung",
     ] {
         let report = check(&read_folder(&examples().join(name)).unwrap(), &schemas);
         assert!(report.errors.is_empty(), "{name}: {:?}", report.errors);
@@ -223,7 +224,7 @@ fn a_document_that_contradicts_itself_is_an_error() {
 
 /// What a building says against itself about its facts of 0.4: evidence naming a value its item does not have, a
 /// layer id given twice, a space with neither place nor stated area, a `within` naming no drawn or bounded space of its
-/// storey, a space's DIN 277 use written as a classification.
+/// storey, a space's DIN 277 group and an older `use` that differ.
 #[test]
 fn a_building_whose_facts_contradict_themselves_is_an_error() {
     let schemas = Schemas::new();
@@ -337,13 +338,14 @@ fn a_building_whose_facts_contradict_themselves_is_an_error() {
     });
     assert!(found(&errors, "which is no space of its storey"), "{errors:?}");
 
-    // DIN 277 is a space's `use`, never a classification beside it.
-    for scheme in ["de:din277", "de:din277:2021-08"] {
+    // DIN 277 is a classification; a `use` beside it, for readers of an older edition, says the same.
+    for (older, told) in [("NUF 7", true), ("NUF 3", false)] {
         let errors = workshop(&|b| {
-            let classifications = b["parts"][0]["storeys"][0]["spaces"][0]["classifications"].as_array_mut().unwrap();
-            classifications.push(json!({"scheme": scheme, "value": "NUF 3"}));
+            let space = &mut b["parts"][0]["storeys"][0]["spaces"][0];
+            space["classifications"] = json!([{"scheme": "de:din277:2021-08", "value": "NUF 3"}]);
+            space["use"] = json!(older);
         });
-        assert!(found(&errors, "has a DIN 277 classification"), "{errors:?}");
+        assert_eq!(found(&errors, "by its older `use`"), told, "{errors:?}");
     }
 }
 
@@ -672,7 +674,7 @@ fn a_share_holds_the_building_and_nothing_about_people_or_money() {
     whole.insert("Fotos/nicht verzeichnet.jpg".into(), b"JFIF".to_vec());
     whole.insert("Daten/aufmass/angebot.json".into(), b"{}".to_vec());
 
-    let shared = share(&whole, &schemas);
+    let shared = share(&whole, &schemas, &Sharing::default());
     let names: Vec<&str> = shared.keys().map(String::as_str).collect();
     for kept in [
         "Haus am Hang.bzfproj",
@@ -683,7 +685,6 @@ fn a_share_holds_the_building_and_nothing_about_people_or_money() {
         BALANCE,
         ROADMAP,
         "Ergebnisse/Energieberatung/Energieausweis/ergebnis.energieberater.jws",
-        "Fotos/Kessel Typenschild.jpg",
     ] {
         assert!(names.contains(&kept), "{kept} is not in the share: {names:?}");
     }
@@ -691,7 +692,7 @@ fn a_share_holds_the_building_and_nothing_about_people_or_money() {
     assert!(names.iter().any(|name| name.starts_with("Daten/consumption/")));
     // People, money, the issues (they name whom a document went to), the store, a file no record lists, and an
     // app's document whose class the root does not give.
-    for left in ["Daten/parties/", "Daten/costs/", "Versendet/", ".bauzertifikate/", "Fotos/nicht", "Daten/aufmass/"] {
+    for left in ["Daten/parties/", "Daten/costs/", "Versendet/", ".bauzertifikate/", "Fotos/", "Daten/aufmass/"] {
         assert!(!names.iter().any(|name| name.starts_with(left)), "{left} is in the share");
     }
     assert!(whole.keys().any(|name| name.starts_with("Daten/parties/")));
@@ -702,10 +703,68 @@ fn a_share_holds_the_building_and_nothing_about_people_or_money() {
     assert!(report.errors.is_empty(), "{:?}", report.errors);
     assert!(has(&report.notes, BALANCE, "current") && has(&report.notes, BALANCE, "signed"), "{:?}", report.notes);
 
+    // Photos go only when chosen, and never one no record lists.
+    let with_photos = share(&whole, &schemas, &Sharing { photos: true, covers: None });
+    assert!(with_photos.contains_key("Fotos/Kessel Typenschild.jpg"));
+    assert!(!with_photos.contains_key("Fotos/nicht verzeichnet.jpg"));
+
     // A snapshot is everything but the store.
     let snap = snapshot(&whole);
     assert_eq!(snap.len(), whole.len() - 1);
     assert!(snap.contains_key("Versendet/2026-10-20 Energieausweis/versand.json"));
+}
+
+/// A received file goes into a share where its class is `building` and it may be passed on, as the newest entry of its
+/// name says; a consent limits the share to what it covers.
+#[test]
+fn a_share_keeps_what_may_not_be_passed_on() {
+    let schemas = Schemas::new();
+    let mut whole = house();
+    let mut received = json_of(&whole, "Daten/received.json");
+    let hash = "a".repeat(64);
+    let mut add = |name: &str, more: Value| {
+        let mut file = json!({"id": "019a5e00-0000-7000-8000-0000000000aa", "name": name, "folder": "Dokumente",
+            "sha256": hash, "received": "2026-12-01T10:00:00+01:00"});
+        file.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        received["files"].as_array_mut().unwrap().push(file);
+        whole.insert(format!("Dokumente/{name}"), b"%PDF".to_vec());
+    };
+    add("Grundriss.pdf", json!({}));
+    add("Vertrag.pdf", json!({"type": "contract"}));
+    add("Vollmacht.pdf", json!({"class": "party"}));
+    add("Preise.pdf", json!({"class": "de:geheim"}));
+    add("Statik.pdf", json!({"mayPassOn": true}));
+    add("Statik.pdf", json!({"mayPassOn": false}));
+    add("Gasabrechnung 2025.pdf", json!({}));
+    received["files"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|f| f["name"] != "Gasabrechnung 2025.pdf" || f["mayPassOn"] == false);
+    put(&mut whole, "Daten/received.json", &received);
+    let files = |tree: &Tree| -> Vec<String> { tree.keys().filter(|k| k.starts_with("Dokumente/")).cloned().collect() };
+    assert_eq!(files(&share(&whole, &schemas, &Sharing::default())), ["Dokumente/Grundriss.pdf"]);
+
+    // By a consent: the example's covers what it names, and nothing else goes but the project's root.
+    const PARTY: &str = "Daten/parties/019a5e00-0000-7000-8000-000000000030.json";
+    const CONSENT: &str = "019a5e00-0000-7000-8000-000000000031";
+    let mut party = json_of(&whole, PARTY);
+    party["consents"][0]["documents"] = json!(["buildings/", "roadmaps"]);
+    party["consents"][0].as_object_mut().unwrap().remove("until");
+    put(&mut whole, PARTY, &party);
+    let covers = consented(&whole, CONSENT, "2026-12-22").unwrap();
+    let shared = share(&whole, &schemas, &Sharing { photos: true, covers });
+    let names: Vec<&str> = shared.keys().map(String::as_str).collect();
+    let roadmap = "Daten/roadmaps/019a5e00-0000-7000-8000-00000000002c.json";
+    assert_eq!(names, [BUILDING, "Daten/project.json", roadmap, "Haus am Hang.bzfproj"]);
+
+    assert!(consented(&whole, "019a5e00-0000-7000-8000-000000000032", "2026-12-22").is_err());
+    party["consents"][0]["until"] = json!("2026-12-22");
+    put(&mut whole, PARTY, &party);
+    assert!(consented(&whole, CONSENT, "2026-12-22").is_ok(), "its last day belongs to it");
+    assert!(consented(&whole, CONSENT, "2026-12-23").is_err());
+    party["consents"][0]["withdrawn"] = json!("2026-12-01T10:00:00+01:00");
+    put(&mut whole, PARTY, &party);
+    assert!(consented(&whole, CONSENT, "2026-12-02").is_err());
 }
 
 /// The example project as one file, as `bzf pack --share` writes it. The file in the repository is compared by what
@@ -717,7 +776,7 @@ fn the_example_file_is_the_example_folders_share() {
     let packed = archive::read(&fs::read(&file).unwrap(), LIMIT).unwrap();
     assert_eq!(
         packed,
-        share(&house(), &schemas),
+        share(&house(), &schemas, &Sharing::default()),
         "run: bzf pack --share examples/haus-am-hang 'examples/Haus am Hang.bzf'"
     );
     let report = check(&packed, &schemas);
@@ -760,6 +819,8 @@ fn the_program_packs_unpacks_checks_and_verifies() {
     assert_eq!(bzf(&["pack", &folder, &path("Musterhaus.bzf")]).0, Some(2));
     assert_eq!(bzf(&["unpack", &path("Musterhaus.bzf"), &path("unpacked")]).0, Some(2));
     assert_eq!(bzf(&["pack", "--share", "--history", &folder, &path("x.bzf")]).0, Some(2));
+    assert_eq!(bzf(&["pack", "--photos", &folder, &path("x.bzf")]).0, Some(2));
+    assert_eq!(bzf(&["pack", "--share", "--consent", "nobody", &folder, &path("x.bzf")]).0, Some(2));
     assert_eq!(bzf(&["pack", &path("unpacked/Daten"), &path("y.bzf")]).0, Some(2));
 
     // The hash a result names a document by.

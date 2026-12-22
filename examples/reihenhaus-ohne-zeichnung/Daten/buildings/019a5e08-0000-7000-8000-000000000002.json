@@ -1,0 +1,240 @@
+{
+  "schema": "1.4",
+  "id": "019a5e08-0000-7000-8000-000000000002",
+  "label": "Reihenmittelhaus",
+  "address": {
+    "street": "Amselweg",
+    "number": "7",
+    "postcode": "73000",
+    "city": "Musterstadt",
+    "country": "DE"
+  },
+  "year": 1978,
+  "use": "residential",
+  "category": "singleFamily",
+  "dwellings": 1,
+  "areas": {
+    "livingArea": 118,
+    "netFloorArea": 126
+  },
+  "heatedVolume": 452,
+  "thermalBridges": {
+    "kind": "default",
+    "deltaU": 0.1
+  },
+  "evidence": [
+    {
+      "fields": [
+        "/areas/livingArea",
+        "/areas/netFloorArea",
+        "/heatedVolume"
+      ],
+      "kind": "document",
+      "note": "Energieausweis von 2016, Anlage zur Berechnung"
+    }
+  ],
+  "parts": [
+    {
+      "id": "019a5e08-0000-7000-8000-000000000003",
+      "label": "Haus",
+      "surfaces": [
+        {
+          "id": "019a5e08-0000-7000-8000-000000000010",
+          "label": "Straßenseite",
+          "kind": "wall",
+          "boundary": "outside",
+          "area": 27.4,
+          "azimuth": 20,
+          "construction": "019a5e08-0000-7000-8000-000000000005",
+          "phase": "existing"
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000011",
+          "label": "Gartenseite",
+          "kind": "wall",
+          "boundary": "outside",
+          "area": 24.1,
+          "azimuth": 200,
+          "construction": "019a5e08-0000-7000-8000-000000000005",
+          "phase": "existing"
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000012",
+          "label": "Haustrennwände",
+          "kind": "wall",
+          "boundary": "heated",
+          "area": 112,
+          "uValue": 0.8,
+          "phase": "existing"
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000013",
+          "label": "Dach Nord",
+          "kind": "roof",
+          "boundary": "outside",
+          "area": 33.5,
+          "azimuth": 20,
+          "tilt": 35,
+          "uValue": 0.45,
+          "phase": "existing"
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000014",
+          "label": "Dach Süd",
+          "kind": "roof",
+          "boundary": "outside",
+          "area": 31.9,
+          "azimuth": 200,
+          "tilt": 35,
+          "uValue": 0.45,
+          "phase": "existing"
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000015",
+          "label": "Kellerdecke",
+          "kind": "cellarCeiling",
+          "boundary": "unheated",
+          "space": "cellar",
+          "area": 56,
+          "uValue": 0.9,
+          "phase": "existing"
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000016",
+          "label": "Fenster Straßenseite",
+          "kind": "window",
+          "boundary": "outside",
+          "area": 7.2,
+          "azimuth": 20,
+          "uValue": 1.3,
+          "gValue": 0.6,
+          "glazing": "insulatingDouble",
+          "frame": "plastic",
+          "shading": "rollerShutter",
+          "year": 2009,
+          "phase": "existing"
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000017",
+          "label": "Fenster Gartenseite",
+          "kind": "window",
+          "boundary": "outside",
+          "area": 11.8,
+          "azimuth": 200,
+          "uValue": 1.3,
+          "gValue": 0.6,
+          "glazing": "insulatingDouble",
+          "frame": "plastic",
+          "shading": "rollerShutter",
+          "year": 2009,
+          "phase": "existing"
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000018",
+          "label": "Dachfenster",
+          "kind": "roofWindow",
+          "boundary": "outside",
+          "area": 1.6,
+          "azimuth": 200,
+          "tilt": 35,
+          "uValue": 1.8,
+          "gValue": 0.6,
+          "glazing": "insulatingDouble",
+          "frame": "wood",
+          "year": 1998,
+          "phase": "existing"
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000019",
+          "label": "Haustür",
+          "kind": "door",
+          "boundary": "outside",
+          "area": 2.3,
+          "azimuth": 20,
+          "uValue": 2.0,
+          "phase": "existing"
+        }
+      ]
+    }
+  ],
+  "constructions": [
+    {
+      "id": "019a5e08-0000-7000-8000-000000000005",
+      "name": "Außenwand Hochlochziegel",
+      "layers": [
+        {
+          "id": "019a5e08-0000-7000-8000-000000000020",
+          "material": {
+            "name": "Kalkzementputz",
+            "lambda": 1.0,
+            "density": 1800
+          },
+          "thickness": 0.02
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000021",
+          "material": {
+            "name": "Hochlochziegel",
+            "lambda": 0.45,
+            "density": 1000
+          },
+          "thickness": 0.3
+        },
+        {
+          "id": "019a5e08-0000-7000-8000-000000000022",
+          "material": {
+            "name": "Kalkgipsputz",
+            "lambda": 0.7,
+            "density": 1400
+          },
+          "thickness": 0.015
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "id": "019a5e08-0000-7000-8000-000000000030",
+      "label": "Gas-Brennwertkessel",
+      "kind": "boiler",
+      "type": "condensing",
+      "services": [
+        "heating",
+        "hotWater"
+      ],
+      "carrier": "naturalGas",
+      "year": 2009,
+      "output": 15,
+      "efficiency": 0.97,
+      "calorificBasis": "net",
+      "feeds": [
+        "019a5e08-0000-7000-8000-000000000031"
+      ],
+      "phase": "existing"
+    },
+    {
+      "id": "019a5e08-0000-7000-8000-000000000031",
+      "label": "Heizkreis",
+      "kind": "distribution",
+      "services": [
+        "heating"
+      ],
+      "flowTemperature": 55,
+      "balancing": "none",
+      "feeds": [
+        "019a5e08-0000-7000-8000-000000000032"
+      ],
+      "phase": "existing"
+    },
+    {
+      "id": "019a5e08-0000-7000-8000-000000000032",
+      "label": "Heizkörper",
+      "kind": "emitters",
+      "type": "radiators",
+      "services": [
+        "heating"
+      ],
+      "phase": "existing"
+    }
+  ]
+}

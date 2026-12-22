@@ -3,7 +3,7 @@
 //! model"), checked as any reader can check them, on the example office and changes made to it.
 
 use bzf::canonical::hash;
-use bzf::project::{Tree, check, documents, read_folder, share};
+use bzf::project::{Sharing, Tree, check, documents, read_folder, share};
 use bzf::schemas::Schemas;
 use bzf::variant::{self, State};
 use serde_json::{Value, json};
@@ -392,7 +392,7 @@ fn a_share_holds_the_tables_its_results_name() {
     let schemas = Schemas::new();
     let mut whole = office();
     whole.insert("Ergebnisse/Ökobilanz/Entwurf Index b/Notizen.txt".into(), b"intern".to_vec());
-    let shared = share(&whole, &schemas);
+    let shared = share(&whole, &schemas, &Sharing::default());
     assert!(shared.contains_key(TABLE) && shared.contains_key(RESULT));
     assert!(shared.keys().any(|path| path.starts_with("Daten/variants/")));
     assert!(!shared.contains_key("Ergebnisse/Ökobilanz/Entwurf Index b/Notizen.txt"));

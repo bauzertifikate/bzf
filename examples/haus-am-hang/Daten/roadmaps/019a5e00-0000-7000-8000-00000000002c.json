@@ -1,5 +1,5 @@
 {
-  "schema": "1.1",
+  "schema": "1.2",
   "id": "019a5e00-0000-7000-8000-00000000002c",
   "label": "Sanierungsfahrplan Haus am Hang",
   "building": "019a5e00-0000-7000-8000-000000000002",
@@ -17,6 +17,7 @@
         "perKWh": {
           "amount": 0.12
         },
+        "calorificBasis": "gross",
         "perYear": {
           "amount": 180
         }
@@ -186,14 +187,11 @@
           ],
           "changes": [
             {
-              "op": "app",
-              "app": "energieberatung",
-              "change": {
-                "change": "setPlant",
-                "slot": "heatingDistribution",
-                "field": "hydraulicBalance",
-                "value": "balanced"
-              }
+              "op": "set",
+              "target": "019a5e00-0000-7000-8000-00000000001c",
+              "field": "balancing",
+              "was": null,
+              "value": "staticPerRadiator"
             }
           ],
           "trades": [
@@ -336,6 +334,70 @@
               "target": "019a5e00-0000-7000-8000-000000000012",
               "field": "construction",
               "value": "019a5e00-0000-7000-8000-000000000007"
+            },
+            {
+              "op": "set",
+              "target": "019a5e00-0000-7000-8000-00000000000b",
+              "field": "placement",
+              "value": {
+                "offset": -170
+              }
+            },
+            {
+              "op": "set",
+              "target": "019a5e00-0000-7000-8000-00000000000c",
+              "field": "placement",
+              "value": {
+                "offset": -170
+              }
+            },
+            {
+              "op": "set",
+              "target": "019a5e00-0000-7000-8000-00000000000d",
+              "field": "placement",
+              "value": {
+                "offset": -170
+              }
+            },
+            {
+              "op": "set",
+              "target": "019a5e00-0000-7000-8000-00000000000e",
+              "field": "placement",
+              "value": {
+                "offset": -170
+              }
+            },
+            {
+              "op": "set",
+              "target": "019a5e00-0000-7000-8000-00000000000f",
+              "field": "placement",
+              "value": {
+                "offset": -170
+              }
+            },
+            {
+              "op": "set",
+              "target": "019a5e00-0000-7000-8000-000000000010",
+              "field": "placement",
+              "value": {
+                "offset": -170
+              }
+            },
+            {
+              "op": "set",
+              "target": "019a5e00-0000-7000-8000-000000000011",
+              "field": "placement",
+              "value": {
+                "offset": -170
+              }
+            },
+            {
+              "op": "set",
+              "target": "019a5e00-0000-7000-8000-000000000012",
+              "field": "placement",
+              "value": {
+                "offset": -170
+              }
             }
           ],
           "targets": [

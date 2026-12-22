@@ -2,16 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bauzertifikate.de/schema/bzf/1/received.json",
   "title": "bzf received files",
-  "description": "The store's own document `received.json`: the files received into the project's folders (plans, photos, documents), each by its hash, oldest first. The bytes are kept as an object by the hash, so a file replaced or deleted in its folder is noticed and can be restored. A name received again in place has a newer entry after the older.",
+  "description": "The store's own document `received.json`: the files received into the project's folders (plans, photos, documents), each by its hash, oldest first. The bytes are kept as an object by the hash, so a file replaced or deleted in its folder is noticed and can be restored. A name received again in place has a newer entry after the older. This schema describes documents of schema version 1.x; a document of another major version is only required to say which.",
   "x-bzf-status": "stable",
   "x-bzf-class": "building",
   "type": "object",
   "properties": {
-    "files": { "type": "array", "items": { "$ref": "#/$defs/file" } }
+    "schema": { "$ref": "common.json#/$defs/schemaVersion" }
   },
-  "required": ["files"],
   "additionalProperties": true,
+  "if": { "properties": { "schema": { "pattern": "^1\\." } } },
+  "then": { "$ref": "#/$defs/received" },
   "$defs": {
+    "received": {
+      "type": "object",
+      "properties": {
+        "schema": { "description": "Absent in a document written before 0.6, which is of version 1.0. Since 0.6.", "$ref": "common.json#/$defs/schemaVersion" },
+        "files": { "type": "array", "items": { "$ref": "#/$defs/file" } }
+      },
+      "required": ["files"],
+      "additionalProperties": true
+    },
     "file": {
       "description": "A received file.",
       "type": "object",
@@ -66,7 +76,11 @@
           "additionalProperties": true
         },
         "attribution": { "description": "The attribution its licence asks for: \"© GeoBasis-DE / LGLN 2026\".", "type": "string" },
-        "mayPassOn": { "description": "False where it may not be passed to others (an architect's plans under copyright, a photo of people): an issue asks before including it.", "type": "boolean", "default": true },
+        "mayPassOn": { "description": "False where it may not be passed to others (an architect's plans under copyright, a photo of people): a share leaves it out whatever else is chosen (README, \"Passing on\"), and an issue asks before including it.", "type": "boolean", "default": true },
+        "class": {
+          "description": "Where it may go (README, \"Privacy\"): a contractor's offer or an invoice is `commercial`, a signed consent `party`; only a file of the class `building` goes into a share. Absent, it is `building`, except that a file of the `type` `contract` is `commercial`. Since 0.6.",
+          "$ref": "common.json#/$defs/documentClass"
+        },
         "about": { "description": "The items it shows or documents: the photo of a boiler, the data sheet of a window.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } }
       },
       "required": ["id", "name", "folder", "sha256"],

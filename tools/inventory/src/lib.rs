@@ -34,7 +34,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 /// `value` with every `{"$conflict": {"values": [a, …]}}` replaced by `a`, or by its `model` where a re-import named
@@ -276,6 +276,56 @@ pub struct Inventory<'a> {
     imports: HashMap<&'a str, Vec<Imported<'a>>>,
 }
 
+/// The top of a wall, mm: its own, else its storey's; as high as can be where neither says.
+fn wall_top(wall: &Item) -> f64 {
+    let storey = || Some(wall.storey?["level"].as_f64()? + wall.storey?["height"].as_f64()?);
+    wall.value["top"].as_f64().or_else(storey).unwrap_or(f64::INFINITY)
+}
+
+/// The lowest point of a part's roof, plates and roof as drawn, mm: nowhere where it has none, and as low as can be
+/// where this program cannot tell (free planes, faces, a newer kind).
+fn lowest(part: &Value) -> f64 {
+    let plate = |roof: &Value| -> Option<f64> {
+        let points = roof["plate"]["plane"]["points"].as_array()?;
+        let point = |i: usize| -> Option<[f64; 3]> {
+            let p = points.get(i)?.as_array()?;
+            Some([p.first()?.as_f64()?, p.get(1)?.as_f64()?, p.get(2)?.as_f64()?])
+        };
+        let (a, b, c) = (point(0)?, point(1)?, point(2)?);
+        let less = |p: [f64; 3], q: [f64; 3]| [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+        let dot = |p: [f64; 3], q: [f64; 3]| p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+        let (u, w) = (less(b, a), less(c, a));
+        // v: what of the third point's direction is at right angles to u.
+        let along = dot(u, w) / dot(u, u);
+        let v = [w[0] - along * u[0], w[1] - along * u[1], w[2] - along * u[2]];
+        let (rise_u, rise_v) = (u[2] / dot(u, u).sqrt(), v[2] / dot(v, v).sqrt());
+        let thickness = roof["plate"]["thickness"].as_f64().unwrap_or(0.0).abs();
+        let corners = roof["plate"]["outline"].as_array()?.iter();
+        let heights = corners.map(|q| Some(a[2] + q[0].as_f64()? * rise_u + q[1].as_f64()? * rise_v));
+        let low = heights.collect::<Option<Vec<f64>>>()?.into_iter().reduce(f64::min)? - thickness;
+        low.is_finite().then_some(low)
+    };
+    let plates = list(part, "roofs").map(|roof| plate(roof).unwrap_or(f64::NEG_INFINITY));
+    let drawn = part.get("roof").map(|roof| roof["eaves"].as_f64().unwrap_or(f64::NEG_INFINITY));
+    plates.chain(drawn).fold(f64::INFINITY, f64::min)
+}
+
+/// What of a part's roof shapes the walls under it: the roof as drawn, the plates with their build-ups' thicknesses,
+/// and the dormers.
+fn roof(building: &Value, part: Option<&Value>) -> Value {
+    let thickness = |id: &Value| -> Vec<Value> {
+        let layers = id.as_str().and_then(|id| construction(building, id)).map(|c| list(c, "layers"));
+        layers.into_iter().flatten().map(|layer| layer["thickness"].clone()).collect()
+    };
+    let Some(part) = part else { return Value::Null };
+    let plates = list(part, "roofs").map(|r| json!([r["id"], r["plate"], thickness(&r["construction"])]));
+    let dormers = list(part, "dormers").map(|d| {
+        let shape = ["id", "kind", "outline", "bottom", "eaves", "top", "hipRun", "host"].map(|key| d[key].clone());
+        json!([shape, thickness(&d["roofConstruction"])])
+    });
+    json!([part["roof"], plates.collect::<Vec<_>>(), dormers.collect::<Vec<_>>()])
+}
+
 impl<'a> Inventory<'a> {
     /// `building` among `documents` (paths under `Daten/`), indexed.
     pub fn new(documents: &'a BTreeMap<String, Value>, building: &'a Value) -> Inventory<'a> {
@@ -359,7 +409,8 @@ impl<'a> Inventory<'a> {
     /// What can be told of the kept solid of `item`: none where it names no solid. Every case of building.json's rule,
     /// in one place. Besides the item's own geometric fields ([`Kind::geometric_fields`]), what shapes its stored solid
     /// from outside it must be as imported too: for a wall, the openings it hosts, its storey's level and height where
-    /// it has no `bottom` or `top` of its own, and for a wall between parts its partner's openings; for a roof plate,
+    /// it has no `bottom` or `top` of its own, the roof of its part where it may cut the wall (it reaches below the
+    /// wall's top, here or in the import), and for a wall between parts its partner's openings; for a roof plate,
     /// the roof openings and dormers it hosts.
     pub fn kept(&self, item: &Item) -> Option<Kept> {
         let key = item.value["solid"].as_str()?;
@@ -399,6 +450,10 @@ impl<'a> Inventory<'a> {
                 let level = |s: Option<&Value>| s.map(|s| (s["level"].clone(), s["height"].clone()));
                 if !own && level(item.storey) != level(theirs.storey) {
                     changed.push("storey");
+                }
+                let cuts = |wall: &Item| wall.part.is_some_and(|part| lowest(part) < wall_top(wall));
+                if (cuts(item) || cuts(theirs)) && roof(self.building, item.part) != roof(their_building, theirs.part) {
+                    changed.push("roof");
                 }
                 if let Some(partner) = ours["between"].as_str() {
                     let ours_p = self.item(partner).map(|p| hosted(p.storey, "openings", partner, &OPENING));

@@ -1,5 +1,5 @@
 {
-  "schema": "1.0",
+  "schema": "1.2",
   "revision": "2b214ddf3326016519afcb268f63623b80b91a65265277668e4d020d87dd9078",
   "time": "2026-11-06T11:30:00+01:00",
   "app": "Energieberatung",
@@ -9,6 +9,7 @@
   "basis": "calculated",
   "method": "DIN V 18599:2018-09",
   "roadmap": "019a5e00-0000-7000-8000-00000000002c",
+  "building": "019a5e00-0000-7000-8000-000000000002",
   "figures": [
     {
       "state": "current",
@@ -56,9 +57,9 @@
     }
   ],
   "inputs": {
-    "buildings/019a5e00-0000-7000-8000-000000000002.json": "6c21eded9a64b77304b1ce864a48235e727e535620e7b3f07d5c042b1e230da0",
+    "buildings/019a5e00-0000-7000-8000-000000000002.json": "781c0a14dd1cebcf9dcd1de4d97bbaf97a740ec6f822acec099626079a8d3d73",
     "project.json": "9a2feaa6e5207c1f1b11d99d9882751635a96ff565884e8e122e598e435c0873",
-    "roadmaps/019a5e00-0000-7000-8000-00000000002c.json": "ea999ce8ddad296d7838f900d8e2e4906d4b5dd54b5e58cdd9e1a89e143999c0"
+    "roadmaps/019a5e00-0000-7000-8000-00000000002c.json": "3973aef8972c431f5b3731234b288ac4bbf0c6284a2a55ccec6b5f2f62ced965"
   },
   "choices": [
     {

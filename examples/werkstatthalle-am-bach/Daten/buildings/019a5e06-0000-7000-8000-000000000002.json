@@ -1,5 +1,5 @@
 {
-  "schema": "1.2",
+  "schema": "1.4",
   "id": "019a5e06-0000-7000-8000-000000000002",
   "label": "Werkstatthalle am Bach",
   "address": {
@@ -59,7 +59,8 @@
             ],
             "thickness": 250
           },
-          "construction": "019a5e06-0000-7000-8000-000000000008"
+          "construction": "019a5e06-0000-7000-8000-000000000008",
+          "phase": "existing"
         }
       ],
       "storeys": [
@@ -83,7 +84,8 @@
                 ]
               ],
               "construction": "019a5e06-0000-7000-8000-000000000005",
-              "exterior": true
+              "exterior": true,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-000000000019",
@@ -99,7 +101,8 @@
                 ]
               ],
               "construction": "019a5e06-0000-7000-8000-000000000005",
-              "exterior": true
+              "exterior": true,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-00000000001a",
@@ -115,7 +118,8 @@
                 ]
               ],
               "construction": "019a5e06-0000-7000-8000-000000000005",
-              "exterior": true
+              "exterior": true,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-00000000001b",
@@ -131,7 +135,8 @@
                 ]
               ],
               "construction": "019a5e06-0000-7000-8000-000000000005",
-              "exterior": true
+              "exterior": true,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-00000000001c",
@@ -150,7 +155,8 @@
                 "offset": -73
               },
               "construction": "019a5e06-0000-7000-8000-000000000006",
-              "top": 3000
+              "top": 3000,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-00000000001d",
@@ -169,7 +175,8 @@
                 "offset": -73
               },
               "construction": "019a5e06-0000-7000-8000-000000000006",
-              "top": 3000
+              "top": 3000,
+              "phase": "existing"
             }
           ],
           "spaces": [
@@ -202,8 +209,12 @@
                   4000
                 ]
               ],
-              "use": "NUF 3",
+              "phase": "existing",
               "classifications": [
+                {
+                  "scheme": "de:din277:2021-08",
+                  "value": "NUF 3"
+                },
                 {
                   "scheme": "de:din18599-10:2025-10",
                   "value": "23"
@@ -235,8 +246,12 @@
                   4000
                 ]
               ],
-              "use": "NUF 2",
+              "phase": "existing",
               "classifications": [
+                {
+                  "scheme": "de:din277:2021-08",
+                  "value": "NUF 2"
+                },
                 {
                   "scheme": "de:din18599-10:2025-10",
                   "value": "1"
@@ -271,7 +286,8 @@
                 ]
               ],
               "top": 0,
-              "construction": "019a5e06-0000-7000-8000-000000000007"
+              "construction": "019a5e06-0000-7000-8000-000000000007",
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-000000000021",
@@ -295,7 +311,8 @@
                 ]
               ],
               "top": 3000,
-              "construction": "019a5e06-0000-7000-8000-000000000009"
+              "construction": "019a5e06-0000-7000-8000-000000000009",
+              "phase": "existing"
             }
           ],
           "openings": [
@@ -312,7 +329,8 @@
               "frame": "aluminium",
               "glazing": "double",
               "gValue": 0.6,
-              "lightTransmittance": 0.75
+              "lightTransmittance": 0.75,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-000000000023",
@@ -327,7 +345,8 @@
               "frame": "aluminium",
               "glazing": "double",
               "gValue": 0.6,
-              "lightTransmittance": 0.75
+              "lightTransmittance": 0.75,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-000000000024",
@@ -342,7 +361,8 @@
               "frame": "aluminium",
               "glazing": "double",
               "gValue": 0.6,
-              "lightTransmittance": 0.75
+              "lightTransmittance": 0.75,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-000000000025",
@@ -353,7 +373,8 @@
               "width": 1000,
               "height": 2100,
               "kind": "door",
-              "uValue": 1.8
+              "uValue": 1.8,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-000000000026",
@@ -364,7 +385,8 @@
               "width": 4000,
               "height": 4500,
               "kind": "door",
-              "uValue": 1.5
+              "uValue": 1.5,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-000000000027",
@@ -379,7 +401,8 @@
               "frame": "aluminium",
               "glazing": "double",
               "gValue": 0.6,
-              "lightTransmittance": 0.75
+              "lightTransmittance": 0.75,
+              "phase": "existing"
             },
             {
               "id": "019a5e06-0000-7000-8000-000000000028",
@@ -394,7 +417,8 @@
               "frame": "aluminium",
               "glazing": "double",
               "gValue": 0.6,
-              "lightTransmittance": 0.75
+              "lightTransmittance": 0.75,
+              "phase": "existing"
             }
           ]
         }
@@ -574,7 +598,8 @@
       "location": "019a5e06-0000-7000-8000-00000000001e",
       "feeds": [
         "019a5e06-0000-7000-8000-00000000002a"
-      ]
+      ],
+      "phase": "existing"
     },
     {
       "id": "019a5e06-0000-7000-8000-00000000002a",
@@ -588,7 +613,8 @@
       "feeds": [
         "019a5e06-0000-7000-8000-00000000002b",
         "019a5e06-0000-7000-8000-00000000002c"
-      ]
+      ],
+      "phase": "existing"
     },
     {
       "id": "019a5e06-0000-7000-8000-00000000002b",
@@ -604,7 +630,8 @@
       "motor": "ec",
       "serves": [
         "019a5e06-0000-7000-8000-00000000001e"
-      ]
+      ],
+      "phase": "existing"
     },
     {
       "id": "019a5e06-0000-7000-8000-00000000002c",
@@ -616,7 +643,8 @@
       ],
       "serves": [
         "019a5e06-0000-7000-8000-00000000001f"
-      ]
+      ],
+      "phase": "existing"
     },
     {
       "id": "019a5e06-0000-7000-8000-00000000002d",
@@ -628,7 +656,8 @@
       ],
       "carrier": "electricity",
       "year": 2008,
-      "count": 2
+      "count": 2,
+      "phase": "existing"
     },
     {
       "id": "019a5e06-0000-7000-8000-00000000002e",
@@ -646,7 +675,8 @@
       },
       "serves": [
         "019a5e06-0000-7000-8000-00000000001e"
-      ]
+      ],
+      "phase": "existing"
     },
     {
       "id": "019a5e06-0000-7000-8000-00000000002f",
@@ -665,7 +695,8 @@
       },
       "serves": [
         "019a5e06-0000-7000-8000-00000000001f"
-      ]
+      ],
+      "phase": "existing"
     }
   ]
 }

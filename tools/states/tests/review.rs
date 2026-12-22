@@ -138,6 +138,7 @@ fn s1_a_change_leaving_what_the_reader_does_not_know_is_unknown() {
     // What the building as it stands already holds that the edition does not name counts against no state.
     let mut docs = example("werkstatt-am-bach");
     let g = "019a5e01-0000-7000-8000-000000000";
+    docs.get_mut(&format!("buildings/{g}002.json")).unwrap()["newer"] = json!(1);
     let variant = json!({"schema": "1.0", "id": format!("{g}0e0"), "building": format!("{g}002"), "changes": []});
     docs.insert(format!("variants/{g}0e0.json"), variant);
     let knows = knowledge();

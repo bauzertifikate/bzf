@@ -2,6 +2,99 @@
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-22
+
+The edition that prepares 1.0. A review of the whole format went into it: what a building document leaves open is now
+said, a building can be described without a drawing, and what a program must do with what it does not know is written
+down. The programs' version is 0.6.0.
+
+### The edition in brief
+
+- **One stable meaning changed**: an absent `phase` is "not stated", no longer `new`, from building `1.4` on. Older
+  documents keep their meaning.
+- **New** (all optional): a building of stated surfaces, areas and a volume; the construction of a roof as drawn;
+  holes and voids in spaces; openings that are no rectangles; the calorific basis of an efficiency and of a price; a
+  change that says which value it expects (`was`); a received file's `class`; `building` in results and issues.
+- **Stricter in two places**: a space's `condition` and a `roof` name their `kind`, and a known kind has its known
+  shape.
+- **Written down**: which items count in which state, the order of a conflict's values, private names, what a share
+  holds, what a calculation has to list.
+- Document versions: building `1.4`, roadmap and result record `1.2`, variant, `received.json` and `versand.json`
+  `1.1`. [VERSIONING.md](VERSIONING.md) has a table of all of them.
+
+### An absent phase
+
+An item without a `phase` was `new`, so an existing house written by a program that left the field out was read as a
+building in planning. Now it is not stated: a reader takes the
+item as standing and lists that as its reading. README, "One state", has a table of which items count when, `bzf-states`
+the rule as a function (`counted`) and [`vectors/phases.json`](vectors/phases.json) nine cases.
+
+Migration:
+
+- A document of building `1.3` or lower is read as before: absent means `new`.
+- A writer that raises a document to `1.4` writes `new` on each item without a phase, or the phase it knows to be
+  right. A writer of new documents states a phase on every item; `bzf check` notes those without.
+- A reader of an edition before 0.6 takes an item of a `1.4` document without a phase as `new`. That is why a writer
+  states it.
+
+### The building
+
+- `part.surfaces`, `building.areas`, `building.heatedVolume`: a building known by its areas and U-values and not by a
+  drawing (README, "A building nobody has drawn"). New example:
+  [`examples/reihenhaus-ohne-zeichnung/`](examples/reihenhaus-ohne-zeichnung/).
+- `part.roofConstruction` and `roofSlope.construction`: what a roof as drawn is made of. The drawn roof is the outer
+  surface, its rectangle includes the overhangs, and roof plates count before it.
+- `space.holes` (an atrium, a room within a hall) and `space.openBelow` (a void: no floor area, its volume counts).
+- `outline` on an opening, a roof opening and a dormer's opening: a round or slanted window, within its width × height.
+- `space.use` is deprecated: the DIN 277 group is a classification (`de:din277:2021-08`). A writer may keep `use` with
+  the same value for older readers. Goes with 1.0.
+- `airtightness.classifications`: the category of DIN/TS 18599-2 where nothing was measured.
+- Systems: `calorificBasis` of an `efficiency`; `scop` is the product's by EN 14825, and the plant's own
+  Jahresarbeitszahl has a field, `seasonalPerformanceFactor`; `count` multiplies every rating; names in `values` are
+  `<vendor>:<name>`.
+- Said where it was open: `ground` absent is 0; a storey without spaces; an absent `condition`; a wall's `exterior`
+  beside a neighbour, its placement when layers are added, curved walls; the normal of a plate and that its thickness is
+  its layers'; the order of `element.layer`.
+
+Migration: a plate whose thickness differs from its construction's layers by more than 0.5 mm, a `condition` or a
+newer kind of `roof` without `kind`, and a known `kind` in another shape are errors now.
+
+### Roadmaps, variants and results
+
+- `was` on a `set`: the value the change expects to find. Where another is there the state is broken, so that a change
+  is not applied to a building that has moved on. A layer can be named by its own id as the `target`.
+- `calorificBasis` on energy prices and on targets.
+- A variant over another is adopted only once its base is part of the building.
+- A result names its `building`, which it must where its inputs hold several, and each state once.
+
+### Projects and sharing
+
+- `received.json` and `versand.json` have a `schema`; without it they are `1.0`. A received file has a `class`.
+- `bzf pack --share` leaves out what may not be passed on, files that are not of the class `building`, and photos
+  unless `--photos` says otherwise. `--consent <id>` limits the share to what a consent covers. In the library,
+  `share` takes these as `Sharing`.
+- `needs` in the root names a specification edition; it named an app's version.
+- A conflict's values have one order (HASHES.md), so that two programs merging the same changes write the same
+  document. The merge of a writer that ordered them otherwise gives another hash.
+- Private names, `<vendor>:<name>`, never clash with the format.
+- Ids are written in lower case and compared without case; a project's north is grid north with a `crs`, else true
+  north; periods and consents include their last day.
+
+### Programs
+
+- `bzf check` also reports a plate that disagrees with its layers, surfaces beside a geometry, an opening's outline or
+  a space's hole that does not fit, a reference to an item of another kind and a result that does not say which
+  building it is of; it notes items without a phase, members and values the edition does not name, and changes through a
+  list without `was`. A DIN 277 classification is no error any more, only one that differs from `use`.
+- A wall's kept solid no longer counts once the roof that reaches below its top has changed.
+- The examples say the phase of every item. Haus am Hang: the hydraulic balancing is a change every reader can apply
+  (`balancing`) instead of an `app` change, its insulated walls keep their structure in place, its roof's layers add up
+  to its plates; its results, issues and signature follow, `examples/Haus am Hang.bzf` packed again.
+- Every example is checked against the schemas of 0.5.0 too: a reader of 0.5 reads what this edition writes.
+
+Not in this edition: published names for `values`, a host other than a roof plate for a roof opening, and a standard
+way to name another result's record by hash.
+
 ## 0.5.0 — 2026-12-18
 
 One addition to the building document; the programs' version is 0.5.0. A system can lie on a roof as drawn. Until now `system.on` could name only a roof plate or a wall, and a part whose

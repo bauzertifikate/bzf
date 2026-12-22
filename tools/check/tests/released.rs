@@ -15,8 +15,16 @@ use std::path::{Path, PathBuf};
 const RELEASED: &str = "0.5.0";
 
 /// Deliberate removals: (file, path, name, reason). A name here may be missing from the current schema; a `required`
-/// list may gain the name too. Empty: nothing the release typed has been taken out on purpose.
-const REMOVED: [(&str, &str, &str, &str); 0] = [];
+/// list may gain the name too.
+const REMOVED: [(&str, &str, &str, &str); 2] = [
+    (
+        "building.json",
+        "/$defs/condition/anyOf/1/required",
+        "kind",
+        "a condition of a newer kind names it: without this, `{}` and a known kind in a wrong shape were valid",
+    ),
+    ("building.json", "/$defs/roof/anyOf/1/required", "kind", "a roof of a newer kind names it, as a condition does"),
+];
 
 fn released() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/edition-{RELEASED}"))
@@ -45,10 +53,32 @@ fn down(path: &str, key: &str) -> String {
 /// schemas, so a property that happens to be called `enum` or `properties` is a name, not a keyword. The branches of
 /// `allOf`, `anyOf` and `oneOf` have no order: a released branch is compared with the current branch that keeps most of
 /// it, so a branch added in between moves the others without losing anything.
+///
+/// A schema may move what it types behind its version guard (`then`) and there into a definition of its own (0.6 did so
+/// with received.json, versand.json and result.json), so the current schema is compared as [`opened`].
 fn lost(file: &str, old: &Value, new: &Value) -> Vec<String> {
     let mut messages = Vec::new();
-    walk(file, "", old, Some(new), &mut messages);
+    // Where the release already had the definition, the walk compares it among the `$defs`.
+    let new = if old["then"]["$ref"].is_string() { new.clone() } else { opened(new) };
+    walk(file, "", old, Some(&new), &mut messages);
     messages
+}
+
+/// `schema` with the definition its `then` refers to in the reference's place, and that definition's properties among
+/// the root's own: what a document of this major version is held to.
+fn opened(schema: &Value) -> Value {
+    let mut schema = schema.clone();
+    let target = schema["then"]["$ref"].as_str().and_then(|r| r.strip_prefix('#')).map(str::to_owned);
+    if let Some(target) = target.and_then(|t| schema.pointer(&t).cloned()) {
+        schema["then"] = target;
+    }
+    let typed = schema["then"]["properties"].as_object().cloned().unwrap_or_default();
+    if let Some(root) = schema.get_mut("properties").and_then(Value::as_object_mut) {
+        for (name, sub) in typed {
+            root.entry(name).or_insert(sub);
+        }
+    }
+    schema
 }
 
 fn walk(file: &str, path: &str, old: &Value, new: Option<&Value>, messages: &mut Vec<String>) {
