@@ -11,15 +11,29 @@ fn vectors() -> Value {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
-/// The ids of the walls, dormers and openings of a building.
+/// The ids of the items of a building that have a phase.
 fn held(building: &Value) -> BTreeSet<String> {
-    let part = &building["parts"][0];
     let list = |holder: &Value, key: &str| holder[key].as_array().cloned().unwrap_or_default();
-    let dormers = list(part, "dormers");
-    let mut items = [list(&part["storeys"][0], "walls"), list(&part["storeys"][0], "openings")].concat();
-    items.extend(dormers.iter().flat_map(|dormer| list(dormer, "openings")));
-    items.extend(dormers);
+    let mut items = Vec::new();
+    for part in list(building, "parts") {
+        for key in ["roofs", "dormers", "components"] {
+            items.extend(list(&part, key));
+        }
+        items.extend(list(&part, "dormers").iter().flat_map(|dormer| list(dormer, "openings")));
+        for storey in list(&part, "storeys") {
+            for key in ["walls", "openings", "components"] {
+                items.extend(list(&storey, key));
+            }
+        }
+    }
     items.iter().map(|item| item["id"].as_str().unwrap().to_string()).collect()
+}
+
+/// The ids of the storeys and parts of a building.
+fn levels(building: &Value) -> BTreeSet<String> {
+    let parts = building["parts"].as_array().unwrap();
+    let storeys = parts.iter().flat_map(|part| part["storeys"].as_array().into_iter().flatten());
+    parts.iter().chain(storeys).map(|level| level["id"].as_str().unwrap().to_string()).collect()
 }
 
 fn ids(list: &Value) -> BTreeSet<String> {
@@ -34,15 +48,31 @@ fn the_items_of_the_vectors_count_as_they_say() {
         let (about, building) = (&case["about"], &case["building"]);
         let standing = counted(building, When::Standing);
         assert_eq!(held(&standing.building), ids(&case["standing"]), "{about}: as it stands");
-        assert_eq!(standing.unstated.into_iter().collect::<BTreeSet<_>>(), ids(&case["unstated"]), "{about}: unstated");
+        assert_eq!(
+            standing.unstated.iter().cloned().collect::<BTreeSet<_>>(),
+            ids(&case["unstated"]),
+            "{about}: unstated"
+        );
         let after = counted(building, When::After);
         assert_eq!(held(&after.building), ids(&case["after"]), "{about}: after the work");
+        for (state, counted) in [("standing", &standing), ("after", &after)] {
+            let emptied: BTreeSet<String> = counted.emptied.iter().cloned().collect();
+            let expected = case.get("emptied").map(|emptied| ids(&emptied[state])).unwrap_or_default();
+            assert_eq!(emptied, expected, "{about}: {state}");
+            // One that is not there is in the building only where a component in it counts.
+            let all = levels(building);
+            let there = levels(&counted.building);
+            let holds = |id: &&String| there.contains(*id);
+            assert!(all.difference(&expected).all(|id| there.contains(id)), "{about}: {state}");
+            let kept = expected.iter().filter(holds).count();
+            assert_eq!(kept, usize::from(about.as_str().unwrap().starts_with("A column") && state == "standing"));
+        }
         // Every item is in the building or among those left out.
         for counted in [standing.left_out, after.left_out] {
             assert!(counted.keys().all(|id| held(building).contains(id)), "{about}");
         }
     }
-    assert_eq!(cases.len(), 10);
+    assert_eq!(cases.len(), 13);
 }
 
 #[test]
@@ -54,6 +84,24 @@ fn an_item_left_out_says_why() {
     assert_eq!(after[&id("11")], LeftOut::BeingRemoved);
     assert_eq!(after[&id("21")], LeftOut::With(id("11")));
     assert_eq!(counted(with_openings, When::Standing).left_out[&id("12")], LeftOut::BeingBuilt);
+}
+
+/// A storey the document gives empty is a statement of its own and stays; a building of which nothing would stay keeps
+/// its storeys and parts.
+#[test]
+fn a_storey_goes_only_where_its_items_went() {
+    let id = |n: u32| format!("019a5e09-0000-7000-8000-{n:012x}");
+    let wall = |n: u32, phase: &str| json!({"id": id(n), "line": [[0, 0], [4000, 0]], "phase": phase});
+    let building = |phase: &str| {
+        json!({"schema": "1.4", "id": id(2), "parts": [{"id": id(3), "storeys": [
+            {"id": id(4), "level": 0, "walls": [wall(0x10, phase)]}, {"id": id(5), "level": 2750}]}]})
+    };
+    assert!(counted(&building("existing"), When::Standing).emptied.is_empty());
+    let mut all_goes = building("demolished");
+    all_goes["parts"][0]["storeys"].as_array_mut().unwrap().pop();
+    let after = counted(&all_goes, When::After);
+    assert!(after.emptied.is_empty());
+    assert_eq!(levels(&after.building), levels(&all_goes));
 }
 
 #[test]

@@ -134,7 +134,7 @@
         "ground": { "description": "The ground level, mm. Absent, it is 0, which is the level of ±0,00: a writer that does not know the ground writes nothing, and a method lists the 0 as its reading.", "type": "integer", "default": 0 },
         "year": { "description": "The year it was built, where it isn't the building's: an extension.", "$ref": "common.json#/$defs/year" },
         "airtightness": { "$ref": "#/$defs/airtightness" },
-        "storeys": { "description": "Bottom to top. A storey without spaces says nothing of how it is used or heated: a method takes its own reading (recommended: the rooms its walls enclose, heated) and lists it with its results.", "type": "array", "items": { "$ref": "#/$defs/storey" } },
+        "storeys": { "description": "Bottom to top. A storey has no phase and follows its items: one of which no wall, space or slab counts is not there (README, \"One state\"). A storey without spaces says nothing of how it is used or heated: a method takes its own reading (recommended: the rooms its walls enclose, heated) and lists it with its results.", "type": "array", "items": { "$ref": "#/$defs/storey" } },
         "surfaces": {
           "description": "The surfaces of the part's thermal envelope as stated, where no geometry of the part is there (`surface`). Never beside storeys with walls, slabs or drawn or bounded spaces, roof plates, a drawn roof, roof openings or dormers of the same part, which `bzf check` reports as an error; storeys of stated spaces may stand beside them. A writer that draws the part removes them. A reader that does not know the list sees a part without an envelope and says so. Since 0.6.",
           "type": "array",

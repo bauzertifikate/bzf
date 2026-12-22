@@ -26,8 +26,9 @@ down. The programs' version is 0.6.0.
 
 An item without a `phase` was `new`, so an existing house written by a program that left the field out was read as a
 building in planning. Now it is not stated: a reader takes the
-item as standing and lists that as its reading. README, "One state", has a table of which items count when, `bzf-states`
-the rule as a function (`counted`) and [`vectors/phases.json`](vectors/phases.json) ten cases.
+item as standing and lists that as its reading. README, "One state", has a table of which items count when, and says that a storey or a
+part of which nothing counts is not there either (a storey yet to be built, an extension taken down), `bzf-states`
+the rule as a function (`counted`) and [`vectors/phases.json`](vectors/phases.json) thirteen cases.
 
 Migration:
 

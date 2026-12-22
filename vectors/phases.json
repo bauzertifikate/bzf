@@ -1,5 +1,5 @@
 {
-  "about": "Test vectors for which items of a building count (README, \"One state\"). Each case gives a building document, the ids of the items with a phase that count for the building as it stands (`standing`) and for a state after the work is done, as after a roadmap's step, its target or a variant (`after`), and those a method lists as read without a stated phase (`unstated`).",
+  "about": "Test vectors for which items of a building count (README, \"One state\"). Each case gives a building document, the ids of the items with a phase that count for the building as it stands (`standing`) and for a state after the work is done, as after a roadmap's step, its target or a variant (`after`), and those a method lists as read without a stated phase (`unstated`). `emptied`, where a case has it, gives the ids of the storeys and parts that are not there in each of the two states.",
   "cases": [
     {
       "about": "A house with an extension under construction and a wall that goes",
@@ -660,6 +660,278 @@
         "019a5e09-0000-7000-8000-000000000010"
       ],
       "unstated": []
+    },
+    {
+      "about": "A storey yet to be built on top is not there as it stands: the storey below it is the top one",
+      "building": {
+        "schema": "1.4",
+        "id": "019a5e09-0000-7000-8000-000000000002",
+        "parts": [
+          {
+            "id": "019a5e09-0000-7000-8000-000000000003",
+            "storeys": [
+              {
+                "id": "019a5e09-0000-7000-8000-000000000004",
+                "level": 0,
+                "height": 2750,
+                "walls": [
+                  {
+                    "id": "019a5e09-0000-7000-8000-000000000010",
+                    "line": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4000,
+                        0
+                      ]
+                    ],
+                    "phase": "existing"
+                  }
+                ]
+              },
+              {
+                "id": "019a5e09-0000-7000-8000-000000000005",
+                "level": 2750,
+                "height": 2750,
+                "walls": [
+                  {
+                    "id": "019a5e09-0000-7000-8000-000000000011",
+                    "line": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4000,
+                        0
+                      ]
+                    ],
+                    "phase": "new"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "standing": [
+        "019a5e09-0000-7000-8000-000000000010"
+      ],
+      "after": [
+        "019a5e09-0000-7000-8000-000000000010",
+        "019a5e09-0000-7000-8000-000000000011"
+      ],
+      "unstated": [],
+      "emptied": {
+        "standing": [
+          "019a5e09-0000-7000-8000-000000000005"
+        ],
+        "after": []
+      }
+    },
+    {
+      "about": "An extension that is taken down goes as a whole part, with its storey and its roof",
+      "building": {
+        "schema": "1.4",
+        "id": "019a5e09-0000-7000-8000-000000000002",
+        "parts": [
+          {
+            "id": "019a5e09-0000-7000-8000-000000000003",
+            "storeys": [
+              {
+                "id": "019a5e09-0000-7000-8000-000000000004",
+                "level": 0,
+                "height": 2750,
+                "walls": [
+                  {
+                    "id": "019a5e09-0000-7000-8000-000000000010",
+                    "line": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4000,
+                        0
+                      ]
+                    ],
+                    "phase": "existing"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "019a5e09-0000-7000-8000-000000000006",
+            "storeys": [
+              {
+                "id": "019a5e09-0000-7000-8000-000000000007",
+                "level": 0,
+                "height": 2750,
+                "walls": [
+                  {
+                    "id": "019a5e09-0000-7000-8000-000000000011",
+                    "line": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4000,
+                        0
+                      ]
+                    ],
+                    "phase": "demolished"
+                  }
+                ]
+              }
+            ],
+            "roofs": [
+              {
+                "id": "019a5e09-0000-7000-8000-000000000040",
+                "plate": {
+                  "plane": {
+                    "points": [
+                      [
+                        0,
+                        0,
+                        2750
+                      ],
+                      [
+                        4000,
+                        0,
+                        2750
+                      ],
+                      [
+                        0,
+                        4000,
+                        2750
+                      ]
+                    ]
+                  },
+                  "outline": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      4000,
+                      0
+                    ],
+                    [
+                      4000,
+                      4000
+                    ],
+                    [
+                      0,
+                      4000
+                    ]
+                  ],
+                  "thickness": 200
+                },
+                "phase": "demolished"
+              }
+            ]
+          }
+        ]
+      },
+      "standing": [
+        "019a5e09-0000-7000-8000-000000000010",
+        "019a5e09-0000-7000-8000-000000000011",
+        "019a5e09-0000-7000-8000-000000000040"
+      ],
+      "after": [
+        "019a5e09-0000-7000-8000-000000000010"
+      ],
+      "unstated": [],
+      "emptied": {
+        "standing": [],
+        "after": [
+          "019a5e09-0000-7000-8000-000000000006",
+          "019a5e09-0000-7000-8000-000000000007"
+        ]
+      }
+    },
+    {
+      "about": "A column that stands in a storey yet to be built still counts, and the storey is not there",
+      "building": {
+        "schema": "1.4",
+        "id": "019a5e09-0000-7000-8000-000000000002",
+        "parts": [
+          {
+            "id": "019a5e09-0000-7000-8000-000000000003",
+            "storeys": [
+              {
+                "id": "019a5e09-0000-7000-8000-000000000004",
+                "level": 0,
+                "height": 2750,
+                "walls": [
+                  {
+                    "id": "019a5e09-0000-7000-8000-000000000010",
+                    "line": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4000,
+                        0
+                      ]
+                    ],
+                    "phase": "existing"
+                  }
+                ]
+              },
+              {
+                "id": "019a5e09-0000-7000-8000-000000000005",
+                "level": 2750,
+                "height": 2750,
+                "walls": [
+                  {
+                    "id": "019a5e09-0000-7000-8000-000000000011",
+                    "line": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4000,
+                        0
+                      ]
+                    ],
+                    "phase": "new"
+                  }
+                ],
+                "components": [
+                  {
+                    "id": "019a5e09-0000-7000-8000-000000000050",
+                    "kind": "column",
+                    "phase": "existing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "standing": [
+        "019a5e09-0000-7000-8000-000000000010",
+        "019a5e09-0000-7000-8000-000000000050"
+      ],
+      "after": [
+        "019a5e09-0000-7000-8000-000000000010",
+        "019a5e09-0000-7000-8000-000000000011",
+        "019a5e09-0000-7000-8000-000000000050"
+      ],
+      "unstated": [],
+      "emptied": {
+        "standing": [
+          "019a5e09-0000-7000-8000-000000000005"
+        ],
+        "after": []
+      }
     }
   ]
 }

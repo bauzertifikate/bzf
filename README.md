@@ -339,7 +339,14 @@ So every program that works on a project can add to it, whatever it reads of it.
   | a value the reader does not know | left out, and is said | left out, and is said |
 
   An item goes with the item it is in or part of (`host`, `of`, `within`): a window in a wall that is left out is left
-  out with it. A writer states the phase of every item. **Not stated is not `new`:** a reader takes the item as
+  out with it. **Storeys and parts have no phase and follow their items.** A storey that has walls or spaces, of which
+  no wall, space or slab counts, is not there: a storey yet to be built on top is not the top storey, and what lies
+  below it keeps its roof or ceiling as its upper end. A part is not there where none of its storeys is and no roof
+  plate, stated surface or dormer of it counts; its roof as drawn goes with it. A component in such a storey or part
+  that does count still counts in the inventory. A method lists the storeys and parts it left out. Where nothing of
+  the whole building would stay, there is no such state to calculate.
+
+  A writer states the phase of every item. **Not stated is not `new`:** a reader takes the item as
   standing and a method lists that as its reading. Until 0.6 an absent phase meant `new`, and in a building document
   of schema version `1.3` or lower it still does. A writer that raises such a document to `1.4` therefore writes
   `new` on every item without a phase, or what it knows to be right.

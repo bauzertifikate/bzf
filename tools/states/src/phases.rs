@@ -47,6 +47,10 @@ pub struct Counted {
     pub building: Value,
     /// The items left out by their ids, and why.
     pub left_out: BTreeMap<String, LeftOut>,
+    /// The storeys and parts that are not there in this state, by their ids: they have no phase, and nothing that makes
+    /// them one counts. `building` is without them, except where a component in one still counts: it then only holds
+    /// that component, and is no storey or part for a balance.
+    pub emptied: Vec<String>,
     /// The items that state no phase and are read as standing: a method lists them as its reading.
     pub unstated: Vec<String>,
 }
@@ -114,9 +118,65 @@ fn with(item: &Value) -> impl Iterator<Item = &str> {
     WITH.iter().filter_map(|field| item[*field].as_str())
 }
 
+/// Whether the list `key` of `holder` has an entry.
+fn has(holder: &Value, key: &str) -> bool {
+    holder[key].as_array().is_some_and(|list| !list.is_empty())
+}
+
+/// Whether the storey `given` of the document is not there with the items `left` of it: it had walls or spaces, and no
+/// wall, space or slab of it counts. A storey the document gives empty stays as it is.
+fn storey_emptied(given: &Value, left: &Value) -> bool {
+    (has(given, "walls") || has(given, "spaces")) && !["walls", "spaces", "slabs"].iter().any(|key| has(left, key))
+}
+
+/// Whether the part `given` of the document is not there with the items `left` of it: it had storeys, roof plates or
+/// stated surfaces, none of its storeys is there, and no roof plate, surface or dormer of it counts.
+fn part_emptied(given: &Value, left: &Value) -> bool {
+    let storeys = |part: &Value| part["storeys"].as_array().cloned().unwrap_or_default();
+    ["storeys", "roofs", "surfaces"].iter().any(|key| has(given, key))
+        && storeys(given).iter().zip(&storeys(left)).all(|(given, left)| storey_emptied(given, left))
+        && !["roofs", "surfaces", "dormers"].iter().any(|key| has(left, key))
+}
+
+/// Takes the storeys and parts of which nothing counts out of `building`, which holds the items of `given` that count,
+/// and gives their ids. A building of which nothing would stay keeps them all: there is no state to tell them from.
+fn without_emptied(given: &Value, building: &mut Value) -> Vec<String> {
+    let none = Vec::new();
+    let given = given["parts"].as_array().unwrap_or(&none);
+    let Some(parts) = building.get_mut("parts").and_then(Value::as_array_mut) else { return Vec::new() };
+    let gone: Vec<bool> = given.iter().zip(parts.iter()).map(|(given, left)| part_emptied(given, left)).collect();
+    if gone.iter().all(|gone| *gone) {
+        return Vec::new();
+    }
+    let holds = |storey: &Value| has(storey, "components");
+    let mut emptied = Vec::new();
+    let mut at = 0;
+    parts.retain_mut(|part| {
+        let (given, gone) = (&given[at], gone[at]);
+        at += 1;
+        if gone {
+            emptied.extend(part["id"].as_str().map(String::from));
+        }
+        let mut k = 0;
+        if let Some(storeys) = part.get_mut("storeys").and_then(Value::as_array_mut) {
+            storeys.retain(|storey| {
+                let gone = storey_emptied(&given["storeys"][k], storey);
+                k += 1;
+                if gone {
+                    emptied.extend(storey["id"].as_str().map(String::from));
+                }
+                !gone || holds(storey)
+            });
+        }
+        !gone || holds(part) || has(part, "storeys")
+    });
+    emptied
+}
+
 /// `building` (the building as it stands, or a state [`crate::derive()`] gives) with the items that count at `when`. A
 /// document holding conflicts is settled first.
 pub fn counted(building: &Value, when: When) -> Counted {
+    let given = building;
     let mut building = building.clone();
     let legacy = absent_is_new(&building);
     let mut stands = false;
@@ -171,5 +231,6 @@ pub fn counted(building: &Value, when: When) -> Counted {
         })
     });
     unstated.retain(|id| !left_out.contains_key(id));
-    Counted { building, left_out, unstated }
+    let emptied = without_emptied(given, &mut building);
+    Counted { building, left_out, emptied, unstated }
 }
