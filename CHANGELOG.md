@@ -39,7 +39,7 @@ Migration:
 
 ### The building
 
-- `part.surfaces`, `building.areas`, `building.heatedVolume`: a building known by its areas and U-values and not by a
+- `part.surfaces`, `building.areas`, `building.heatedVolume`, `building.dimensions`: a building known by its areas and U-values and not by a
   drawing (README, "A building nobody has drawn"). New example:
   [`examples/reihenhaus-ohne-zeichnung/`](examples/reihenhaus-ohne-zeichnung/).
 - `part.roofConstruction` and `roofSlope.construction`: what a roof as drawn is made of. The drawn roof is the outer
@@ -50,7 +50,7 @@ Migration:
   the same value for older readers. Goes with 1.0.
 - `airtightness.classifications`: the category of DIN/TS 18599-2 where nothing was measured.
 - Systems: `calorificBasis` of an `efficiency`; `scop` is the product's by EN 14825, and the plant's own
-  Jahresarbeitszahl has a field, `seasonalPerformanceFactor`; `count` multiplies every rating; names in `values` are
+  Jahresarbeitszahl has a field, `seasonalPerformanceFactor`; from `1.4` on `count` multiplies every rating; names in `values` are
   `<vendor>:<name>`.
 - `datasetRef.note`: what else to know of a dataset, in words.
 - Said where it was open: `ground` absent is 0; a storey without spaces; an absent `condition`; a wall's `exterior`
@@ -89,7 +89,8 @@ newer kind of `roof` without `kind`, and a known `kind` in another shape are err
 - An opening's area (`bzf-inventory`) is its outline's where it has one.
 - `bzf check` also reports a plate that disagrees with its layers, surfaces beside a geometry, an opening's outline or
   a space's hole that does not fit, a reference to an item of another kind and a result that does not say which
-  building it is of; it notes items without a phase, members and values the edition does not name, and changes through a
+  building it is of; it notes items without a phase, and where they alone make a
+  building in planning stand, members and values the edition does not name, and changes through a
   list without `was`. A DIN 277 classification is no error any more, only one that differs from `use`.
 - A wall's kept solid no longer counts once the roof that reaches below its top has changed.
 - The examples say the phase of every item. Haus am Hang: the hydraulic balancing is a change every reader can apply

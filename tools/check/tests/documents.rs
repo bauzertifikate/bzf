@@ -1659,6 +1659,17 @@ fn the_additions_of_0_6_are_checked() {
     assert!(read_by_older > 30, "{read_by_older} example documents");
 }
 
+/// The buildings of the vectors for which items count are building documents, so that a typed reader reads them.
+#[test]
+fn the_buildings_of_the_phase_vectors_are_valid() {
+    let s = Schemas::new();
+    let vectors = read(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../vectors/phases.json"));
+    for case in vectors["cases"].as_array().unwrap() {
+        let errors = s.errors("building", &case["building"]);
+        assert!(errors.is_empty(), "{}: {errors:?}", case["about"]);
+    }
+}
+
 /// The office's building as the merge of Index b left it (examples/conflicts/), before a person settled the window's
 /// U-value: valid as the apps read it, its one conflict naming the model's value first, and the project's building is
 /// that document settled by the person's value, the manufacturer's declaration, with nothing else changed.

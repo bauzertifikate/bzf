@@ -236,6 +236,19 @@ fn unstated(building: &Value) -> (usize, bool) {
     (bzf_states::counted(&newer, bzf_states::When::Standing).unstated.len(), older(building))
 }
 
+/// Whether only the items of `building` that state no phase make it stand, so that what is `new` in it is left out of the
+/// building as it stands: likely a building in planning to which something was added without a phase.
+fn stands_by_unstated(building: &Value) -> bool {
+    let left_out = |schema: &str| {
+        let mut read = building.clone();
+        read["schema"] = schema.into();
+        let counted = bzf_states::counted(&read, bzf_states::When::Standing);
+        counted.left_out.values().any(|why| *why == bzf_states::LeftOut::BeingBuilt)
+    };
+    // As 1.3 reads it, an absent phase is `new`: where nothing is left out then, nothing states that it stands.
+    left_out("1.4") && !left_out("1.3")
+}
+
 /// What a reader should know of the documents among `documents`, without it being an error: items that state no phase,
 /// members and values this edition does not name and that are not written as private ones, and a change that names an
 /// entry of a list by its place without saying what was there.
@@ -250,6 +263,12 @@ pub fn notes(documents: &BTreeMap<String, Value>) -> Vec<String> {
                 "{path}: {n} items state no `phase`, which in a document of schema {} means `new`",
                 doc["schema"].as_str().unwrap_or_default()
             )),
+        }
+        if !unstated(&doc).1 && stands_by_unstated(&doc) {
+            found.push(format!(
+                "{path}: only items without a `phase` make this building stand, and everything `new` is left out of it as \
+                 it stands: in a building in planning, state `new` on them too"
+            ));
         }
         match upper_case_ids(&doc) {
             0 => {}

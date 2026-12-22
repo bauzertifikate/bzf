@@ -257,7 +257,8 @@ So every program that works on a project can add to it, whatever it reads of it.
 - **A building nobody has drawn** (a draft since 0.6). An older certificate or a survey often gives areas and U-values
   and no plan. A part then states its envelope as `surfaces`: each with its `kind` (wall, roof, window …), what lies
   behind it (`boundary`), its `area` in m² without the openings in it, the bearing it faces, its tilt, and its
-  construction or `uValue`. The building may state its floor areas (`areas`) and its `heatedVolume`. A part has stated
+  construction or `uValue`. The building may state its floor areas (`areas`), its `heatedVolume` and its `dimensions`
+  (length, width, storeys and their height), each for all its parts together. A part has stated
   surfaces or a geometry, never both, and drawing the part removes them. These are facts a document gave, with that
   document as their evidence; areas a program works out from a geometry are still never stored.
   [`examples/reihenhaus-ohne-zeichnung/`](examples/reihenhaus-ohne-zeichnung/) is such a house.
@@ -342,6 +343,8 @@ So every program that works on a project can add to it, whatever it reads of it.
   standing and a method lists that as its reading. Until 0.6 an absent phase meant `new`, and in a building document
   of schema version `1.3` or lower it still does. A writer that raises such a document to `1.4` therefore writes
   `new` on every item without a phase, or what it knows to be right.
+  Take care in a building in planning: where everything is `new`, one item added without a phase makes the building
+  stand, and then everything `new` is left out of it as it stands. `bzf check` says so.
   [`vectors/phases.json`](vectors/phases.json) has cases, and `bzf-states` the rule as a function (`counted`).
 - **Changes over time.** A renovation roadmap doesn't copy the building per step: each measure lists its changes to
   the building document (a field set, an item added or removed, by id). Three rules keep a building and its roadmaps

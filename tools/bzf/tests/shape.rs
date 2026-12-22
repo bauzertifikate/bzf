@@ -131,6 +131,20 @@ fn a_reader_is_told_what_is_not_stated_and_not_known() {
     };
     assert!(told(&without("1.4"), "1 items state no `phase`: they are read as standing"));
     assert!(told(&without("1.2"), "in a document of schema 1.2 means `new`"));
+    // One item without a phase in a building in planning takes everything new out of it.
+    let planned = |phase: Option<&str>| {
+        let item = |n: u32, phase: Option<&str>| {
+            let mut item = json!({"id": format!("019a5e00-0000-7000-8000-{n:012x}"), "kind": "boiler"});
+            if let Some(phase) = phase {
+                item["phase"] = json!(phase);
+            }
+            item
+        };
+        notes(&house(|b| *b = json!({"schema": "1.4", "id": B, "systems": [item(1, Some("new")), item(2, phase)]})))
+    };
+    assert!(told(&planned(None), "make this building stand"));
+    assert!(!told(&planned(Some("new")), "make this building stand"));
+    assert!(!told(&planned(Some("existing")), "make this building stand"));
     let named = |name: &str| notes(&house(|b| b["systems"][0][name] = json!(1)));
     assert!(told(&named("soundPower"), "holds the member \"soundPower\""));
     assert!(named("muster:soundPower").is_empty());

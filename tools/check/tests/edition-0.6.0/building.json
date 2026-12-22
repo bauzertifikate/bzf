@@ -56,7 +56,7 @@
         },
         "dwellings": { "description": "How many dwellings (Wohneinheiten) it has.", "type": "integer", "minimum": 0 },
         "areas": {
-          "description": "Floor areas of the building as a document states them. Where the building's geometry gives the same figure, the geometry counts and `bzf check` does not compare them; a method that takes a stated one says so with its results. What proves them is in the building's `evidence` (`/areas/netFloorArea`). Draft until spec 1.0. Since 0.6.",
+          "description": "Floor areas of the whole building, all its parts together, as a document states them. Where the building's geometry gives the same figure, the geometry counts and `bzf check` does not compare them; a method that takes a stated one says so with its results. What proves them is in the building's `evidence` (`/areas/netFloorArea`). Draft until spec 1.0. Since 0.6.",
           "type": "object",
           "properties": {
             "netFloorArea": { "description": "The net floor area of the heated or cooled spaces, inside their walls, m² (DIN V 18599-1).", "type": "number", "exclusiveMinimum": 0 },
@@ -65,9 +65,20 @@
           "additionalProperties": true
         },
         "heatedVolume": {
-          "description": "The building's heated gross volume as a document states it, m³: what the outer dimensions of the envelope enclose. For a building without a geometry (`part.surfaces`); beside one the geometry counts. Draft until spec 1.0. Since 0.6.",
+          "description": "The building's heated gross volume as a document states it, m³: what the outer dimensions of the envelope enclose. The whole building's, all its parts together: for a building without a geometry (`part.surfaces`); beside one the geometry counts. Where one part is drawn and another states its surfaces, it does not say which share is whose, and a method does not guess it. Draft until spec 1.0. Since 0.6.",
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "dimensions": {
+          "description": "The characteristic measures of the heated building as a document states them, for a building without a geometry (`part.surfaces`): a method takes them for pipe lengths and air volumes (DIN V 18599-2 and -5). Beside a geometry the geometry counts. Absent, a method may estimate them from the volume and the surfaces, and lists that with its results. Draft until spec 1.0. Since 0.6.",
+          "type": "object",
+          "properties": {
+            "length": { "description": "The longer side in plan, outer dimensions, mm.", "type": "integer", "exclusiveMinimum": 0 },
+            "width": { "description": "The shorter side in plan, outer dimensions, mm.", "type": "integer", "exclusiveMinimum": 0 },
+            "storeys": { "description": "How many heated storeys it has, a heated attic among them.", "type": "integer", "minimum": 1 },
+            "storeyHeight": { "description": "The height from floor to floor, mm; the mean where the storeys differ.", "type": "integer", "exclusiveMinimum": 0 }
+          },
+          "additionalProperties": true
         },
         "airtightness": { "$ref": "#/$defs/airtightness" },
         "thermalBridges": {
@@ -1063,7 +1074,7 @@
           ]
         },
         "zone": { "description": "The zone it encloses, named as a space's `condition.zone`; left out in a building of one zone.", "type": "string" },
-        "area": { "description": "m², all alike surfaces of one entry together.", "type": "number", "exclusiveMinimum": 0 },
+        "area": { "description": "m², all alike surfaces of one entry together. The boxes of roller shutters lie within the wall's area unless the part lists them as surfaces of kind `shutterBox`, which are then no part of it.", "type": "number", "exclusiveMinimum": 0 },
         "azimuth": {
           "description": "The compass bearing of its outward normal, degrees clockwise from north: 0 north, 90 east. A bearing of the compass itself, not of the project's frame. Absent on a horizontal surface; absent on any other, it is not stated.",
           "type": "number",
@@ -1071,12 +1082,12 @@
           "exclusiveMaximum": 360
         },
         "tilt": {
-          "description": "Its inclination against the horizontal, degrees: 0 lying, 90 upright. Absent, a `wall`, `door`, `window` or `shutterBox` is upright and a ceiling or floor lies; on a `roof` or `roofWindow` it is not stated.",
+          "description": "Its inclination against the horizontal, degrees: 0 lying, 90 upright. Absent, a `wall`, `door`, `window` or `shutterBox` is upright and a ceiling or floor lies; on a `roof` or `roofWindow` it is not stated, and a method asks for it or lists its reading: a flat roof states 0.",
           "type": "number",
           "minimum": 0,
           "maximum": 90
         },
-        "construction": { "description": "Its build-up.", "$ref": "common.json#/$defs/id" },
+        "construction": { "description": "Its build-up, the layers in the order a drawn item of its kind has them: a wall's and a roof's from the outside in, a ceiling's and a floor's from the underside up (common.json `construction`).", "$ref": "common.json#/$defs/id" },
         "uValue": { "description": "Its thermal transmittance as a whole as the document states it, W/(m²·K); a window's with its frame. Beside a `construction` whose layers are complete, a reader takes the layers.", "type": "number", "exclusiveMinimum": 0 },
         "gValue": { "description": "The glazing's total solar energy transmittance g, as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "glazing": { "anyOf": [{ "enum": ["single", "double", "triple", "insulatingDouble", "boxWindow"] }, { "$ref": "common.json#/$defs/newerValue" }] },
@@ -1200,7 +1211,7 @@
         "signals": { "description": "Whether it can react to external signals and adjust its consumption (EPBD Annex V).", "type": "boolean" },
         "coverage": { "description": "The share of its services' demand it covers where several generators share it (a heat pump with a gas boiler for the peaks), as a fraction.", "type": "number", "minimum": 0, "maximum": 1 },
         "perDwelling": { "description": "One like it in each dwelling (an Etagenheizung) rather than one for the building.", "type": "boolean", "default": false },
-        "count": { "description": "How many alike it stands for: charging points, room devices, the units of a hall heater. Every rating and size of the system (`output`, `coolingOutput`, `power`, `volume`, `peakPower`, `area` and the like) is one unit's, and the count multiplies it. Until 0.5 only the hall heater's text said so.", "type": "integer", "minimum": 1, "default": 1 },
+        "count": { "description": "How many alike it stands for: charging points, room devices, the units of a hall heater. Every rating and size of the system (`output`, `coolingOutput`, `power`, `volume`, `peakPower`, `area` and the like) is one unit's, and the count multiplies it. In a document of schema version 1.3 or lower only a hall heater's is read so; another system's ratings there are those of all units together. With `perDwelling` it is how many stand in each dwelling.", "type": "integer", "minimum": 1, "default": 1 },
         "feeds": { "description": "The systems it supplies.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "serves": { "description": "What it serves: parts, storeys, spaces; all of the building where absent.", "type": "array", "items": { "$ref": "common.json#/$defs/id" } },
         "location": { "description": "The space or storey it stands in.", "$ref": "common.json#/$defs/id" },

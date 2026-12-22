@@ -14,13 +14,14 @@ The separate EPBD proposal uses `bzf-epbd/0.1`. Its version is independent of th
 
 A document says in `schema` which version of its contract it uses. A writer writes the lowest version that has what
 the document uses, and a document is raised only when it is changed. A minor version adds and takes nothing away.
-The one exception is a building's `1.4`, which changes what an absent `phase` means.
+The one exception is a building's `1.4`, which changes what an absent `phase` means and says what a `count` does to the
+ratings.
 
 | Document | Version | Edition | What it brought |
 |---|---|---|---|
 | Building | `1.2` | 0.4 | Components, roof openings and dormers, walls between parts, facts for a balance by zones, evidence, classifications |
 | | `1.3` | 0.5 | `roofSlopes` |
-| | `1.4` | 0.6 | An absent `phase` is not stated (before: `new`); `surfaces`, `areas`, `heatedVolume`, `roofConstruction` and a slope's `construction`, `holes`, `openBelow`, `outline`, an airtightness category, a dataset's `note`, `calorificBasis`, `seasonalPerformanceFactor` |
+| | `1.4` | 0.6 | An absent `phase` is not stated (before: `new`); `count` multiplies every rating; `surfaces`, `areas`, `heatedVolume`, `dimensions`, `roofConstruction` and a slope's `construction`, `holes`, `openBelow`, `outline`, an airtightness category, a dataset's `note`, `calorificBasis`, `seasonalPerformanceFactor` |
 | Roadmap | `1.1` | 0.4 | `app` changes and the other additions of 0.4 |
 | | `1.2` | 0.6 | A change's `was`; `calorificBasis` of prices and targets |
 | Variant | `1.0` | 0.4 | |

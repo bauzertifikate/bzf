@@ -638,9 +638,9 @@
                 "openings": [
                   {
                     "id": "019a5e09-0000-7000-8000-000000000031",
-                    "wall": "front",
+                    "side": "front",
                     "offset": 300,
-                    "sill": 200,
+                    "bottom": 3600,
                     "width": 1000,
                     "height": 1000,
                     "phase": "existing"
