@@ -1,0 +1,14 @@
+{
+  "title": "BZF (Bauzertifikate Format): an open building data format",
+  "upload_type": "software",
+  "description": "<p>BZF describes buildings in JSON: their geometry, constructions, technical systems, renovation plans and the documents issued about them. This archive holds the specification, the JSON Schemas, fictional example projects, conformance tests and the <code>bzf</code> program that checks, packs and signs projects.</p><p>Licences by part: documentation CC BY 4.0; schemas, example data and IDS definitions CC0 1.0; source code and scripts Apache-2.0 or MIT. See the file LICENSE.</p>",
+  "creators": [{ "name": "Bauzertifikate" }],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": ["building information modelling", "open data format", "JSON Schema", "IFC", "EPBD", "DIN/TS 18599", "life-cycle assessment", "building physics"],
+  "related_identifiers": [
+    { "identifier": "https://bauzertifikate.de/bzf", "relation": "isDocumentedBy" },
+    { "identifier": "https://github.com/bauzertifikate/bauphysik-benchmark", "relation": "isReferencedBy" }
+  ]
+}
