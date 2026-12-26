@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use BZF, please cite it as below. Name the edition you used."
+title: "BZF (Bauzertifikate Format): an open building data format"
+type: software
+authors:
+  - name: "Bauzertifikate"
+    website: "https://bauzertifikate.de"
+url: "https://bauzertifikate.de/bzf"
+repository-code: "https://github.com/bauzertifikate/bzf"
+license:
+  - CC-BY-4.0
+  - CC0-1.0
+  - Apache-2.0
+  - MIT
+keywords:
+  - building information modelling
+  - open data format
+  - JSON Schema
+  - IFC
+  - EPBD
+  - DIN/TS 18599
+  - life-cycle assessment
