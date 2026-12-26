@@ -543,6 +543,15 @@
         "width": { "description": "mm.", "type": "integer" },
         "height": { "description": "mm.", "type": "integer" },
         "outline": { "description": "Its shape where it is no rectangle (a round window, an arch, a gable window), mm: a simple ring, counter-clockwise, in the opening's own plane: x along the wall's line in its direction, from the opening's near side (`offset`), y upwards from its sill, from whichever side of the wall one looks. `width` and `height` stay its box: the ring touches all four sides of it, so that a reader that does not know `outline` keeps the opening's place and largest extent. Its area is the ring's; its solid stays the box (SOLIDS.md, \"Limits\"). A round shape is a ring of straight pieces. Draft until spec 1.0. Since 0.6.", "$ref": "common.json#/$defs/ring" },
+        "lightWell": {
+          "description": "That it lies behind a light well (Lichtschacht), a shaft in the ground before the wall that is open to the air above, with what is known of the well; an empty object says that there is one and no more. The well keeps the ground off the opening: it borders on outside air with its whole area although it lies wholly or partly below the ground, and the wall around it borders on the ground as before. The well is no space, has no solid and does not lower the ground: where the ground itself lies lower along a facade (an area dug away, the stair down to a cellar door), `terrain` says so and there is no light well. Above the ground it changes nothing, so a writer may keep it when the ground is lowered. Absent, it is not stated, and for an opening below the ground a method asks for it or takes its own reading, which it lists with its results. A reader that does not know it keeps it and reads the opening as before. Draft until spec 1.0. Since 0.7.",
+          "type": "object",
+          "properties": {
+            "width": { "description": "Its clear width along the wall, mm, centred on the opening.", "type": "integer", "exclusiveMinimum": 0 },
+            "projection": { "description": "How far it stands out from the wall's outer face, clear, mm.", "type": "integer", "exclusiveMinimum": 0 }
+          },
+          "additionalProperties": true
+        },
         "kind": {
           "description": "A window, a door, or neither (a pass-through, a hatch).",
           "anyOf": [{ "enum": ["window", "door", "other"] }, { "$ref": "common.json#/$defs/newerValue" }],

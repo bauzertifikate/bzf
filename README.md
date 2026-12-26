@@ -262,6 +262,10 @@ So every program that works on a project can add to it, whatever it reads of it.
   surfaces or a geometry, never both, and drawing the part removes them. These are facts a document gave, with that
   document as their evidence; areas a program works out from a geometry are still never stored.
   [`examples/reihenhaus-ohne-zeichnung/`](examples/reihenhaus-ohne-zeichnung/) is such a house.
+- **A window below the ground** (a draft since 0.7). Many cellar windows lie behind a light well. The opening says so
+  (`lightWell`, with the well's measures where they are known, else empty) and then borders on outside air with its
+  whole area, although the wall around it borders on the ground. A light well is no dip in the ground. Where the ground
+  itself lies lower along a facade, an area dug away or the stair down to a cellar door, `terrain` says so.
 - **Facts, not results.** The model stores facts about the building, as entered or received. What a method works out
   from them is never stored in it, by any app: areas, quantities, the U-value of a layered construction, an energy
   balance, a life-cycle assessment, a roadmap's figures, a rating. A value that a product's data sheet states (a
@@ -554,7 +558,8 @@ Install the Rust toolchain specified in `tools/rust-toolchain.toml`, then run fr
 This checks schema validity, reference resolution, extensibility, positive and negative document fixtures, and the
 fictional examples, including references between renovation measures and costs, that the documents the
 additions of 0.4.0 touch are still valid against the schemas of 0.3.0, those 0.5.0 adds against the schemas of
-0.4.0 and every example against the schemas of 0.5.0, so that a reader of the edition before reads them,
+0.4.0, those added since 0.6.0 against its schemas and every example against the schemas of 0.5.0, so that a reader of
+the edition before reads them,
 and that no name the last released edition typed is gone (VERSIONING.md). Schema references are registered
 locally; validation does not fetch schemas from the internet. Rust dependencies may need downloading on the first run.
 The check does not require any Bauzertifikate application or private repository.

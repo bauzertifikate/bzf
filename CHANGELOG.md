@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+A window can lie below the ground. Many cellar windows stand behind a light well (Lichtschacht), which keeps the ground
+off them. Until now a document could not say so, and such a window had the ground before it.
+
+- `opening.lightWell` (building): an opening in a wall lies behind a light well; an object with the well's clear `width`
+  and its `projection` from the wall where they are known, an empty one where they are not. The opening borders on
+  outside air with its whole area, and the wall around it on the ground as before. An area dug away along a facade, or
+  the stair down to a cellar door, is no light well: the ground lies lower there, and `terrain` says so.
+
+Migration:
+
+- Optional and additive: every document valid before stays valid. A writer that uses `lightWell` writes building `1.5`,
+  and states the phases first where it raises a document of `1.3` or lower (0.6.0, "An absent phase").
+- A reader that does not know `lightWell` keeps it and finds an opening below the ground, as before.
+
 ## 0.6.0 — 2026-12-22
 
 The edition that prepares 1.0. A review of the whole format went into it: what a building document leaves open is now

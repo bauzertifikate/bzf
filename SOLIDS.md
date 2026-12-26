@@ -20,6 +20,8 @@ The rules cover what the model holds today, and no more:
 - **Rectangular openings.** An opening is a rectangle in its wall's elevation, through the whole thickness. One with
   an `outline` (a round or slanted window, since 0.6) is cut as its box, width × height, all the same. Its own area is
   its outline's.
+- **A light well has no solid.** An opening's `lightWell` (since 0.7) says that it lies behind one. The opening cuts its
+  wall as any other, and the well is not built.
 - **Rooms are no solids.** A space's `holes` (since 0.6) change its area and volume and no item's solid.
 - **A roof as drawn has no solid.** `part.roof` is the roof's outer surface, also where `roofConstruction` or a
   slope's `construction` says what it is made of. Only a roof plate is built.

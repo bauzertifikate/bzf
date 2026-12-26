@@ -498,6 +498,27 @@ fn the_additions_of_0_4_are_checked() {
     }
 }
 
+/// What a reader of the released edition `name` finds wrong with a document, by that edition's schemas as they were frozen
+/// (`tests/edition-<name>/`): none, where it keeps what it does not know and reads on.
+fn edition(name: &str) -> impl Fn(&str, &Value) -> Vec<String> {
+    let old = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/edition-{name}"));
+    let mut registry = Registry::new();
+    for entry in fs::read_dir(&old).unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        registry = registry.add(format!("{BASE}{name}"), read(&old.join(&name))).unwrap();
+    }
+    let registry = registry.prepare().unwrap();
+    move |schema: &str, doc: &Value| {
+        let validator = jsonschema::options()
+            .with_draft(Draft::Draft202012)
+            .with_registry(&registry)
+            .should_validate_formats(true)
+            .build(&json!({ "$ref": format!("{BASE}{schema}.json") }))
+            .unwrap();
+        validator.iter_errors(doc).map(|e| format!("{}: {e}", e.instance_path())).collect()
+    }
+}
+
 /// The addition of edition 0.5: a roof as drawn with its slopes (`roofSlopes`), which a system's `on` may name.
 #[test]
 fn the_roof_slopes_of_0_5_are_checked() {
@@ -520,21 +541,11 @@ fn the_roof_slopes_of_0_5_are_checked() {
         part(json!([])),
     ];
     // A reader of edition 0.4.0 keeps the slopes as fields it does not know: the documents are valid under its schemas.
-    let old = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/edition-0.4.0");
-    let mut registry = Registry::new();
-    for name in ["common", "building"] {
-        registry = registry.add(format!("{BASE}{name}.json"), read(&old.join(format!("{name}.json")))).unwrap();
-    }
-    let registry = registry.prepare().unwrap();
-    let released = jsonschema::options()
-        .with_draft(Draft::Draft202012)
-        .with_registry(&registry)
-        .build(&json!({ "$ref": format!("{BASE}building.json") }))
-        .unwrap();
+    let released = edition("0.4.0");
     for doc in valid {
         let errors = s.errors("building", &doc);
         assert!(errors.is_empty(), "{doc}: {errors:?}");
-        let errors: Vec<String> = released.iter_errors(&doc).map(|e| format!("{}: {e}", e.instance_path())).collect();
+        let errors = released("building", &doc);
         assert!(errors.is_empty(), "{doc} under 0.4.0: {errors:?}");
     }
     let invalid = [
@@ -1591,22 +1602,7 @@ fn the_additions_of_0_6_are_checked() {
         ("versand", issue.clone()),
         ("versand", versioned),
     ];
-    let old = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/edition-0.5.0");
-    let mut registry = Registry::new();
-    for entry in fs::read_dir(&old).unwrap() {
-        let name = entry.unwrap().file_name().into_string().unwrap();
-        registry = registry.add(format!("{BASE}{name}"), read(&old.join(&name))).unwrap();
-    }
-    let registry = registry.prepare().unwrap();
-    let released = |name: &str, doc: &Value| -> Vec<String> {
-        let validator = jsonschema::options()
-            .with_draft(Draft::Draft202012)
-            .with_registry(&registry)
-            .should_validate_formats(true)
-            .build(&json!({ "$ref": format!("{BASE}{name}.json") }))
-            .unwrap();
-        validator.iter_errors(doc).map(|e| format!("{}: {e}", e.instance_path())).collect()
-    };
+    let released = edition("0.5.0");
     for (name, doc) in &valid {
         let errors = s.errors(name, doc);
         assert!(errors.is_empty(), "{doc}: {errors:?}");
@@ -1657,6 +1653,46 @@ fn the_additions_of_0_6_are_checked() {
         }
     }
     assert!(read_by_older > 30, "{read_by_older} example documents");
+}
+
+/// The addition after edition 0.6: an opening behind a light well (`lightWell`), with the well's measures where they are
+/// known.
+#[test]
+fn a_light_well_is_checked() {
+    let s = Schemas::new();
+    let released = edition("0.6.0");
+    // A cellar window 1.01 m by 0.51 m, its sill 1.65 m over the cellar's floor and 0.60 m under the ground.
+    let window = |well: Value| {
+        json!({"schema": "1.5", "id": ID, "parts": [{"id": ID, "ground": -200, "storeys": [
+            {"id": ID, "level": -2450, "height": 2450, "openings": [{"id": ID, "host": ID, "offset": 1200, "sill": 1650,
+                "width": 1010, "height": 510, "lightWell": well}]}]}]})
+    };
+    let valid = [
+        json!({}),
+        json!({"width": 1250, "projection": 400}),
+        json!({"projection": 600}),
+        // A field a newer writer added to it is kept.
+        json!({"width": 1000, "cover": "grating"}),
+    ];
+    for doc in valid.map(window) {
+        let errors = s.errors("building", &doc);
+        assert!(errors.is_empty(), "{doc}: {errors:?}");
+        // A reader of edition 0.6 keeps it as a field it does not know.
+        let errors = released("building", &doc);
+        assert!(errors.is_empty(), "{doc} under 0.6.0: {errors:?}");
+    }
+    let invalid = [
+        json!(true),
+        json!("ACO 100 x 60"),
+        json!([1000, 400]),
+        json!({"width": 0}),
+        json!({"projection": -400}),
+        json!({"projection": 400.5}),
+        json!({"width": "1,25 m"}),
+    ];
+    for doc in invalid.map(window) {
+        assert!(!s.errors("building", &doc).is_empty(), "{doc} passed");
+    }
 }
 
 /// The buildings of the vectors for which items count are building documents, so that a typed reader reads them.
