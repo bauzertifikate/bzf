@@ -14,6 +14,9 @@ incompatibly before specification 1.0; stable schemas retain their compatibility
 exception, the meaning of an absent `phase`, [CHANGELOG.md](CHANGELOG.md)). Pin a release tag or
 commit for reproducible integrations. See [VERSIONING.md](VERSIONING.md) for versioning and compatibility, and [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
+To cite BZF, use the DOI [10.5281/zenodo.25658895](https://doi.org/10.5281/zenodo.25658895), which stands for all editions and leads to the
+newest one, and name the edition you used ([CITATION.cff](CITATION.cff)). Each edition from 0.6.0 on also has a DOI of its own.
+
 Start with the [example project](examples/haus-am-hang/) and the schema table below. [MAPPINGS.md](MAPPINGS.md)
 maps the building data to EPBD and iSFP information requirements. The EPBD dataset is a BZF proposal, not an official EU format.
 [SOLIDS.md](SOLIDS.md) says which solid a building document's walls, slabs, roof plates and openings are.

@@ -5,6 +5,7 @@ type: software
 authors:
   - name: "Bauzertifikate"
     website: "https://bauzertifikate.de"
+doi: 10.5281/zenodo.25658895
 url: "https://bauzertifikate.de/bzf"
 repository-code: "https://github.com/bauzertifikate/bzf"
 license:
